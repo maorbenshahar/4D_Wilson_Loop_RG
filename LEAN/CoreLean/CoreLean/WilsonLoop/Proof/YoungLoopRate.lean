@@ -16,6 +16,7 @@ terms of the number `x^W_K` of `eq:loop-numbers`.
 
 ## Main statements
 
+* `Real.pow_le_exp_neg_mul` bounds `q^n` by `exp (-(1 - q) n)` for every nonnegative `q`.
 * `ComparisonScales.eventually_mul_exp_neg_rpow_le_comparisonRate`: a multiple of `exp (-c K^β)`,
   `β > 0`, is at most `w` for large `K`; `ComparisonScales.eventually_mul_exp_neg_le_comparisonRate`
   is the case `β = α`.
@@ -42,6 +43,14 @@ Supplement (`Continuum Limit Manuscripts/BALABAN_SUPPLEMENT.tex`), `def:close-de
 public section
 
 open Filter Finset
+
+/-- The geometric factor in Supplement `lem:loop-recursion` and `eq:fresh-distance` admits
+an exponential bound even at `q = 0`. Only nonnegativity is needed for the inequality. -/
+theorem Real.pow_le_exp_neg_mul {q : ℝ} (hq : 0 ≤ q) (n : ℕ) :
+    q ^ n ≤ Real.exp (-(1 - q) * n) := by
+  rw [mul_comm, Real.exp_nat_mul]
+  apply pow_le_pow_left₀ hq
+  simpa only [sub_sub_cancel] using Real.one_sub_le_exp_neg (1 - q)
 
 namespace CoreLean.WilsonLoop.ComparisonScales
 
@@ -107,8 +116,6 @@ theorem eventually_mul_rpow_mul_pow_le_comparisonRate_of_lag {q : ℝ} (j : ℕ)
       B * (K : ℝ) ^ p * q ^ m ≤ S.comparisonRate K := by
   set a := 1 - q
   have ha : 0 < a := sub_pos.mpr hq'
-  have hqa : q ≤ Real.exp (-a) := by
-    simpa only [a, sub_sub_cancel] using Real.one_sub_le_exp_neg a
   have hc : 0 < a / 32 := by positivity
   have hlim := ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (p / S.α) _ hc).comp
     ((tendsto_rpow_atTop S.α_pos).comp tendsto_natCast_atTop_atTop)).const_mul |B|
@@ -122,11 +129,9 @@ theorem eventually_mul_rpow_mul_pow_le_comparisonRate_of_lag {q : ℝ} (j : ℕ)
       S.rpow_div_le_of_intervalLength_lt_two_mul (K := K) (n := m + (j + 1)) (by omega)
   set E := Real.exp (-(a / 32) * (K : ℝ) ^ S.α) with hE
   have hpow : q ^ m ≤ E * (Real.exp (a * (j + 1)) * E) := by
-    calc q ^ m ≤ Real.exp (-a) ^ m := pow_le_pow_left₀ hq hqa m
-      _ = Real.exp (m * -a) := (Real.exp_nat_mul _ _).symm
-      _ ≤ E * (Real.exp (a * (j + 1)) * E) := by
-        rw [hE, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
-        linarith only [mul_le_mul_of_nonneg_left hlag ha.le]
+    refine (Real.pow_le_exp_neg_mul hq m).trans ?_
+    rw [hE, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
+    linarith only [mul_le_mul_of_nonneg_left hlag ha.le]
   calc _ ≤ |B| * (K : ℝ) ^ p * (E * (Real.exp (a * (j + 1)) * E)) := by
         gcongr
         exact le_abs_self B

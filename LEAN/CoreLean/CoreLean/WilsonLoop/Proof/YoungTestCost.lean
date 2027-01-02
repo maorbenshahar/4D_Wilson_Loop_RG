@@ -91,7 +91,7 @@ theorem eventually_sum_test_cost_le (S : ComparisonScales) {b p q : ℝ}
       unfold youngDepth at hi'
       omega
     exact mul_le_mul (R.log_ref_rpow_le_mul hp ht hb' (n i))
-      (pow_le_exp_neg_of_le_four_mul hq hq' hlate) (pow_nonneg hq _) (by positivity)
+      (pow_le_exp_neg_of_le_four_mul hq hq'.le hlate) (pow_nonneg hq _) (by positivity)
   -- After summation the only power of the cutoff to absorb is d + p.
   calc
     _ ≤ ∑ i ∈ s, a i * (A ^ p * (R.K : ℝ) ^ p * E) := sum_le_sum htest

@@ -14,6 +14,7 @@ within `H` of the stopping order. The rate for comparison is `w = Λ K^(1 - a_*)
 
 ## Main statements
 
+* `pow_le_exp_neg_of_le_four_mul` bounds `q^n` by `exp (-(1 - q) K / 4)` for `K ≤ 4 n`.
 * `isLittleO_intervalLength` gives `H = o(K)`.
 * `eventually_mul_intervalLength_mul_log_rpow_le` bounds `D (1 + H) (1 + log (K + 2))^p` by `c K`.
 * `eventually_exp_intervalLength_sub_mul_le_comparisonRate` bounds `B K^p exp (D H - c K)` by `w`.
@@ -22,17 +23,33 @@ within `H` of the stopping order. The rate for comparison is `w = Λ K^(1 - a_*)
 * `eventually_logFactor_mul_pow_le_comparisonRate` absorbs `B K^p Λ t^n` for `K ≤ 4 n`.
 * `eventually_logFactor_mul_succ_pow_le_comparisonRate` bounds `Λ (n + 2) t^(n + 1)` by `w`
   for every `n` with `K ≤ 4 n`.
-* `eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate` bounds the sum of `Λ (i + 1) t^i`
-  from any late order in `lem:young-constants`.
+* `eventually_sum_logFactor_mul_succ_mul_pow_le_of_le_four_mul` bounds the sum of
+  `Λ (i + 1) t^i` on any interval starting at `n` with `K ≤ 4 n`.
+  `eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate` applies it to the late
+  orders of `lem:young-constants`.
 
 ## Implementation notes
 
 The threshold for `K` precedes the choice of orders. The estimates concern the scalar factors
 only. The comparison on a Schwarz disc and the geometric count of cells are separate steps
 in the proof of `eq:stopped-density`.
+
+## References
+
+Supplement `def:close-densities`, `eq:comparison-scales`, `lem:young-constants`,
+`eq:fresh-distance`, `prop:two-run-stopping`. [WL] `eq:tested-quantities`.
 -/
 
 public section
+
+/-- The geometric factor in [WL] `eq:tested-quantities` and Supplement `eq:fresh-distance`
+has an exponential bound in the cutoff for `K ≤ 4 n`. At `q = 1` both sides are one. -/
+theorem CoreLean.WilsonLoop.pow_le_exp_neg_of_le_four_mul {q : ℝ} (hq : 0 ≤ q) (hq' : q ≤ 1)
+    {K n : ℕ} (hn : K ≤ 4 * n) :
+    q ^ n ≤ Real.exp (-((1 - q) / 4 * K)) := by
+  have hn' : (K : ℝ) ≤ 4 * n := by exact_mod_cast hn
+  refine (Real.pow_le_exp_neg_mul hq n).trans (Real.exp_le_exp.mpr ?_)
+  linarith only [mul_le_mul_of_nonneg_left hn' (sub_nonneg.mpr hq')]
 
 namespace CoreLean.WilsonLoop.ComparisonScales
 
@@ -154,12 +171,8 @@ theorem eventually_logFactor_mul_pow_le_comparisonRate {t : ℝ} (ht : 0 ≤ t) 
     (B p : ℝ) :
     ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n →
       B * (K : ℝ) ^ p * S.logFactor K * t ^ n ≤ S.comparisonRate K := by
-  -- Use a positive geometric majorant even when t = 0.
-  set r := (1 + t) / 2
-  have hr : 0 < r := by positivity
-  have htr : t ≤ r := by dsimp [r]; linarith
-  set d := -Real.log r
-  have hd : 0 < d := neg_pos.mpr (Real.log_neg hr (by dsimp [r]; linarith))
+  set d := 1 - t
+  have hd : 0 < d := sub_pos.mpr ht'
   obtain ⟨A, hA⟩ := exists_one_add_log_rpow_le S.logPower one_pos
   filter_upwards [S.eventually_exp_intervalLength_sub_mul_le_comparisonRate (c := d / 4)
     (by positivity) 0 (p + 1) (|B| * A), eventually_ge_atTop 1] with K hK hK₁ n hn
@@ -168,23 +181,19 @@ theorem eventually_logFactor_mul_pow_le_comparisonRate {t : ℝ} (ht : 0 ≤ t) 
   have hΛ := S.logFactor_nonneg K
   have hΛK : S.logFactor K ≤ A * K := by
     simpa only [logFactor, Real.rpow_one] using hA K hK₁'
-  have hgeom : t ^ n ≤ Real.exp (-(d / 4) * K) := by
-    have hn' : (K : ℝ) ≤ 4 * n := by exact_mod_cast hn
-    calc t ^ n ≤ r ^ n := by gcongr
-      _ = Real.exp (n * -d) := by rw [Real.exp_nat_mul, neg_neg, Real.exp_log hr]
-      _ ≤ _ := Real.exp_le_exp.mpr (by linarith only [mul_le_mul_of_nonneg_left hn' hd.le])
-  calc _ ≤ |B| * (K : ℝ) ^ p * S.logFactor K * Real.exp (-(d / 4) * K) := by
+  have hgeom : t ^ n ≤ Real.exp (-(d / 4 * K)) := pow_le_exp_neg_of_le_four_mul ht ht'.le hn
+  calc _ ≤ |B| * (K : ℝ) ^ p * S.logFactor K * Real.exp (-(d / 4 * K)) := by
         gcongr
         exact le_abs_self B
-    _ ≤ |B| * (K : ℝ) ^ p * (A * K) * Real.exp (-(d / 4) * K) := by gcongr
+    _ ≤ |B| * (K : ℝ) ^ p * (A * K) * Real.exp (-(d / 4 * K)) := by gcongr
     _ = |B| * A * (K : ℝ) ^ (p + 1) * Real.exp (0 * S.intervalLength K - d / 4 * K) := by
-        rw [Real.rpow_add_one hK₀.ne', zero_mul, zero_sub, neg_mul]
+        rw [Real.rpow_add_one hK₀.ne', zero_mul, zero_sub]
         ring
     _ ≤ S.comparisonRate K := hK
 
 /-- The geometric part of Supplement `eq:comparison-scales` sums to at most `w` on
 any interval starting at `n` with `K ≤ 4 n`. -/
-private theorem eventually_sum_logFactor_mul_succ_mul_pow_le_of_le_four_mul {t : ℝ}
+theorem eventually_sum_logFactor_mul_succ_mul_pow_le_of_le_four_mul {t : ℝ}
     (ht : 0 ≤ t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ n N : ℕ, K ≤ 4 * n →
       ∑ i ∈ Icc n N, S.logFactor K * (i + 1) * t ^ i ≤ S.comparisonRate K := by
