@@ -6496,6 +6496,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroupGas
 public import CoreLean.WilsonLoop.Proof.StepGroupKP
 public import CoreLean.WilsonLoop.Proof.StepGroupNetwork
 public import CoreLean.WilsonLoop.Proof.StepGroupPairKP
+public import CoreLean.WilsonLoop.Proof.StepGroupRootCharge
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
