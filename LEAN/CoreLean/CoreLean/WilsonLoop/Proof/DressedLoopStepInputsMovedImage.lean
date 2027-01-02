@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.MovedImage
 import CoreLean.WilsonLoop.Core.MovedImagePair
 import CoreLean.WilsonLoop.Core.TensorPatchGauge
 import CoreLean.WilsonLoop.Core.TransportCorrectionDifference
+import CoreLean.WilsonLoop.Core.TransportPatchFields
 
 /-!
 # The moved image of a form — Supplement `lem:moved-image`, `lem:moved-readings`
@@ -41,6 +42,7 @@ theorem twoRunInputs_moved_image : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.exists_pullForms_second_movedPair_sub
   -- The image of the moved pair as the moved pair by `𝐀ᴾ`, with `f_{𝔰_δ}` added.
   have _ := @Lattices.SeqDom.IsLocalShift.exists_pullForms_second_eq_movedSecond
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_near_patch_fields
   trivial
 
 end CoreLean.WilsonLoop
