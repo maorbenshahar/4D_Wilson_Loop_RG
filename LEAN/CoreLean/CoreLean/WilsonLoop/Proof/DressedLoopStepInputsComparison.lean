@@ -45,6 +45,7 @@ import CoreLean.WilsonLoop.Proof.LinearBianchi
 import CoreLean.WilsonLoop.Proof.MarkedPairRates
 import CoreLean.WilsonLoop.Proof.MatchedCollection
 import CoreLean.WilsonLoop.Proof.MatchedLayerSums
+import CoreLean.WilsonLoop.Proof.MixedShellIntegrals
 import CoreLean.WilsonLoop.Proof.MixedShellProducts
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
@@ -366,6 +367,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- bounds with the separate sharp charges of Supplement `eq:excess-tests` when available.
   have _ := @mixed_shell_side_of_products.{0, 0}
   have _ := @mixed_shell_cost_le
+  -- For `thm:lf-comparison`, use the four integral bounds for `HasLayerBounds.mixed`
+  -- with twice the local constant and the same charges as in `HasYoungCharges`.
+  have _ := @StoppingTerms.PairPresentation.hasMixedShell_of_lintegral.{0}
   -- On a presented young pair in `sec:cauchy-proof`, combine the assumed layer and word
   -- bounds of `prop:two-run-stopping` and `prop:dressed-loops-two-runs` with `eq:constant-swap`.
   have _ := @ComparisonScales.eventually_pair_estimate_of_layers_constSwap
