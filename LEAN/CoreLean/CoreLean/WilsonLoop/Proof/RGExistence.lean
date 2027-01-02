@@ -19,6 +19,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.RunDensities
 import CoreLean.WilsonLoop.Proof.StepFactorRecoveryInputs
+import CoreLean.WilsonLoop.Proof.StepRegionLaw
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
 
@@ -458,6 +459,13 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ZeroCouplingSetting.eventually_tendsto_stepMoment
   -- the numbers of the steps of a run can satisfy the Core's hypotheses
   have _ := @RunData.exists_isStepNumbers
+  -- For [WL] `thm:densities`, compare each region of Core `lem:step-term` at the same
+  -- step setting before summing over the marks of `lem:step-gluing`. With the label's
+  -- cut-off, the measures still agree after the factor of `thm:step-density`.
+  have _ := @CoreTerm.integral_stepNewTerm
+  have _ := @CoreTerm.label_stepNewTerm_eq
+  have _ := @CoreTerm.blockBackground_stepNewTerm_eq
+  have _ := @RegionPolymers.weighted_newTerm_eq
   -- The results on the terms of the densities, the `𝐑`-operation, the components and the chain
   -- (Core `sec:step-density`, `sec:r-operation`) which no stated step uses yet are recorded in
   -- `Proof/CoreAttachments.lean`.
