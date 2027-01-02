@@ -1218,6 +1218,7 @@ public import CoreLean.WilsonLoop.Core.DataActionSupport
 public import CoreLean.WilsonLoop.Core.DataActionThird
 public import CoreLean.WilsonLoop.Core.DataBonds
 public import CoreLean.WilsonLoop.Core.DataBondsLocality
+public import CoreLean.WilsonLoop.Core.DataDefectBound
 public import CoreLean.WilsonLoop.Core.DataDeviation
 public import CoreLean.WilsonLoop.Core.DataGauge
 public import CoreLean.WilsonLoop.Core.DataKernelBounds
