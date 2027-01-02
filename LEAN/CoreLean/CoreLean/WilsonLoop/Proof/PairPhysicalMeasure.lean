@@ -188,15 +188,16 @@ noncomputable def smulMeasure (p : A.WeightedPushforward i μ) (c : ℝ≥0) (hc
       funext x
       rw [Pi.smul_apply, smul_eq_mul, mul_left_comm (p.test x), ENNReal.ofReal_mul c.coe_nonneg,
         ENNReal.ofReal_coe_nnreal]
-    aestronglyMeasurable_word :=
-      hmap.symm ▸ p.aestronglyMeasurable_word.mono_ac Measure.smul_absolutelyContinuous
+    aestronglyMeasurable_word := by
+      erw [hmap]
+      exact p.aestronglyMeasurable_word.mono_ac Measure.smul_absolutelyContinuous
     integrable_word_comp := by
       rw [hweighted]
       exact p.integrable_word_comp.smul_measure ENNReal.coe_ne_top
     numerator_eq := by
       rw [termNumerator_smulMeasure, p.numerator_eq, hweighted]
-      change _ = ∫ y, p.word (p.φ y) ∂((c : ℝ≥0∞) • (A.expansion.term i).weighted)
-      rw [integral_smul_measure, ENNReal.coe_toReal, Complex.real_smul] }
+      erw [integral_smul_measure, ENNReal.coe_toReal, Complex.real_smul]
+      rfl }
 
 end WeightedPushforward
 
@@ -234,7 +235,8 @@ densities, word integrability and numerator identities are assumed here (expecte
 Supplement `def:matched-terms` (ii), `lem:matched-terms` and [WL] `eq:term-expectation`,
 `sec:shells`, `thm:lf-comparison`, `sec:cauchy-proof`). Each map identity uses its input
 term's weighted measure, with no further normalisation hypothesis. -/
-@[deprecated PairPresentation.ofWeightedPushforward +typeChanged (since := "2027-01-01")]
+@[deprecated "Use `PairPresentation.ofWeightedPushforward` with two `WeightedPushforward` records."
+  (since := "2027-01-01")]
 noncomputable def PairPresentation.ofMapWeighted
     (φA : (A.expansion.term i).Field → Ω) (tA uA : Ω → ℝ) (vA : Ω → ℂ)
     (htA : 0 ≤ᵐ[μ] tA) (huA : 0 ≤ᵐ[μ] uA)
