@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.RecordedGaugeAction
 import CoreLean.WilsonLoop.Proof.RecordedStep
+import CoreLean.WilsonLoop.Proof.PendingReading
 import CoreLean.WilsonLoop.Proof.SummedRoute
 
 /-!
@@ -47,6 +48,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   -- [WL] `prop:step-identity`, Core `lem:step-term`. The recorded terms are gauge invariant.
   have _ := @DensityTerm.ComponentForm.GaugeAction.StateCovariant.recorded_outerVariables
   have _ := @RunData.exists_isRunInvariant_recordedRun
+  -- [WL] `sec:old-regions`. Supply the pending fields to bound groups on the summed route.
+  have _ := @PendingValue.mergeAbsorbed_data
+  have _ := @PendingValue.mergeAbsorbed_outer_of_notMem
+  have _ := @RunData.nextPending_of_mem_eq
+  have _ := @RunData.nextPending_of_mem_ne
+  have _ := @RunData.nextPending_outer_of_absorbed
+  have _ := @RunData.pendingReading_succ
+  have _ := @RunData.pendingReading_eq_trivial
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
