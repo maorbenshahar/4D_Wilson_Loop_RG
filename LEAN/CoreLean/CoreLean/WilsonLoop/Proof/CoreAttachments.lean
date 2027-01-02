@@ -77,8 +77,9 @@ theorem coreAttachments : True := by
   -- the layer condition is the one the constants of the densities need of a setting
   have _ := @ZeroCouplingSetting.LayerCondition.exists_eMc
   -- the step factors are the recovered ones on every loop of the ensembles of thm:main: these
-  -- loops are loops of the chain (def:stopping-index, lem:tube-cubes(ii))
-  have _ := @RGConstruction.IsWLConstruction.isChainLoopAt
+  -- loops are loops of the chain at a level (def:loop-ensemble, def:stopping-index,
+  -- lem:tube-cubes(ii))
+  have _ := @RGConstruction.IsWLConstruction.isLevelChainLoopAt
   -- the coefficient `β^c` of the second family (ledger #2114): [WL] `eq:beta-definition` defines it
   -- as the limit of `β(𝐄^{(k+1)}_{c,m})` (`RegularFamily.torusMoment`) of the second family of the
   -- step (`CubeSystem.secondFamily`, Core `eq:collected-step`), whose collected part is the
