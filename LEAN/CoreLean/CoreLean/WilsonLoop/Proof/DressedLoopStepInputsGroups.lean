@@ -35,6 +35,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupGas
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupKP
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareGeometry
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
@@ -818,6 +819,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_weight
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_compatible_groups
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_group_gas
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_group_kp
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_regrouping
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_terms
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_groups
