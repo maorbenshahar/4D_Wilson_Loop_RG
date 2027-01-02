@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFieldBackground
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMarkedSizePair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairRootBound
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairedCovers
@@ -117,6 +118,7 @@ theorem stepFactorRecoveryInputs : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_pairs
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pair_root_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vacuum_pair
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_size_pair
   -- [WL] `prop:r-flat-part`, `eq:operation-root`: the clusters with a group of the `𝐑`-operation.
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
   trivial

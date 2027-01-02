@@ -294,26 +294,11 @@ theorem TensorEstimates.norm_prod_le (h : w.TensorEstimates s K D ν 𝓛 t κ�
     ‖PiTensorProduct.tprodL ℂ fun i : s ↦ D.marked i l A‖ ≤
       (if w.touched s = ∅ then r else r') ^ w.componentCount s *
         Real.exp (-(κ₁ - 3) * w.cubeCount s) * ∏ u ∈ w.touched s, B u := by
-  have hd : (s : Set J).PairwiseDisjoint w.members := fun _ _ _ _ hij ↦ w.disjoint hij
   refine (PiTensorProduct.projectiveSeminorm_tprod_le (𝕜 := ℂ)
     (fun i : s ↦ D.marked i l A)).trans ?_
-  rw [prod_coe_sort s (fun i ↦ ‖D.marked i l A‖), componentCount, cubeCount, Nat.cast_sum,
-    mul_sum, Real.exp_sum, ← prod_pow_eq_pow_sum, ← prod_mul_distrib,
-    touched, prod_biUnion hd, ← prod_mul_distrib]
-  refine prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun i hi ↦
-    (h.group i hi l hl A (hA ⟨i, hi⟩)).trans ?_
-  have hn := h.nonneg
-  have hn' := hn.trans h.le
-  have hb := prod_nonneg (s := w.members i) (fun u _ ↦ h.member_nonneg u)
-  by_cases he : w.members i = ∅
-  · rw [ite_eq_left he]
-    gcongr
-    split
-    · exact le_rfl
-    · exact h.le
-  · have hu : s.biUnion w.members ≠ ∅ := nonempty_iff_ne_empty.mp
-      ((nonempty_iff_ne_empty.mpr he).mono (subset_biUnion_of_mem w.members hi))
-    rw [ite_eq_right he, ite_eq_right hu]
+  rw [prod_coe_sort s (fun i ↦ ‖D.marked i l A‖)]
+  exact prod_groupBound_le h.nonneg h.le h.member_nonneg (fun _ _ ↦ norm_nonneg _)
+    fun i hi ↦ h.group i hi l hl A (hA ⟨i, hi⟩)
 
 variable [FiniteDimensional ℝ F] [BorelSpace F] [DecidableEq T] [Fintype ι] [Fintype J]
   [∀ i, FiniteDimensional ℂ (E i)] [∀ i, BorelSpace (E i)]
