@@ -289,6 +289,15 @@ theorem ComparisonScales.exists_eventually_sum_stepConstantAt_le [NeZero N]
 
 /-! ### The shifted step numbers -/
 
+/-- The fibre counts in Core `eq:step-numbers` are preserved when the map on the
+points or bonds commutes with an injection on cubes. -/
+private theorem card_fiber_map {α β γ δ : Type*} [DecidableEq γ] [DecidableEq δ]
+    {e : α ↪ β} {q : γ} {s : Finset α} {f : α → γ} {g : β → δ} {u : γ → δ}
+    (hu : Function.Injective u) (hf : ∀ x ∈ s, g (e x) = u (f x)) :
+    #((s.map e).filter fun x ↦ g x = u q) = #(s.filter fun x ↦ f x = q) := by
+  rw [filter_map, card_map]
+  exact congrArg card (filter_congr fun x hx ↦ (Eq.congr_left (hf x hx)).trans hu.eq_iff)
+
 /-- The local step number of Core `eq:step-numbers` is unchanged on lifting the cube and
 both regions to the next order of run B, with all scalar arguments fixed
 ([WL] `lem:shared-parameters`). -/
@@ -303,27 +312,20 @@ theorem CubeSystem.IsShift.stepConstantAt_blockPreimage {C C' : CubeSystem} (hC 
       #((C'.stepStarBonds (n + 1) hk' (blockPreimage C.L C'.size Ω)).filter fun e ↦
         C'.pointCube (n + 1) hk'.le (C'.s (n + 1 + 1) hk') e.2 = hs.cubeEquiv q) =
       #((C.stepStarBonds n hk Ω).filter fun e ↦ C.pointCube n hk.le (C.s (n + 1) hk) e.2 = q) := by
-    rw [hC.stepStarBonds_blockPreimage hk hk', filter_map, card_map]
-    congr 1
-    refine filter_congr fun e _ ↦ ?_
-    exact (Eq.congr_left (hC.pointCube_cast hk.le hk'.le hs e.2)).trans
-      hs.cubeEquiv.injective.eq_iff
+    rw [hC.stepStarBonds_blockPreimage hk hk']
+    exact card_fiber_map hs.cubeEquiv.injective fun e _ ↦ hC.pointCube_cast hk.le hk'.le hs e.2
   have within : #((C'.bondsWithin (n + 1 + 1) hk' (blockPreimage C.L C'.size Λ)).filter fun e ↦
         C'.pointCube (n + 1 + 1) hk' (C'.s (n + 1 + 1) hk') e.2 = hs.cubeEquiv q) =
       #((C.bondsWithin (n + 1) hk Λ).filter fun e ↦
         C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = q) := by
-    rw [hC.bondsWithin_blockPreimage hk hk', filter_map, card_map]
-    congr 1
-    refine filter_congr fun e _ ↦ ?_
-    exact (Eq.congr_left (hC.pointCube_cast hk hk' hs e.2)).trans hs.cubeEquiv.injective.eq_iff
+    rw [hC.bondsWithin_blockPreimage hk hk']
+    exact card_fiber_map hs.cubeEquiv.injective fun e _ ↦ hC.pointCube_cast hk hk' hs e.2
   have pts : #(((C'.cells (n + 1 + 1) hk').pointsIn (blockPreimage C.L C'.size Ω)).filter fun y ↦
         C'.pointCube (n + 1 + 1) hk' (C'.s (n + 1 + 1) hk') y = hs.cubeEquiv q) =
       #(((C.cells (n + 1) hk).pointsIn Ω).filter fun y ↦
         C.pointCube (n + 1) hk (C.s (n + 1) hk) y = q) := by
-    rw [(hC.isLift_cells hk hk').pointsIn_blockPreimage, filter_map, card_map]
-    congr 1
-    refine filter_congr fun e _ ↦ ?_
-    exact (Eq.congr_left (hC.pointCube_cast hk hk' hs e)).trans hs.cubeEquiv.injective.eq_iff
+    rw [(hC.isLift_cells hk hk').pointsIn_blockPreimage]
+    exact card_fiber_map hs.cubeEquiv.injective fun e _ ↦ hC.pointCube_cast hk hk' hs e
   rw [stepConstantAt, stepConstantAt, star, star, within, pts, hC.L_eq]
 
 /-- Late step numbers in the two cube systems (Supplement `prop:two-run-stopping`).
