@@ -5943,6 +5943,7 @@ public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.Proof.CubesAlongArc
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
+public import CoreLean.WilsonLoop.Proof.CurvatureHolder
 public import CoreLean.WilsonLoop.Proof.CutVariationDecay
 public import CoreLean.WilsonLoop.Proof.DensityTermRegularPart
 public import CoreLean.WilsonLoop.Proof.DensityTermsBound
