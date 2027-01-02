@@ -2867,6 +2867,7 @@ public import CoreLean.WilsonLoop.Core.OperationSeedTerms
 public import CoreLean.WilsonLoop.Core.OperationSizes
 public import CoreLean.WilsonLoop.Core.OperationSources
 public import CoreLean.WilsonLoop.Core.OperationStagePoints
+public import CoreLean.WilsonLoop.Core.OperationTermData
 public import CoreLean.WilsonLoop.Core.OperationTests
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
@@ -3240,6 +3241,10 @@ public import CoreLean.WilsonLoop.Core.ReadsOldFamily
 public import CoreLean.WilsonLoop.Core.ReadsTerms
 public import CoreLean.WilsonLoop.Core.RealAverages
 public import CoreLean.WilsonLoop.Core.RealBodyFields
+public import CoreLean.WilsonLoop.Core.RealCentreCurrent
+public import CoreLean.WilsonLoop.Core.RealCentreInside
+public import CoreLean.WilsonLoop.Core.RealCentreRegular
+public import CoreLean.WilsonLoop.Core.RealCentreZero
 public import CoreLean.WilsonLoop.Core.RealFieldExpansions
 public import CoreLean.WilsonLoop.Core.RealFieldFamilies
 public import CoreLean.WilsonLoop.Core.RealForms
