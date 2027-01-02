@@ -1781,6 +1781,8 @@ public import CoreLean.WilsonLoop.Core.HistoryRegularOperation
 public import CoreLean.WilsonLoop.Core.HistoryRegularRelic
 public import CoreLean.WilsonLoop.Core.HistoryRegularStep
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
+public import CoreLean.WilsonLoop.Core.HodgeHolder
+public import CoreLean.WilsonLoop.Core.HodgeHolderInterior
 public import CoreLean.WilsonLoop.Core.HolderCurvature
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 public import CoreLean.WilsonLoop.Core.HolderDecay
