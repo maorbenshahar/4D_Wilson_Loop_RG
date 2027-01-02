@@ -3,15 +3,19 @@ module
 public import CoreLean.WilsonLoop.Core.MovedImageCurvature
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 import CoreLean.LAStepTop
+import CoreLean.WilsonLoop.Core.CoarseCorrectionGauge
 import CoreLean.WilsonLoop.Core.CurrentRemainderOn
 import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.DomainCellUnion
+import CoreLean.WilsonLoop.Core.LiftCorrectionGauge
 import CoreLean.WilsonLoop.Core.RegularAverageSecondValues
 import CoreLean.WilsonLoop.Core.SourceMapLocality
 import CoreLean.WilsonLoop.Core.TensorPatchGauge
+import CoreLean.WilsonLoop.Core.TransportPatchCover
+import CoreLean.WilsonLoop.Core.TransportPatchFields
 
 /-!
 # The image of a moved pair
@@ -27,9 +31,9 @@ comparison for `eq:moved-forms`.
 
 ## Main statements
 
-* `exists_transportDefect_frames` assembles the local tensor frames for `p^δ` from four open
-  inputs in `TransportPatch`. These are a fine-grid cover, extension of the gauged fields
-  and the gauge identities for the lifted and coarse corrections.
+* `exists_transportDefect_frames` assembles the local tensor frames for `p^δ` from a fine-grid
+  cover (`exists_cover_tensorPatch`), the extension of the gauged fields
+  (`exists_near_patch_fields`) and the gauge identities for the lifted and the coarse correction.
 * `exists_pullForms_second_sub_current`: the comparison for one field.
 * `exists_pullForms_second_movedPair_sub`: the comparison for the two endpoints of a move.
 -/
@@ -174,25 +178,11 @@ namespace TransportPatch
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-omit [NeZero N] in
-/-- The patch of Supplement `lem:moved-image` on the fine grid of Core `def:grids`.
-The covering cells touch a common cell and their `5L + 3` neighbourhood lies in the
-collar of `def:regular-families`. -/
-private theorem exists_cover_tensorPatch (s : A.IsLocalShift) (hL : 28 ≤ A.L)
-    (hj : 1 ≤ j) (hk : j ≤ A.k)
-    {q : (grid[A].cells j hk).Idx} (hq : q ∈ (grid[A].cells j hk).inner (finFine A X)) :
-    ∃ (d : CubeGrid (Fine s.fine)) (Q : Finset d.Idx) (q' : d.Idx),
-      d.side = A.L ^ (j + 1) ∧ 6 * d.side ≤ Fine s.fine ∧
-      Q ⊆ Cubes.enlarge {q'} ∧ q' ∈ Q ∧ 5 * A.L + 3 ≤ d.side ∧
-      s.blockCentres ((grid[A].cells j hk).tensorPatch (finFine A X) q) ⊆ d.unionSites Q ∧
-      siteNbhd (d.unionSites Q) (5 * A.L + 3) ⊆ plusCollar s X := by
-  sorry
-
 variable {Z : Form1 N (Fine s.fine)} {Y : Finset (Site (Fine A))}
 
 omit [NeZero N] in
 /-- The gauge of Supplement `lem:moved-image` on the `5L + 3` neighbourhood of the block
-centres. The fine-grid cover is assumed here via `TransportPatch.exists_cover_tensorPatch`. -/
+centres. The fine-grid cover is `exists_cover_tensorPatch`. -/
 private theorem exists_gauge_transportPatch (hL : 28 ≤ A.L)
     (h : IsRegularAverageSetting G s j X U αr)
     {q : (grid[A].cells j h.le_k).Idx} (hq : q ∈ (grid[A].cells j h.le_k).inner (finFine A X)) :
@@ -202,7 +192,7 @@ private theorem exists_gauge_transportPatch (hL : 28 ≤ A.L)
         hs ((U.gauge (fun x ↦ u x) b.1 b.2 : Mat) - 1) ≤
           9 * (A.L : ℝ) ^ (j + 1) * (αr / ((A.L : ℝ) ^ (j + 1)) ^ 2) := by
   obtain ⟨d, Q, q', hd, hn, hQ, hq', hr, hsub, hfit⟩ :=
-    TransportPatch.exists_cover_tensorPatch s hL h.one_le h.le_k hq
+    exists_cover_tensorPatch s hL h.one_le h.le_k hq
   have hX := (Finset.coe_subset.mpr hfit).trans (plusCollar_subset (s := s) (X := X))
   have ha := h.nonneg
   obtain ⟨u, hu⟩ := d.exists_gauge_siteNbhd_unionSites G hn hQ hq' (by omega) hr
@@ -210,66 +200,6 @@ private theorem exists_gauge_transportPatch (hL : 28 ≤ A.L)
     (h.plaqBoundHS.mono hX le_rfl) (by positivity)
   refine ⟨u, fun b hb ↦ ?_⟩
   simpa only [hd, Nat.cast_pow] using hu b (bondsIn_mono (siteNbhd_mono hsub le_rfl) hb)
-
-/-- Extend the gauged data of Supplement `lem:moved-image` from bonds within `5L + 3` fine
-steps of the block centres. The bounds for `eq:moved-image-coefficients` are read within
-`5L + 1`, leaving room for the forward differences and the plaquettes. -/
-private theorem exists_near_patch_fields (hL : 28 ≤ A.L)
-    (h : IsRegularAverageSetting G s j X U αr)
-    (hZ : RealFieldNumbersOn G s.fine (plusDomain A X) (j + 1) U ρ Z)
-    (hY : Y ⊆ finFine A X)
-    (u : Site (Fine s.fine) → G.carrier)
-    (hu : ∀ b ∈ bondsIn (siteNbhd (s.blockCentres Y) (5 * A.L + 3)),
-      hs ((U.gauge (fun x ↦ u x) b.1 b.2 : Mat) - 1) ≤
-        9 * (A.L : ℝ) ^ (j + 1) * (αr / ((A.L : ℝ) ^ (j + 1)) ^ 2)) :
-    ∃ (V : Config N (Fine s.fine)) (ξ : Form1 N (Fine s.fine)),
-      IsGField G V ∧ (∀ μ z, ξ μ z ∈ G.lie) ∧
-      EqOnBondsIn (siteNbhd (s.blockCentres Y) (5 * A.L + 3)) (U.gauge (fun x ↦ u x)) V ∧
-      EqOnBondsIn (siteNbhd (s.blockCentres Y) (5 * A.L + 3)) (AdF1 (fun x ↦ u x) Z) ξ ∧
-      IsNearTrivialOn V ξ (a0 s.fine) (sp A.L A.k j) ((9 * Real.sqrt N + 2) * (αr + ρ))
-        (siteNbhd (s.blockCentres Y) (5 * A.L + 1)) := by
-  sorry
-
-/-- Covariance of the lifted fine correction in Supplement `lem:moved-image` under a
-change of gauge followed by a local extension (Core `eq:current-covariance`). -/
-private theorem exists_lift_correction_gauge (hG : G.LieInput)
-    (L : ℕ) (hL : 28 ≤ L) :
-    ∃ c > (0 : ℝ), ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
-      ∀ {j : ℕ} {Y : Finset (Site (Fine A))} {U V : Config N (Fine s.fine)}
-        {Z ξ : Form1 N (Fine s.fine)} {r : ℝ}, 1 ≤ j → j ≤ A.k → 0 ≤ r → r ≤ c →
-      IsGField G V → (∀ μ z, ξ μ z ∈ G.lie) →
-      ∀ u : Site (Fine s.fine) → G.carrier,
-      EqOnBondsIn (siteNbhd (s.blockCentres Y) (5 * A.L + 3)) (U.gauge (fun x ↦ u x)) V →
-      EqOnBondsIn (siteNbhd (s.blockCentres Y) (5 * A.L + 3)) (AdF1 (fun x ↦ u x) Z) ξ →
-      IsNearTrivialOn V ξ (a0 s.fine) (sp A.L A.k j) r
-        (siteNbhd (s.blockCentres Y) (5 * A.L + 1)) →
-      ∀ x ∈ Y, ∀ μ,
-        s.torusLiftT V (transportCorrection (aC s.fine) hG V ξ) μ x =
-          Ad (u (s.fineBase x)) (s.torusLiftT U (transportCorrection (aC s.fine) hG U Z) μ x) := by
-  sorry
-
-/-- The corresponding identity for the correction of the pull-back (`eq:pull-back`) and
-the link estimate on the one-site neighbourhood required in Supplement
-`lem:tensor-divergence`(iii), in the gauge of `lem:moved-image`. -/
-private theorem exists_coarse_correction_gauge (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (L : ℕ) (hL : 28 ≤ L) :
-    ∃ c > (0 : ℝ), ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
-      ∀ {j : ℕ} {Y : Finset (Site (Fine A))} {U V : Config N (Fine s.fine)}
-        {Z ξ : Form1 N (Fine s.fine)} {r : ℝ}, 1 ≤ j → j ≤ A.k → 0 ≤ r → r ≤ c →
-      IsGField G V → (∀ μ z, ξ μ z ∈ G.lie) →
-      ∀ u : Site (Fine s.fine) → G.carrier,
-      EqOnBondsIn (siteNbhd (s.blockCentres Y) (5 * A.L + 3)) (U.gauge (fun x ↦ u x)) V →
-      EqOnBondsIn (siteNbhd (s.blockCentres Y) (5 * A.L + 3)) (AdF1 (fun x ↦ u x) Z) ξ →
-      IsNearTrivialOn V ξ (a0 s.fine) (sp A.L A.k j) r
-        (siteNbhd (s.blockCentres Y) (5 * A.L + 1)) →
-      (∀ b ∈ bondsIn (siteNbhd Y 1),
-        ‖((s.twoRunAverage U).gauge (fun x ↦ u (s.fineBase x)) b.1 b.2 : Mat) - 1‖ ≤
-          a0 A / sp A.L A.k j) ∧
-      ∀ x ∈ Y, ∀ μ,
-        transportCorrection (aC A) hG (s.twoRunAverage V) (s.realPull hG V ξ).A μ x =
-          Ad (u (s.fineBase x))
-            (transportCorrection (aC A) hG (s.twoRunAverage U) (s.realPull hG U Z).A μ x) := by
-  sorry
 
 /-- The local products in Supplement `lem:moved-image` for a field already near the trivial
 one. Transport the tensor and the residual to run A, keeping the global tensor bound and
@@ -342,8 +272,8 @@ theorem exists_transportDefect_frames (hG : G.LieInput) (hGc : IsClosed G.mats)
           ((grid[A].cells j h.le_k).tensorPatch (finFine A X) q)
           1 (C * (αr + ρ) ^ 2) (a0 A / sp A.L A.k j) := by
   obtain ⟨c, C, hc, hC, H⟩ := TransportPatch.exists_transportDefect_tensor_of_near hG hGc L hL
-  obtain ⟨d, hd, Hd⟩ := TransportPatch.exists_lift_correction_gauge hG L hL
-  obtain ⟨e, he, He⟩ := TransportPatch.exists_coarse_correction_gauge hG hGc L hL
+  obtain ⟨d, hd, Hd⟩ := exists_lift_correction_gauge hG L hL
+  obtain ⟨e, he, He⟩ := exists_coarse_correction_gauge hG hGc L hL
   let B := 9 * Real.sqrt N + 2
   have hB : 0 < B := by unfold B; positivity
   refine ⟨min c (min d e) / B, C * B ^ 2, by positivity, by positivity, ?_⟩
@@ -351,7 +281,7 @@ theorem exists_transportDefect_frames (hG : G.LieInput) (hGc : IsClosed G.mats)
   let Y := (grid[A].cells j h.le_k).tensorPatch (finFine A X) q
   obtain ⟨u, hu⟩ := TransportPatch.exists_gauge_transportPatch hL h hq
   obtain ⟨V, ξ, hV, hξ, hU, hX, hnear⟩ :=
-    TransportPatch.exists_near_patch_fields hL h hZ (Y := Y)
+    exists_near_patch_fields hL h hZ (Y := Y)
       TensorDivergence.tensorPatch_subset u hu
   have hr₀ := mul_nonneg hB.le (add_nonneg h.nonneg hZ.nonneg)
   have hr' : B * (αr + ρ) ≤ min c (min d e) := (le_div_iff₀' hB).mp hr
