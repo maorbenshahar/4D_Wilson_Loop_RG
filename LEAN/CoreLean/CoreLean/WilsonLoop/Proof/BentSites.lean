@@ -19,7 +19,7 @@ and follows `bentBond n v w b`. Taking `w = v` gives the line through the origin
 * `bentSite_nonneg_iff_of_dinfDiam_lt` puts the traversals starting in a short set on the same arm.
 * `bentBond_eq_of_dinfDiam_lt` identifies their oriented bonds on the path and the line.
 * `bentSite_nonneg_iff_of_ne_of_dinfDiam_lt` and `bentBond_eq_of_ne_of_dinfDiam_lt` are the
-  versions for perpendicular arms. They bound only the index of the site in the short set.
+  versions for perpendicular arms. They ask for `2 |b| ≤ n` only, with no range for `b'`.
 * `Blocks.cd_intCast_eq_of_two_mul_natAbs_le` computes the circle distance up to half a period.
 
 ## Implementation notes
