@@ -11,7 +11,7 @@ public import CoreLean.WilsonLoop.Proof.SummedReadingShape
 ## Main definitions
 
 * `BoundFormsLocal` extends `FormsLocal` to the binding sets, insertions and domains of
-  the bound groups.
+  the bound groups. Both take the radius of the locality in fine sites.
 * `ChainRunSetting.IsBoundReadingShape` specifies one form per retained key. The groups of
   a form may be bound to relic regions and then read the pending variables of the term.
 * `ChainRunSetting.IsBoundFreshShape` is the corresponding shape on the fresh terms, between
@@ -25,6 +25,8 @@ public import CoreLean.WilsonLoop.Proof.SummedReadingShape
   `boundObs` determine the loop.
 * `exists_isSummedLoop_boundObs` gives a conditional version for these observables, and
   `sameJointLaw_of_isSummedLoop_boundObs` its joint law with the block field and background.
+* `OperationParams.operationRadius_le_seedRadius_succ` bounds the radius after an operation by
+  the radius before the next one, for use with `BoundFormsLocal.mono`.
 * `IsBoundReadingShape.isEndpointFormOf_of_flat` recovers the endpoint form on a flat term.
 
 ## Implementation notes
@@ -68,21 +70,17 @@ variable {n : ℕ} {hn : n ≤ C.k} {ι : Type*}
 /-- Locality in the marks for forms with bound groups (Supplement `prop:operation-groups`(iii),
 `lem:piece-locality`). Besides `FormsLocal` for the underlying forms, two terms bind a group
 far from the changes to the same relic regions, with the same insertion and domain at each
-pending family.
-
-The distance is the one of `FormsLocal`. Supplement `prop:operation-groups`(iii) assumes
-agreement of the indices up to the width of the density after the operation. That this
-distance suffices is not proved here. -/
+pending family. The radius `r` is the one of `FormsLocal`. -/
 structure BoundFormsLocal (T : ι → CoreTerm C G n)
-    (m : ι → C.HistorySlot n hn → Density.HistoryMark) (P : OperationParams)
+    (m : ι → C.HistorySlot n hn → Density.HistoryMark) (r : ℕ)
     (F : ∀ i, BoundLoopForm (T i) γ (d := d) R) : Prop where
   /-- Locality of the underlying forms. -/
-  formsLocal : FormsLocal T m P fun i ↦ (F i).toFullDressedLoopForm
+  formsLocal : FormsLocal T m r fun i ↦ (F i).toFullDressedLoopForm
   /-- The bindings agree for a group far from the changes. -/
   bound_congr : ∀ i j (W : TermGroup C γ hn),
-    FarFromDifference (T i).label (m i) (m j) (P.seedRadius C n)
+    FarFromDifference (T i).label (m i) (m j) r
       ((C.groupGrid hn W.1).unionSites W.2.domain) →
-    FarFromDifference (T j).label (m j) (m i) (P.seedRadius C n)
+    FarFromDifference (T j).label (m j) (m i) r
       ((C.groupGrid hn W.1).unionSites W.2.domain) →
       (F i).relicsOf W = (F j).relicsOf W ∧
       (∀ p, (F i).boundInsertion p W = (F j).boundInsertion p W) ∧
@@ -91,12 +89,65 @@ structure BoundFormsLocal (T : ι → CoreTerm C G n)
 /-- Local forms without bindings are local as forms with bound groups
 (Supplement `lem:marked-seeds`). -/
 theorem FormsLocal.toBound {T : ι → CoreTerm C G n}
-    {m : ι → C.HistorySlot n hn → Density.HistoryMark} {P : OperationParams}
-    {F : ∀ i, FullDressedLoopForm (T i) γ (d := d)} (h : FormsLocal T m P F) (R : Type*) :
-    BoundFormsLocal T m P fun i ↦ (F i).toBound R where
+    {m : ι → C.HistorySlot n hn → Density.HistoryMark} {r : ℕ}
+    {F : ∀ i, FullDressedLoopForm (T i) γ (d := d)} (h : FormsLocal T m r F) (R : Type*) :
+    BoundFormsLocal T m r fun i ↦ (F i).toBound R where
   formsLocal := h
   bound_congr i j W hi hj :=
     ⟨rfl, fun _ ↦ (h.group_congr i j W hi hj).2.2.1, fun _ ↦ rfl⟩
+
+/-- Two terms which are far from their differences at a radius are so at each smaller one
+(Supplement `eq:mark-locality`). -/
+theorem FarFromDifference.anti {ℓ : Label C n} {m m' : C.HistorySlot n hn → Density.HistoryMark}
+    {r r' : ℕ} {D : Finset (Site C.size)} (h : FarFromDifference ℓ m m' r' D) (hr : r ≤ r') :
+    FarFromDifference ℓ m m' r D :=
+  fun X hX hq ↦ (h X hX hq).mono_left (siteNbhd_mono subset_rfl hr)
+
+/-- Locality in the marks at a radius gives it at each larger radius
+(Supplement `lem:marked-seeds`). -/
+theorem FormsLocal.mono {T : ι → CoreTerm C G n} {m : ι → C.HistorySlot n hn → Density.HistoryMark}
+    {r r' : ℕ} {F : ∀ i, FullDressedLoopForm (T i) γ (d := d)} (h : FormsLocal T m r F)
+    (hr : r ≤ r') : FormsLocal T m r' F where
+  group_congr i j W hi hj := by
+    obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ := h.group_congr i j W (hi.anti hr) (hj.anti hr)
+    exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, fun W' hi' hj' ↦ h₈ W' (hi'.anti hr) (hj'.anti hr)⟩
+  localTerm_congr i j l X hX :=
+    h.localTerm_congr i j l X fun W hW ↦ ⟨(hX W hW).1.anti hr, (hX W hW).2.anti hr⟩
+  constant_eq := h.constant_eq
+
+/-- Locality in the marks at a radius gives it at each larger radius, with the bindings
+(Supplement `lem:marked-seeds`). -/
+theorem BoundFormsLocal.mono {T : ι → CoreTerm C G n}
+    {m : ι → C.HistorySlot n hn → Density.HistoryMark} {r r' : ℕ}
+    {F : ∀ i, BoundLoopForm (T i) γ (d := d) R} (h : BoundFormsLocal T m r F) (hr : r ≤ r') :
+    BoundFormsLocal T m r' F where
+  formsLocal := h.formsLocal.mono hr
+  bound_congr i j W hi hj := h.bound_congr i j W (hi.anti hr) (hj.anti hr)
+
+/-- The radius after an operation at the order `n` is at most the radius before the operation at
+the order `n + 1`, if the width of the latter is the one Core `prop:step-locality` gives. So the
+step can use the locality of its input: old hulls lie in the hulls of the fresh label. -/
+theorem OperationParams.operationRadius_le_seedRadius_succ {P P' : OperationParams} {n : ℕ}
+    (h : P'.width = C.stepWidth n (operationWidth P.width)) :
+    P.operationRadius C n ≤ P'.seedRadius C (n + 1) := by
+  have hw : 4 ≤ operationWidth P.width := by unfold operationWidth; omega
+  have hpos : (0 : ℝ) < C.L * C.R (n + 1) := by
+    exact_mod_cast Nat.mul_pos C.L_pos (Nat.pow_pos C.L_pos)
+  have hceil : operationWidth P.width * C.R n ≤ P'.width * (C.L * C.R (n + 1)) := by
+    have hle : (operationWidth P.width : ℝ) * C.sideRatio n ≤ P'.width := by
+      refine (Nat.le_ceil _).trans ?_
+      rw [h, CubeSystem.stepWidth]
+      exact_mod_cast (le_max_left _ 10).trans (Nat.le_add_right _ 2)
+    rw [CubeSystem.sideRatio, ← mul_div_assoc, div_le_iff₀ hpos] at hle
+    exact_mod_cast hle
+  have key : (operationWidth P.width + 4) * C.R n ≤
+      (2 * P'.width + 2) * (C.L * C.R (n + 1)) := by
+    have := Nat.mul_le_mul_right (C.R n) hw
+    nlinarith
+  calc P.operationRadius C n = (operationWidth P.width + 4) * C.R n * (C.M * C.L ^ n) := by
+        unfold OperationParams.operationRadius; ring
+    _ ≤ (2 * P'.width + 2) * (C.L * C.R (n + 1)) * (C.M * C.L ^ n) := Nat.mul_le_mul_right _ key
+    _ = P'.seedRadius C (n + 1) := by unfold OperationParams.seedRadius; ring
 
 end Forms
 
@@ -168,7 +219,12 @@ The clauses are those of `IsReadingShape`, with forms whose groups may be bound 
 regions. Locality in the marks is assumed here (expected from Supplement
 `prop:operation-groups`(iii), `lem:piece-locality`). So is Borel measurability of the
 insertions, including the dependence on the pending variables stated in [WL]
-`sec:old-regions`. -/
+`sec:old-regions`.
+
+The shape carries no information on the run: at every order the leading words times `κ₀` have it
+(`isReadingShape_leading`). State it together with the joint law of the loop, passed from
+step to step (`MarkedDensity.SameRouteLaw` or `MarkedDensity.SameJointLaw`). These laws do not
+test `pendingReading`. Tests of it need `IsSummedLoop` with the observables `boundObs`. -/
 structure IsBoundReadingShape
     (F : ∀ i, BoundLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
       (d := fun j ↦ E.loops[j].2.dim) (PendingValue G Z.setting.cubeSystem))
@@ -186,7 +242,7 @@ structure IsBoundReadingShape
     (F i).onTerm (Z.readingTerm n hn j) = F j
   /-- Locality of the data and the bindings in the retained marks across keys. -/
   formsLocal : BoundFormsLocal (Z.readingTerm n hn) (fun i ↦ (Z.retainedKey n hn i).2)
-    (Z.runData.op n).toOperationParams F
+    ((Z.runData.op n).operationRadius Z.setting.cubeSystem n) F
   /-- Scalar evaluations of insertions, at the pending values of the field, are Borel after
   extension by zero. -/
   measurable_insertionAt : ∀ i, ∀ W ∈ (F i).groups, ∀ φ : Module.Dual ℂ
@@ -348,11 +404,22 @@ theorem measurable_freshPending (m : ℕ) (hm : m < Z.k)
   Density.measurable_stepOptPending (Z.measurable_pendingReading m hm.le) _ p
 
 /-- **Regrouped forms with bound groups on the fresh terms** ([WL] `eq:regrouped`,
-`sec:old-regions`, Supplement `eq:operation-input`). On each term of the density after the
-step and before the operation, the clauses are those of `InductiveStepData.IsRegroupedForm`.
-The normalisation contains the partition function of the reference gas, and the last step
-has no local terms. One form serves each key, with locality in the fresh marks. Locality and
-Borel measurability are assumed here as in `IsBoundReadingShape`. -/
+`sec:old-regions`, Supplement `eq:operation-input`), on the density after the step to the order
+`m + 1` and before its operation. The normalisation contains the partition function of the
+reference gas, as in `InductiveStepData.IsRegroupedForm`, which describes the result of the
+operation. Here the forms are its input, and two clauses differ:
+* The class has the bounds `runBoundsBeforeOperation`, which leave room for the groups and the
+  growth which the operation adds ([WL] `sec:assembly`).
+* The constant is that of the form at the order `m`, with the bound of [WL] `eq:scalar-bounds` at
+  that order. The step to `m + 1` has not yet contributed to the exponent.
+
+One form serves each key, with locality in the fresh marks. Locality and Borel measurability
+are assumed here as in `IsBoundReadingShape`.
+
+The shape carries no information on the run: the leading words times `κ₀` have it
+(`isBoundFreshShape_leading`). State it together with the joint law of the loop
+(`MarkedDensity.SameRouteLaw` or `MarkedDensity.SameJointLaw`), for the image of the old loop
+under the step and for the image of this loop under the operation. -/
 structure IsBoundFreshShape (m : ℕ) (hm : m < Z.k)
     (F : ∀ p, BoundLoopForm (Z.freshReadingTerm m hm p) (Z.setting.loopPath hq E)
       (d := fun j ↦ E.loops[j].2.dim) (PendingValue G Z.setting.cubeSystem))
@@ -360,10 +427,14 @@ structure IsBoundFreshShape (m : ℕ) (hm : m < Z.k)
     Prop where
   /-- The local terms of the last step are not yet extracted. -/
   localTerm_last : ∀ p X, (F p).localTerm (Fin.last m) X = 0
-  /-- With the constant set to zero, the form is in the class with the bounds of the run. -/
+  /-- The constant satisfies [WL] `eq:scalar-bounds` at the previous order. -/
+  norm_constant_le : ∀ p, ‖(F p).constant‖ ≤ (Z.setting.runBounds c Z.run.x E m).constBound
+  /-- With the scalars of the last step removed, the form is in the class with the bounds of the
+  run before the operation. -/
   isBoundDressed : ∀ p, ((F p).withScalars 0 0).IsBoundDressed
     (fun j ↦ E.loops[j].2.toUnitaryRep) (Z.freshPending m hm p) (Z.measurable_freshPending m hm p)
-    c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG
+    c.toDressedLoopConstants (Z.setting.runBoundsBeforeOperation c Z.run.x E)
+    (Z.scales.spacing 0) hG
   /-- The endpoint choice of `θ` from [WL] `sec:assembly`. -/
   hasProductionTheta : ∀ p, (F p).HasProductionTheta c.ν
   /-- The form represents the loop wherever the integrand is nonzero. -/
@@ -381,7 +452,7 @@ structure IsBoundFreshShape (m : ℕ) (hm : m < Z.k)
   operation which follows. -/
   formsLocal : BoundFormsLocal (Z.freshReadingTerm m hm)
     (Z.setting.markedFresh Z.runData Z.run.β Z.run.x m hm).marks
-    (Z.runData.op (m + 1)).toOperationParams F
+    (Z.localityRadius (m + 1)) F
   /-- Scalar evaluations of insertions, at the pending values of the field, are Borel after
   extension by zero. -/
   measurable_insertionAt : ∀ p, ∀ W ∈ (F p).groups, ∀ φ : Module.Dual ℂ

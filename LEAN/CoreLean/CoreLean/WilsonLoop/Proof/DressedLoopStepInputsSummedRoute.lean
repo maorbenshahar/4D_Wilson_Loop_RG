@@ -102,6 +102,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @ChainRunSetting.IsBoundReadingShape.norm_le
   have _ := @ChainRunSetting.IsBoundReadingShape.isEndpointFormOf_onTerm_of_flat
   have _ := @ChainRunSetting.IsBoundFreshShape.eq_of_key_eq
+  -- The locality in the marks after an operation suffices at the next step.
+  have _ := @OperationParams.operationRadius_le_seedRadius_succ
+  have _ := @BoundFormsLocal.mono.{0, 0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
