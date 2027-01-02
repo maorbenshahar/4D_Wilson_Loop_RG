@@ -6133,6 +6133,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWordSymmetry
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.DressedValueContinuity
+public import CoreLean.WilsonLoop.Proof.EarlyExponentBound
 public import CoreLean.WilsonLoop.Proof.EarlyFirstFamily
 public import CoreLean.WilsonLoop.Proof.EarlySecondFamily
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
