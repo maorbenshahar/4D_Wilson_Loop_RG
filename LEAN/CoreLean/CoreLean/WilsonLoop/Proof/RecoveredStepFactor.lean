@@ -467,6 +467,11 @@ theorem Projections.norm_circuitValue_lt (self : D.IsFlatOnGrid L d p a ζ E) :
 
 export Projections (eq_exp_axis norm_circuitValue_lt)
 
+attribute [deprecated IsFlatOnCircuits.eq_exp_axis +typeChanged (since := "2027-01-01")]
+  Projections.eq_exp_axis
+attribute [deprecated IsFlatOnCircuits.norm_circuitValue_lt +typeChanged (since := "2027-01-01")]
+  Projections.norm_circuitValue_lt
+
 variable (h : D.IsFlatOnGrid L d p a ζ E)
 include h
 
@@ -574,6 +579,11 @@ theorem Projections.norm_circuitValue_lt (self : D.IsFlatFactorisation L d p a �
   self.toIsFlatOnCircuits.norm_circuitValue_lt
 
 export Projections (eq_exp_axis norm_circuitValue_lt)
+
+attribute [deprecated IsFlatOnCircuits.eq_exp_axis +typeChanged (since := "2027-01-01")]
+  Projections.eq_exp_axis
+attribute [deprecated IsFlatOnCircuits.norm_circuitValue_lt +typeChanged (since := "2027-01-01")]
+  Projections.norm_circuitValue_lt
 
 variable (h : D.IsFlatFactorisation L d p a ζ E)
 include h
@@ -757,11 +767,13 @@ namespace FlowData
 variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ L b) {N : ℕ} (G : GaugeGroup N)
   (γs : StoppingCouplingBound)
 
-/-- Recovery of the step factors of [WL] `def:step-factor` by `eq:recover-step`. At each step
-we assume the circuit conditions, the limits on squares of sides `(m + 1) d` for large `m` and
-the factorisation along dilations of the refined loop. For the conditional words these are
-expected from `eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`,
-`prop:torus-consistency` and `lem:coefficients`. -/
+/-- **Recovery of the step factors on the grid** ([WL] `def:step-factor`, `eq:recover-step`).
+Assume `2 ≤ L`, `hq : q ≤ j_q` and `hd : ∀ K ḡ j, 0 < d K ḡ j`. At each step before stopping
+we assume the circuit identity and `‖E_m‖ < π/(L+1)`, the limits on squares of sides `(m+1)d`
+for large `m`, the bound `|Im d(S_μ+S_ν)| < π` for distinct axes and the factorisation along
+dilations of the refined loop. For the conditional words these conditions are expected from
+`eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency` and
+`lem:coefficients`. -/
 theorem hasRecoveredStepFactorsAt_of_isFlatOnGrid
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (D : ℕ → ℝ → Irrep G → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (hL : 2 ≤ L)
