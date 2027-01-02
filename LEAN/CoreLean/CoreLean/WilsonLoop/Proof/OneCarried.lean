@@ -21,6 +21,9 @@ import CoreLean.WilsonLoop.Proof.TransportStopping
 
 ## Main statements
 
+* `PairOn.HolomorphicOn.enorm_sub_le_of_carried` is the Schwarz estimate between the real
+  background and a carried pair, for any holomorphic function on the neighbourhood of the step;
+  `PairOn.HolomorphicOn.norm_sub_le_of_carried` is its form with a real bound.
 * `ParameterConstants.TubeSetting.enorm_insertion_le` bounds an insertion on a later
   neighbourhood, even before the generation threshold.
 * `FullDressedLoopForm.IsFullyDressed.enorm_insertion_sub_le` gives the plain excess.
@@ -60,6 +63,59 @@ def carriedPlainFactor (L : ℕ) (cF cG : ℝ) : ℝ := max 2 (8 * cG / (cF * L)
 
 /-- The cutoff `μ_c` of [WL] `eq:excess-covariant`. -/
 def carriedCutoff (M : ℕ) (cF cG : ℝ) : ℝ := min (1 / 2) (cF * M / cG)
+
+section Carried
+
+variable {S : Scales} {j : ℕ} {X : Finset (Site S.size)} {V : GField G S.size} {p q : PairOn N X}
+  {A : Form1 N S.size} {a β cF r s η : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {f : PairOn N X → E} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+
+/-- The common Schwarz estimate of [WL] `prop:one-carried` for a holomorphic function bounded by
+`M` on the neighbourhood of the step about `V`. The pair `p` has the real background `V` as its
+first entry, and `q` satisfies the bounds `r a` for the field and `s a` for the other numbers.
+The reciprocal radius `η` is any number meeting the three tests for the field, current and
+curvature. -/
+theorem PairOn.HolomorphicOn.enorm_sub_le_of_carried {M : ℝ≥0∞} (hG : G.LieInput)
+    (hf : PairOn.HolomorphicOn G (stepNbhd G S β cF j a V.toConfig X) f)
+    (hb : ∀ y ∈ stepNbhd G S β cF j a V.toConfig X, ‖f y‖ₑ ≤ M)
+    (ha : 0 < a) (hcG : 0 ≤ cG) (hcF : 0 ≤ cF)
+    (hcurv : HasCarriedCurvature S j X V.toConfig a cF cG)
+    (hp : p ∈ stepNbhd G S β cF j a V.toConfig X) (hpU : ∀ b, p.U b = V.toConfig b.1.1 b.1.2)
+    (hpJ : HasDivergenceSize G S V.toConfig X j β (s * a) p.J)
+    (hq : CarriedStepBounds G S β cF j (r * a) (s * a) V.toConfig q A)
+    (hr : r ≤ 1) (hη : 0 < η) (hrη : r ≤ η) (hsη : 3 * s ≤ η) (hdη : 4 * cG * s ≤ cF * η) :
+    ‖f q - f p‖ₑ ≤ ENNReal.ofReal (2 * η) * M := by
+  have hq' : q ∈ stepNbhd G S β cF j a V.toConfig X :=
+    stepNbhd_mono (mul_le_of_le_one_left ha.le hr) hcF hq.mem_stepNbhd
+  refine PairOn.HolomorphicOn.enorm_sub_le_of_stepLine (V := V)
+    hG hf hb hpU hq.rep (hb p hp) (hb q hq') hη ?_
+  obtain ⟨_, hp⟩ := hp
+  obtain ⟨_, h₀, hlt, hsize⟩ := hq.size
+  have hs := nonneg_of_mul_nonneg_left (h₀.trans hlt.le) ha
+  exact fun hη' _ hz ↦ PairOn.stepLine_mem_stepNbhd hG ha hcG hcF hs hcurv hq.rep
+    (fun x μ ν hx ↦ (hq.grad_lt x μ ν hx).le) hp.J_mem hpJ (hsize.mono_const hlt.le)
+    hrη hsη hdη hη hη' hz
+
+/-- The estimate `PairOn.HolomorphicOn.enorm_sub_le_of_carried` with a real bound `M`
+([WL] `prop:one-carried`). -/
+theorem PairOn.HolomorphicOn.norm_sub_le_of_carried {M : ℝ} (hG : G.LieInput)
+    (hf : PairOn.HolomorphicOn G (stepNbhd G S β cF j a V.toConfig X) f)
+    (hb : ∀ y ∈ stepNbhd G S β cF j a V.toConfig X, ‖f y‖ ≤ M)
+    (ha : 0 < a) (hcG : 0 ≤ cG) (hcF : 0 ≤ cF)
+    (hcurv : HasCarriedCurvature S j X V.toConfig a cF cG)
+    (hp : p ∈ stepNbhd G S β cF j a V.toConfig X) (hpU : ∀ b, p.U b = V.toConfig b.1.1 b.1.2)
+    (hpJ : HasDivergenceSize G S V.toConfig X j β (s * a) p.J)
+    (hq : CarriedStepBounds G S β cF j (r * a) (s * a) V.toConfig q A)
+    (hr : r ≤ 1) (hη : 0 < η) (hrη : r ≤ η) (hsη : 3 * s ≤ η) (hdη : 4 * cG * s ≤ cF * η) :
+    ‖f q - f p‖ ≤ 2 * η * M := by
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hb p hp)
+  have h := hf.enorm_sub_le_of_carried hG (M := ENNReal.ofReal M)
+    (fun y hy ↦ by rw [← ofReal_norm]; exact ENNReal.ofReal_le_ofReal (hb y hy))
+    ha hcG hcF hcurv hp hpU hpJ hq hr hη hrη hsη hdη
+  rw [← ofReal_norm, ← ENNReal.ofReal_mul (by positivity)] at h
+  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h
+
+end Carried
 
 section Run
 
@@ -173,8 +229,9 @@ variable [Fintype κ] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
   {π : ∀ i, UnitaryRep G (d i)} {u : ℂ} {hG : G.LieInput}
   {o : (j : ℕ) → Form1 N (C.cellNum j)} {A B : Form1 N C.size} {r s η : ℝ}
 
-/-- The common Schwarz estimate of [WL] `prop:one-carried` for any reciprocal radius
-meeting the three tests for the field, current and curvature. -/
+/-- The Schwarz estimate `PairOn.HolomorphicOn.enorm_sub_le_of_carried` of [WL]
+`prop:one-carried` for the insertion of a group, for any reciprocal radius meeting the three
+tests for the field, current and curvature. -/
 theorem enorm_insertion_sub_le_of_bounds (h : F.IsFullyDressed π c bs u hG)
     (hW : W ∈ F.groups) (hV : (V, o) ∈ F.realConf jW)
     (ha : 0 < aW) (hcG : 0 ≤ cG)
@@ -186,20 +243,9 @@ theorem enorm_insertion_sub_le_of_bounds (h : F.IsFullyDressed π c bs u hG)
     (hdη : 4 * cG * s ≤ c.cF * η) :
     ‖F.insertion W q o - F.insertion W p o‖ₑ ≤
       ENNReal.ofReal (2 * η) * F.productionSup c bs W := by
-  have hb (y) (hy : y ∈ W.productionNbhd c bs V) :
-      ‖F.insertion W y o‖ₑ ≤ F.productionSup c bs W :=
-    F.enorm_insertion_le_productionSup c bs (p := (y, o)) ⟨V, hV, hy⟩
-  have hf := h.holomorphicOn_insertion W hW (V, o) hV
-  have hq' : q ∈ W.productionNbhd c bs V :=
-    stepNbhd_mono (mul_le_of_le_one_left ha.le hr) c.cF_pos.le hq.mem_stepNbhd
-  refine PairOn.HolomorphicOn.enorm_sub_le_of_stepLine (V := V)
-    (f := fun y ↦ F.insertion W y o) hG hf hb hpU hq.rep (hb p hp) (hb q hq') hη ?_
-  obtain ⟨_, hp⟩ := hp
-  obtain ⟨_, h₀, hlt, hsize⟩ := hq.size
-  have hs := nonneg_of_mul_nonneg_left (h₀.trans hlt.le) ha
-  exact fun hη' _ hz ↦ PairOn.stepLine_mem_stepNbhd hG ha hcG c.cF_pos.le hs hcurv hq.rep
-    (fun x μ ν hx ↦ (hq.grad_lt x μ ν hx).le) hp.J_mem hpJ (hsize.mono_const hlt.le)
-    hrη hsη hdη hη hη' hz
+  exact (h.holomorphicOn_insertion W hW (V, o) hV).enorm_sub_le_of_carried hG
+    (fun y hy ↦ F.enorm_insertion_le_productionSup c bs (p := (y, o)) ⟨V, hV, hy⟩)
+    ha hcG c.cF_pos.le hcurv hp hpU hpJ hq hr hη hrη hsη hdη
 
 local notation "R₁" => carriedRadiusFactor C.L β₀ Kf m 1
 local notation "R₂" => carriedRadiusFactor C.L β₀ Kf m 2
