@@ -207,6 +207,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @CubeSystem.IsShift.contractTo_map
   -- Charge the flat 𝐑-term difference in `eq:stopped-density` to `Z_j` or `Z_{m_j}`.
   have _ := @TermAction.norm_sum_rDomains_sub_le_local.{0, 0}
+  have _ := @Label.collectionVolume_le_historyVolume
   -- Sum the missing flat operation values in Supplement `eq:stopped-density` at the
   -- source or collection scale, given the per-order bounds for the paired readings.
   have _ := @Label.norm_sum_le_historyVolume_of_collection.{0}
