@@ -40,33 +40,6 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : �
   {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
   {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {Λ : ℝ}
 
-section History
-
-variable (Z : PC.ChainRunSetting G P eMc O Hc) {q : ℕ}
-  (hq : Z.setting.K - q ≤ Z.setting.mT + Z.k)
-  (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G)
-  (n : ℕ) (hn : n ≤ Z.k) (κ₀ : ℂ)
-  (D : Z.setting.StoppingTermsData Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
-    (Z.setting.measurable_ensembleObservable hq E) n hn κ₀)
-
-/-- The terms of the ensemble grouped by label and history ([WL] `lem:old-component`). -/
-abbrev historyStoppingTerms :=
-  Z.setting.historyStoppingTerms Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
-    (Z.setting.measurable_ensembleObservable hq E) n hn κ₀
-    (Z.setting.totalMass_historyDensity_ne_top _ _ _ Z.isRunData Z.isOperationNumbers
-      Z.isHistory hn (fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn)))
-    ⟨1, Z.norm_ensembleLoop_le_one hq E n hn⟩ D
-
-/-- Component histories of the ensemble by descent ([WL] `eq:history-quantities`). -/
-abbrev descentHistory : (Z.historyStoppingTerms hq E n hn κ₀ D).ComponentHistory :=
-  Z.setting.descentHistory Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
-    (Z.setting.measurable_ensembleObservable hq E) n hn κ₀
-    (Z.setting.totalMass_historyDensity_ne_top _ _ _ Z.isRunData Z.isOperationNumbers
-      Z.isHistory hn (fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn)))
-    ⟨1, Z.norm_ensembleLoop_le_one hq E n hn⟩ D
-
-end History
-
 /-- [WL] `eq:term-bound` with any bounds `B_E` and `I_*` for the constant part and the regular
 sum, assumed here (expected from `cor:remainder-sum` and `eq:insertion-total`). The local terms
 cost one unit of history volume under `eq:attached-condition`. The estimate includes `κ₀ = 0`. -/
