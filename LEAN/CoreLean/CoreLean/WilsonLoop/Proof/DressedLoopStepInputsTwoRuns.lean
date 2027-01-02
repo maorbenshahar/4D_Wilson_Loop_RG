@@ -45,6 +45,7 @@ import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.LocalCubeMargin
 import CoreLean.WilsonLoop.Core.MovedCurvatureCurl
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
+import CoreLean.WilsonLoop.Core.OneRunShellNorm
 import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
@@ -316,6 +317,7 @@ theorem twoRunInputs_data_operators : True := by
   -- Run B's domains as the local shift of run A's, and the open one-run estimates of (i) on the
   -- cubes of `def:two-local-sequences`.
   have _ := @DomainSeq.exists_isLocalShift_shift
+  have _ := @exists_shellNorm_Gp_le_of_regular
   have _ := @exists_scalarPropagator_bounds
   trivial
 
