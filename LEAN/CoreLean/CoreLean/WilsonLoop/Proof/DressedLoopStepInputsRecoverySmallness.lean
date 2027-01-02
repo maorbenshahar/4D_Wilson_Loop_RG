@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.ConstructionLateChoices
 import CoreLean.WilsonLoop.Proof.RecoverySmallness
 
 /-!
@@ -30,6 +31,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_smallness : True := by
   have _ := @PreCouplingConstants.eventually_ref_recovery_log_bounds
   have _ := @PreCouplingConstants.exists_stoppingCouplingBound_recovery_log_bounds
   have _ := @PreCouplingConstants.eventually_recovery_log_bounds
+  -- [WL] `def:construction`, `app:constants`: meet the stage 6 thresholds and the plaquette
+  -- bound on `a_⋆` with the same constants that supply the history runs and step samples.
+  have _ := @ZeroCouplingSetting.HasLateChoices.exists_admits
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
