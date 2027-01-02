@@ -5573,6 +5573,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.LayeredHolder
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Lipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.PiSeparated
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.UniformConvergence
@@ -5885,6 +5886,7 @@ public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.Proof.CubesAlongArc
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
+public import CoreLean.WilsonLoop.Proof.CutVariationDecay
 public import CoreLean.WilsonLoop.Proof.DensityTermRegularPart
 public import CoreLean.WilsonLoop.Proof.DensityTermsBound
 public import CoreLean.WilsonLoop.Proof.DensityTermsInBody
