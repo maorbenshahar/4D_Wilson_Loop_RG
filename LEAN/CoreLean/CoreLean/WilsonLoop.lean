@@ -6300,6 +6300,7 @@ public import CoreLean.WilsonLoop.Proof.LargeFieldTermBound
 public import CoreLean.WilsonLoop.Proof.LargeFieldTermStopping
 public import CoreLean.WilsonLoop.Proof.LastLayerSum
 public import CoreLean.WilsonLoop.Proof.LastStepScalars
+public import CoreLean.WilsonLoop.Proof.LateFirstDomains
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 public import CoreLean.WilsonLoop.Proof.LayerComponentCost
