@@ -6022,6 +6022,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFamilyMajorant
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFieldBackground
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlowData
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFormLiftGradient
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFreshKernel
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
@@ -6162,6 +6163,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.HistoryDiagonalCost
 public import CoreLean.WilsonLoop.Proof.HistoryExcess
 public import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
+public import CoreLean.WilsonLoop.Proof.HistoryFlowData
 public import CoreLean.WilsonLoop.Proof.HistoryFrameCost
 public import CoreLean.WilsonLoop.Proof.HistoryFramePayment
 public import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
