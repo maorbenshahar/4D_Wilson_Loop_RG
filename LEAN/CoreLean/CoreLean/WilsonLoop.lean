@@ -6537,6 +6537,7 @@ public import CoreLean.WilsonLoop.Proof.SummedLoopVersion
 public import CoreLean.WilsonLoop.Proof.SummedReadingShape
 public import CoreLean.WilsonLoop.Proof.SummedRoute
 public import CoreLean.WilsonLoop.Proof.SummedRunMass
+public import CoreLean.WilsonLoop.Proof.SummedStep
 public import CoreLean.WilsonLoop.Proof.SummedStoppingEstimates
 public import CoreLean.WilsonLoop.Proof.SummedStoppingTerms
 public import CoreLean.WilsonLoop.Proof.SummedTermBounds
