@@ -78,6 +78,7 @@ import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
 import CoreLean.WilsonLoop.Proof.TrivialTestedMeasure
 import CoreLean.WilsonLoop.Proof.TwistedBonds
+import CoreLean.WilsonLoop.Proof.YoungFullBackground
 import CoreLean.WilsonLoop.Proof.YoungRegionCharges
 import CoreLean.WilsonLoop.Proof.YoungLayerMesh
 import CoreLean.WilsonLoop.Proof.YoungTestCost
@@ -296,6 +297,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- Supplement `prop:two-run-stopping`: given the two scale bounds, take real parts
   -- through `l` in A and `l + 1` in B for a constant cost per determining point.
   have _ := @TermAction.norm_sum_second_add_r_through_le.{0}
+  -- In Supplement `prop:two-run-stopping`, use the same young constituent's background
+  -- for the full minimum in `eq:two-minima` and for the layer plaquette bound.
+  have _ := @StoppingTerms.ComponentHistory.IsYoung.background_bounds
   -- The action of the matched term of run B uses the same volume of run A
   -- in Supplement `eq:stopped-density`.
   have _ := @StoppingTerms.Matching.norm_action_apply_le
