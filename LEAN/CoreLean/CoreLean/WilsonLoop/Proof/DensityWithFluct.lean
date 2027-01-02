@@ -258,18 +258,17 @@ end Locality
 
 section Cut
 
-variable [CompactSpace G.carrier] (t : CoreTerm C G n)
-
--- Keep the expanded `withFluct` term in the statements of the two locality lemmas.
-local notation "outerCut" =>
-  t.withFluct (fun x ↦ t.label.outerFluct (t.fluct x))
-    (t.label.measurable_outerFluct.comp t.measurable_fluct)
+variable (t : CoreTerm C G n)
 
 /-- Keep only the fluctuation fields on the outer bonds of the label after
 Core `thm:r-operation`(v). -/
-def CoreTerm.cutOuter : CoreTerm C G n := outerCut
+def CoreTerm.cutOuter : CoreTerm C G n :=
+  t.withFluct (fun x ↦ t.label.outerFluct (t.fluct x))
+    (t.label.measurable_outerFluct.comp t.measurable_fluct)
 
-omit [CompactSpace G.carrier] in
+@[simp]
+theorem CoreTerm.toDensityTerm_cutOuter : t.cutOuter.toDensityTerm = t.toDensityTerm := rfl
+
 @[simp]
 theorem CoreTerm.fluct_cutOuter (x : t.Field) :
     t.cutOuter.fluct x = t.label.outerFluct (t.fluct x) := rfl
@@ -278,13 +277,22 @@ theorem CoreTerm.fluct_cutOuter (x : t.Field) :
 def Density.cutOuter (ϱ : Density C G n) : Density C G n :=
   { ϱ with term i := (ϱ.term i).cutOuter }
 
-omit [CompactSpace G.carrier] in
+@[simp]
+theorem Density.couplings_cutOuter (ϱ : Density C G n) :
+    ϱ.cutOuter.couplings = ϱ.couplings := rfl
+
+@[simp]
+theorem Density.toDensityExpansion_cutOuter (ϱ : Density C G n) :
+    ϱ.cutOuter.toDensityExpansion = ϱ.toDensityExpansion := rfl
+
 @[simp]
 theorem Density.fluct_term_cutOuter (ϱ : Density C G n) (i : ϱ.Index) (x : (ϱ.term i).Field) :
     (ϱ.cutOuter.term i).fluct x = (ϱ.term i).label.outerFluct ((ϱ.term i).fluct x) :=
   (ϱ.term i).fluct_cutOuter x
 
-variable {t}
+end Cut
+
+variable [CompactSpace G.carrier] {t : CoreTerm C G n}
 
 /-- Cutting the record after Core `thm:r-operation`(v) leaves the averaged data unchanged. -/
 theorem CoreTerm.HasAveragedData.cutOuter {κ : ℝ} {hr : G.IsLogRadius κ}
@@ -296,23 +304,36 @@ theorem CoreTerm.HasHistorySupport.cutOuter [NeZero N] {c : DensityConstants C G
     (h : t.HasHistorySupport c) : t.cutOuter.HasHistorySupport c :=
   h.withFluct _
 
+namespace DensityTerm.ComponentForm
+
+variable {f : t.ComponentForm}
+
 /-- Cutting the record after Core `thm:r-operation`(v) preserves equality on fibres. -/
-theorem DensityTerm.ComponentForm.StateLocal.outerFluct
-    {f : t.ComponentForm} (h : f.StateLocal) :
-    StateLocal (t := outerCut) f :=
+theorem StateLocal.cutOuter (h : f.StateLocal) : StateLocal (t := t.cutOuter) f :=
   h.withFluct _ fun x y he ↦ congrArg t.label.outerFluct (h.fluct_eq x y he)
 
 /-- Restricting to the outer bonds after Core `thm:r-operation`(v) preserves component
 locality since the cut is fixed by the label. -/
-theorem DensityTerm.ComponentForm.ComponentLocal.outerFluct
-    {f : t.ComponentForm} (h : f.ComponentLocal) :
-    ComponentLocal (t := outerCut) f := by
+theorem ComponentLocal.cutOuter (h : f.ComponentLocal) :
+    ComponentLocal (t := t.cutOuter) f := by
   refine h.withFluct _ fun x y j hj b hb ↦ ?_
   have he := h.outerVariables_eq x y j hj b hb
   rw [CoreTerm.outerVariables_eq_latticeForm, CoreTerm.outerVariables_eq_latticeForm] at he
   simp only [Scales.latticeForm_apply hj, Label.outerFluct] at he ⊢
   rw [he]
 
-end Cut
+/-- Fibre locality for the explicit outer record of Core `thm:r-operation`(v). -/
+theorem StateLocal.outerFluct (h : f.StateLocal) :
+    StateLocal (t := t.withFluct (fun x ↦ t.label.outerFluct (t.fluct x))
+      (t.label.measurable_outerFluct.comp t.measurable_fluct)) f :=
+  h.cutOuter
+
+/-- Component locality for the explicit outer record of Core `thm:r-operation`(v). -/
+theorem ComponentLocal.outerFluct (h : f.ComponentLocal) :
+    ComponentLocal (t := t.withFluct (fun x ↦ t.label.outerFluct (t.fluct x))
+      (t.label.measurable_outerFluct.comp t.measurable_fluct)) f :=
+  h.cutOuter
+
+end DensityTerm.ComponentForm
 
 end CoreLean.WilsonLoop

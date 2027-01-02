@@ -142,12 +142,12 @@ abbrev recordedOldComponents (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.
   (𝔇.recordedFresh f hk a).markedOldComponents .historyMark (𝔇.op (n + 1)).toOperationParams
     (𝔇.recordedFreshMarks f hk 𝔥 a)
 
-/-- Integrals of Core `thm:r-operation`(v) only for indices whose **recorded** fresh terms
-have construction data (`HasROperationData`). The change-of-variables condition tests
-`operationGaugeFactor`, which reads `outerVariables` through `operationTestProduct`
-(Core `def:preparatory-tests`(iv)). Hence this restriction can drop terms kept by
-`RunData.next`. Before switching the run we need the analogue of
-`hasROperationData_historyDensity` for the recorded fresh density (Core `thm:r-operation`(i)). -/
+/-- Integrals of Core `thm:r-operation`(v). Only indices whose recorded fresh terms have
+construction data (`HasROperationData`) are kept. The change-of-variables clause tests
+`operationGaugeFactor`, which reads the recorded `outerVariables` through `Label.stageOuterTest`
+(Core `def:preparatory-tests`(iv)), so the index set need not be that of `RunData.next`.
+Before switching the run, the analogue of `hasROperationData_historyDensity` for the recorded
+fresh density is owed (Core `thm:r-operation`(i)). -/
 abbrev recordedNextData (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
     (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) :=
   Density.constructionROperationData (𝔇.recordedFreshForm f hk a) (𝔇.op (n + 1))
@@ -162,10 +162,11 @@ def recordedOperation (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
 /-- One step of [WL] `def:construction`, cutting to the new outer bonds after the
 operation of Core `thm:r-operation`(v).
 
-`recordedNextData` drops indices whose recorded fresh terms lack construction data.
-Since `operationTestProduct` reads the recorded `outerVariables`, this can drop terms
-that `RunData.next` keeps. Switching the run requires a proof that no term of a history
-is dropped, analogous to `hasROperationData_historyDensity` (Core `thm:r-operation`(i)). -/
+`recordedNextData` keeps only indices whose recorded fresh terms have construction data.
+The change-of-variables clause tests `operationGaugeFactor`, which reads the recorded
+`outerVariables` through `Label.stageOuterTest`, so the index set need not be that of
+`RunData.next`. Before switching the run, the analogue of `hasROperationData_historyDensity`
+for the recorded fresh density is owed (Core `thm:r-operation`(i)). -/
 def recordedNext (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
     (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) : Density C G (n + 1) :=
   (𝔇.recordedOperation f hk 𝔥 a).cutOuter
@@ -203,13 +204,14 @@ def recordedNextMarks (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
 theorem couplings_recordedNext (f : ∀ i, (ϱ.term i).ComponentForm)
     (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) :
     (𝔇.recordedNext f hk 𝔥 a).couplings = ϱ.couplings :=
-  ϱ.couplings_stepOpt (𝔇.stepData f hk)
+  (𝔇.recordedOperation f hk 𝔥 a).couplings_cutOuter.trans (ϱ.couplings_stepOpt (𝔇.stepData f hk))
 
 /-- Positivity is preserved by the recorded step and Core `thm:r-operation`. -/
 theorem isPositive_recordedNext {f : ∀ i, (ϱ.term i).ComponentForm}
     (h : ϱ.toDensityExpansion.IsPositive) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) :
-    (𝔇.recordedNext f hk 𝔥 a).toDensityExpansion.IsPositive :=
-  Density.isPositive_rCoreMeanOn (𝔇.recordedNextData f hk 𝔥 a) _ _ _ _ _ _
+    (𝔇.recordedNext f hk 𝔥 a).toDensityExpansion.IsPositive := by
+  rw [recordedNext, Density.toDensityExpansion_cutOuter]
+  exact Density.isPositive_rCoreMeanOn (𝔇.recordedNextData f hk 𝔥 a) _ _ _ _ _ _
     (𝔇.isPositive_recordedFresh h hk a)
 
 /-- History support of the step terms passes through Core `thm:r-operation` and the cut. -/
@@ -241,7 +243,7 @@ theorem stateLocal_recordedNextForm {f : ∀ i, (ϱ.term i).ComponentForm}
     (hs : ∀ i, (f i).StateLocal) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ)
     (p : (𝔇.recordedNext f hk 𝔥 a).Index) : (𝔇.recordedNextForm f hk 𝔥 a p).StateLocal :=
   (Density.stateLocal_rCoreMeanFormOn (D := 𝔇.recordedNextData f hk 𝔥 a)
-    (𝔇.stateLocal_recordedFreshForm hs hk a) p).outerFluct
+    (𝔇.stateLocal_recordedFreshForm hs hk a) p).cutOuter
 
 /-- Component locality is preserved through Core `thm:r-operation`(v) and the cut. -/
 theorem componentLocal_recordedNextForm {f : ∀ i, (ϱ.term i).ComponentForm}
@@ -249,7 +251,7 @@ theorem componentLocal_recordedNextForm {f : ∀ i, (ϱ.term i).ComponentForm}
     (p : (𝔇.recordedNext f hk 𝔥 a).Index) :
     (𝔇.recordedNextForm f hk 𝔥 a p).ComponentLocal :=
   (Density.componentLocal_rCoreMeanFormOn (D := 𝔇.recordedNextData f hk 𝔥 a)
-    (𝔇.componentLocal_recordedFreshForm hf hk a) p).outerFluct
+    (𝔇.componentLocal_recordedFreshForm hf hk a) p).cutOuter
 
 /-- The component weights after Core `thm:r-operation` are bounded. -/
 theorem hasBoundedWeight_recordedNextForm (f : ∀ i, (ϱ.term i).ComponentForm)
