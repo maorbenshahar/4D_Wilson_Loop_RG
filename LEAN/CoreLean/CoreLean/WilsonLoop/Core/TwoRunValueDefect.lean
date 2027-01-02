@@ -1,13 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TwoRunProductDefect
-import CoreLean.LPV1b
-import CoreLean.RAF21
-import CoreLean.WilsonLoop.Core.CurrentLocality
 import CoreLean.WilsonLoop.Core.CurlLieValues
 import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 import CoreLean.WilsonLoop.Core.GradientValueProducts
-import CoreLean.WilsonLoop.Core.OldTermFunctions
 import CoreLean.WilsonLoop.Core.SourceMapNorm
 import CoreLean.WilsonLoop.Core.TripleSetNorm
 import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
@@ -17,6 +13,7 @@ import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticResponse
 import CoreLean.WilsonLoop.Core.TwoRunTransposeTerms
+import CoreLean.WilsonLoop.Lattice.Form1CutOff
 
 /-!
 # The small part of the value entry of two gradients
@@ -174,14 +171,14 @@ private theorem IsParameter.firstFormLiftT_mem_lieC (hs : T.IsParameter Yc σ s)
   have hP := T.curvature
   rw [T.shift.curvature_eq] at hP
   obtain ⟨hω₀, hω⟩ := T.plaqThreshold_bounds hα
-  have heq := piProj_firstFormLiftT (h := hS T.A) (m := T.A.mT) (k := T.A.k)
-    hG T.gauge y hω₀ hω (hP.mono (fun z hz ↦ hs.fine_mem_of_dinf_up_le hp (j := 5) (y := y)
-      (dinf_le_of_mem_boxR_of_bounds hz (by intro i; push_cast; exact ⟨le_rfl, le_rfl⟩))
-      (by push_cast; linarith only [hd, T.a0_le_spacing, T.spacing_pos])) le_rfl) F μ
-  have e := heq.trans (congrArg (fun X ↦ liftT X μ (y.cast (nn_succ_succ _ _ _ 0)))
-    (piF1_univ_lieC (S := T.shift.fine) hG hF))
-  rw [← e]
-  exact proj_mem hG _
+  have heq := firstFormLiftT_apply_cast (h := hS T.A) (m := T.A.mT) (k := T.A.k)
+    T.quadB.U F μ y
+  rw [heq]
+  refine straightLiftT_mem_lieC (h := hS T.A) (m := T.A.mT) (k := T.A.k + 1)
+    (j := 0) (y := y) hG (Nat.succ_pos _) T.gauge hω₀ hω ?_ (fun i z _ ↦ hF i z) μ
+  exact hP.mono (fun z hz ↦ hs.fine_mem_of_dinf_up_le hp (j := 5) (y := y)
+    (dinf_le_of_mem_boxR_of_bounds hz (by intro i; push_cast; exact ⟨le_rfl, le_rfl⟩))
+    (by push_cast; linarith only [hd, T.a0_le_spacing, T.spacing_pos])) le_rfl
 
 variable (hG ν) in
 /-- Local form of Supplement `lem:form-lift` for the value entry. At a site within `a_n` of
@@ -278,17 +275,15 @@ private theorem IsParameter.exists_value_cutoff (hs : T.IsParameter Yc σ s)
         T.quadA.U (fun _ ↦ 1) ν.β (0, 0, q) ≤ M ∧
       ∀ μ x, (∃ z ∈ T.zA Yc σ, dist (T.A.ef x) z ≤ 4 * a0 T.A) →
         q μ x + g μ x = p μ x := by
-  classical
-  let q : Form1 N (SequenceAverages.N0 T.A) := fun μ x ↦
-    if ∃ z ∈ T.zA Yc σ, dist (T.A.ef x) z ≤ 4 * a0 T.A then (p - g) μ x else 0
+  let P : Fin 4 → Site (SequenceAverages.N0 T.A) → Prop :=
+    fun _ x ↦ ∃ z ∈ T.zA Yc σ, dist (T.A.ef x) z ≤ 4 * a0 T.A
+  let q := Form1.cutOff P (p - g)
   have h₀ := (G.lieCSubmodule hG).zero_mem
-  have hq (μ x) : q μ x ∈ G.lieC ∧ T.spacing ^ 3 * ‖q μ x‖ ≤ M := by
-    unfold q
-    split_ifs with hx
-    · exact h μ x hx
-    · exact ⟨h₀, by rwa [norm_zero, mul_zero]⟩
+  have hq (μ x) : q μ x ∈ G.lieC ∧ T.spacing ^ 3 * ‖q μ x‖ ≤ M :=
+    Form1.cutOff_apply_mem (S := {Z | Z ∈ G.lieC ∧ T.spacing ^ 3 * ‖Z‖ ≤ M})
+      (A := p - g) (P := P) ⟨h₀, by rwa [norm_zero, mul_zero]⟩ h μ x
   refine ⟨q, ⟨⟨fun _ _ _ ↦ h₀, by simp, fun _ ↦ h₀, fun μ x ↦ (hq μ x).1⟩, ?_⟩, ?_, ?_⟩
-  · refine fun x hx ↦ ⟨fun _ _ ↦ rfl, rfl, fun μ ↦ ite_eq_right ?_⟩
+  · refine fun x hx ↦ ⟨fun _ _ ↦ rfl, rfl, fun μ ↦ Form1.cutOff_apply_of_notMem (P := P) ?_⟩
     rintro ⟨z, hz, hd⟩
     exact hx (hs.mem_region_of_dist_zA ⟨z, hz, hd.trans (by linarith [T.a0_le_spacing])⟩)
   · unfold retainedTripleSetSourceNorm
@@ -300,7 +295,7 @@ private theorem IsParameter.exists_value_cutoff (hs : T.IsParameter Yc σ s)
     exact (hq μ x).2
   · intro μ x hx
     unfold q
-    rw [ite_eq_left hx, Pi.sub_apply, Pi.sub_apply, sub_add_cancel]
+    rw [Form1.cutOff_apply_of_mem (P := P) hx, Pi.sub_apply, Pi.sub_apply, sub_add_cancel]
 
 variable (hG) in
 /-- The small part of the value entry in Supplement `prop:two-run-gradients`. We subtract
