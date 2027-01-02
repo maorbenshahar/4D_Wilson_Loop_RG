@@ -193,10 +193,17 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @boundaryBond_boundaryTransport
   have _ := @boundaryBond_boundaryValue
   have _ := @boundaryBond_Ad_eq_opTwist
+  have _ := @KeptChange.IsSmall.boundaryBond_field_one
+  -- Core `lem:boundary-covariance` for the restart inside a component, after `eq:data-error`.
+  have _ := @boundaryBond_Ad_boundaryValue_one
   have _ := @opTwist_eq.{0}
   have _ := @norm_step_twist_sub.{0}
   have _ := @norm_opTwist_sub_le.{0}
   have _ := @norm_restart_twist_sub_le.{0}
+  -- The same bounds for unitary matrices, which are the moves in `norm_sub_Ad_le_add_sum`.
+  have _ := @norm_step_twist_sub_of_isU
+  have _ := @norm_opTwist_sub_le_of_isU
+  have _ := @norm_restart_twist_sub_le_of_isU
   have _ := @norm_sub_Ad_le_add_sum
   -- The estimates for unitary elements apply to the gauge group, also after an operation.
   have _ := @GaugeGroup.coe_toUnitary
@@ -291,7 +298,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_iff_exists_matching
   -- Supplement `eq:boundary-radius`: the boundary fields stay in a third of their balls along a
   -- branch, given that each map sends its ball to the next and is small at zero, and a change of
-  -- these arguments by a fraction `D` of the radii costs `8 M D`.
+  -- these arguments by at most `4 D` times the radii costs `8 M D`.
   have _ := @Complex.norm_le_third_of_chain.{0}
   have _ := @Complex.norm_sub_le_eight_mul.{0, 0, 0}
   trivial

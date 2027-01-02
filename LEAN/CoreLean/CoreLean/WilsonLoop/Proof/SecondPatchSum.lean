@@ -120,8 +120,8 @@ theorem exists_patch_bound {κ c₀ c : ℝ} (hκ : 0 < κ) (hc : 0 < c) :
 `prop:two-run-stopping`): if there are at most `A h⁻⁴` cells, the domains of each cell are
 summable with half of the exponential, and each domain costs `C M h⁴`, then the sum has no factor
 `h`. The cost is the conclusion of `exists_patch_bound`, the domain sum is `eq:domain-sum`. -/
-theorem sum_patch_le {ι κ' : Type*} (cells : Finset ι) (doms : ι → Finset κ')
-    {y d : ι → κ' → ℝ} {C M h κ A S : ℝ} (hh : 0 < h) (hC : 0 ≤ C) (hM : 0 ≤ M) (hS : 0 ≤ S)
+theorem sum_patch_le {ι τ : Type*} (cells : Finset ι) (doms : ι → Finset τ)
+    {y d : ι → τ → ℝ} {C M h κ A S : ℝ} (hh : 0 < h) (hC : 0 ≤ C) (hM : 0 ≤ M) (hS : 0 ≤ S)
     (hcard : (#cells : ℝ) ≤ A * (h ^ 4)⁻¹)
     (hsum : ∀ i ∈ cells, ∑ X ∈ doms i, Real.exp (-(κ / 2 * d i X)) ≤ S)
     (hy : ∀ i ∈ cells, ∀ X ∈ doms i, y i X ≤ C * M * h ^ 4 * Real.exp (-(κ / 2 * d i X))) :
@@ -139,7 +139,9 @@ namespace ComparisonScales
 
 /-- **The second family on small patches, summed over the layers and the orders** (Supplement, the
 proof of `lem:young-constants`). The layer `i ≤ n` has at most `L^{4(n - j)}` cells of order
-`j ≤ i`. The exterior exponential of the layer absorbs `L^{4(n - i)}` and the two zeros absorb
+`j ≤ i`. The cells are cubes `q` of the grid `g j` of the domains: where the readings belong to the
+base points of a cube, `y i j q X` is their sum over the cube, at a fixed factor at most `M⁴` in
+`E j`. The exterior exponential of the layer absorbs `L^{4(n - i)}` and the two zeros absorb
 `L^{4(i - j)}`, so that the sum is at most `B ∑_{j ≤ n} E_j`.
 
 The cell count and the alternative for each domain are assumed here (expected from
@@ -219,7 +221,13 @@ the readings of `exists_sum_patch_second_le`, the second family costs at most `B
 
 The bound `E_j` of the terms of order `j` is assumed here (expected from `lem:young-constants`): a
 constant times `ĝ_j^{2 a_*}` below `J` and in the strip of `m` orders below `b`, where the
-individual bounds are used, and the inherited bound `ĝ_j^{a_*} V w` from `J` on. The choices of
+individual bounds are used, and the inherited bound `ĝ_j^{a_*} V w` from `J` on. It is asked
+uniformly in the layer `i`. From `J` on the source proves it for `n - i < H / 2` only; the layers
+`n - i ≥ H / 2`, where it uses the exterior exponential, are to be treated separately by
+`exists_sum_patch_second_le`, with `θ = 1 / 4` and `E_j = ĝ_j^{2 a_*}`.
+
+As there, the cells are cubes of the grid of the domains, and `y i j q X` is the sum of the readings
+at the base points of the cube `q`, at a fixed factor at most `M⁴`. The choices of
 `def:close-densities` are `J = K / 2` and `b = K - 4 H`, with `p = 1` for the strip. For the
 orders from `J` to the strip the source has a further error `O(K^{-p})`, not included in this
 hypothesis. -/

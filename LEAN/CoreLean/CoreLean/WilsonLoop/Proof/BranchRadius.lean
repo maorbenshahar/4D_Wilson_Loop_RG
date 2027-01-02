@@ -10,7 +10,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 The last comparison of Supplement `sec:composition-comparisons` follows a boundary field along a
 branch of steps and operations, each a holomorphic map from one ball to the next.  If the field
 starts in a quarter of its ball and the images of zero are small and summable, it stays in a third
-of every later ball.  Changing the boundary fields of a term at such a point by a fraction `D` of
+of every later ball.  Changing the boundary fields of a term at such a point by at most `4 D` times
 the radii then changes the term by at most `8 M D`, which is `eq:boundary-radius`.
 
 ## Main statements
