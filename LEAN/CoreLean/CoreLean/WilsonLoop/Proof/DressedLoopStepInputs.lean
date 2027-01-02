@@ -432,7 +432,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_regular_species : True := by
 
 /-- Clause (vii): `eq:sup-clause` bounds the insertions at the backgrounds of the term. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_background_supremum : True := by
-  have _ := @DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm.{0}
+  have _ := @DressedLoopForm.IsDressedCore.enorm_insertionAt_le_stepNorm.{0}
   trivial
 
 /-- Clause (vii). The strong class records `eq:production-clause` and `eq:species-production`
@@ -441,9 +441,10 @@ At step `n` the class of [WL] also bounds the sums with the size read at that st
 theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @DressedLoopForm.HasProductionTheta.θ_eq_of_size_eq.{0}
   have _ := @FullDressedLoopForm.IsFullyDressedAtEndpoint.hasProductionTheta.{0}
-  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
-  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
-  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.isFullyDressedCore.{0}
+  have _ := @DressedLoopForm.IsDressedCore.tsum_stepNorm_made_le.{0}
+  have _ := @DressedLoopForm.IsDressedCore.tsum_stepNorm_cross_made_le.{0}
+  have _ := @DressedLoopForm.IsDressedCore.tsum_stepNorm_wrapping_made_le.{0}
   -- Choose `S_W` as the larger of the suprema over the space of the step and over
   -- `eq:production-space`, plus `|c_W|`, and `b_W` from it, before the new form is in the class.
   -- The second supremum alone suffices only if the space of the step restricts into
@@ -547,7 +548,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_space_inclusion : True := by
   -- For Schwarz in `prop:new-deviation`, the complex line through the trivial pair
   -- stays in the neighbourhood on the dependence set throughout the open disc.
   have _ := @mem_stepNbhd_expMul_smul_one
-  have _ := @DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
+  have _ := @DressedLoopForm.IsDressedCore.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
   have _ := @stepNbhd_runBounds_subset
   have _ := @ConstructionExponents.IsStageZero.q₀_pos
   -- `lem:space-inclusion`(ii), assumed there, carries the comparison of the size on the space of
