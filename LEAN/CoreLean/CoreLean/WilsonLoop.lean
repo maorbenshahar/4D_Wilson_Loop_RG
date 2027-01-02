@@ -5956,6 +5956,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservabl
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupGas
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
@@ -6419,6 +6420,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermsLoop
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
+public import CoreLean.WilsonLoop.Proof.SummedEndpointContinuity
 public import CoreLean.WilsonLoop.Proof.SummedEndpointFamily
 public import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 public import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
