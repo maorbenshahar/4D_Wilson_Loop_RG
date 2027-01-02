@@ -222,6 +222,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.ComponentHistory.sum_card_layer_le_totalVolume
   -- The bound of `eq:stopped-density` from assumed costs per determining point of each layer, and
   -- its rate against `eq:cauchy-sequence`.
+  have _ := @ComparisonScales.eventually_four_mul_le_intervalLength
   have _ := @StoppingTerms.ComponentHistory.abs_sub_le_stoppedDensityRate
   have _ := @ComparisonScales.stoppedDensityRate_le_cauchyRate
   -- In Supplement `prop:two-run-stopping`, cancel the counterterms above `l` in run A

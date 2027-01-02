@@ -32,12 +32,11 @@ Supplement `S-prop:ensemble-operation`(ii), `S-def:matched-terms`(iii).
 
 @[expose] public section
 
-open MeasureTheory Filter
 open scoped ENNReal
 
 namespace CoreLean.WilsonLoop
 
-/-- Transport the integrated bound of [WL] `lem:old-component` for all stopping data.
+/-- Transport the integrated bound of [WL] `eq:term-bound` for all stopping data.
 The type of these data depends on both the observable and the normalisation. -/
 private theorem numeratorBoundWith_historyStoppingTerms_of_eq
     {N L : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
@@ -106,9 +105,10 @@ end ZeroCouplingSetting.WLConstruction
 `sec:cauchy-proof`). For the fixed numbers of the run, choose `C_w ≥ 1` by
 `eq:attached-weight` before choosing the bounds on `γ_♯` and `γ` (`app:constants`).
 
-The existence of summed families along the runs is assumed here (open
-`ParameterConstants.TubeSetting.exists_summedLoopFor`, expected from [WL]
-`thm:inductive-step`, `cor:dressed-every-step` and Supplement `S-prop:ensemble-operation`(ii)).
+The summed families along the runs come from `ParameterConstants.TubeSetting.exists_summedLoopFor`,
+which rests on the open `exists_summedDressFor`, `exists_transports_fresh` and
+`exists_transports_next` ([WL] `thm:inductive-step`,
+`cor:dressed-every-step` and Supplement `S-prop:ensemble-operation`(ii)).
 The densities and the same `K_m` and `a_⋆ > 0` throughout the construction are assumed here
 (expected from [WL] `thm:densities`, `lem:infinite-volume`(i) and Core `def:step-regions`(vi),
 `eq:a-star`). The estimate concerns integrated numerators only. -/
@@ -123,20 +123,9 @@ theorem exists_eventually_hasHistoryNumeratorBounds_of_hasDensities {N : ℕ} (G
   have := hsimple.neZero
   refine (ParameterConstants.TubeSetting.exists_summedLoopFor Λstar hΛ hL).mono ?_
   rintro P T C eMc O Hc K p _ ⟨hC, hs⟩
-  obtain ⟨Cfam, hCfam, h⟩ := (ZeroCouplingSetting.holdsAlongRuns_summedFamilyProperty hs
-    ).exists_forallWLConstructionsBelow_holdsAtStopping_and T hC hΛ hL
-      (fun w _ _ c ↦ w.AttachedConditionAtStopping c)
-      fun hA₁ hp₀ c hmono ↦
-        ZeroCouplingSetting.WLConstruction.exists_attachedConditionAtStopping hA₁ hp₀ c hmono
-  obtain ⟨γs, hγs⟩ := h.mono_left (R' := fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
-    fun _ hw ↦ ⟨fun _ e ↦ e ▸ hw.1, fun _ e ↦ e ▸ hw.2⟩
-  refine ⟨Cfam + 1, le_add_of_nonneg_left hCfam, γs, hγs.mono fun γ h w hw hwγ hd ↦ ?_⟩
-  obtain ⟨c, hmono, hΦ, hr, hcf, hA⟩ := h w hw hwγ hd
-  rw [← hcf 0 le_rfl]
-  refine ZeroCouplingSetting.WLConstruction.hasHistoryNumeratorBounds_of_holdsAtStopping
-    hΦ hr hA ?_ (zero_lt_two.trans_le hΛ) hmono
-  obtain ⟨hγ, hPC⟩ := hw.exists_PC_eq
-  rw [hPC]
-  exact hC
+  refine (hs.exists_forallWLConstructionsBelow_of_holdsAtStopping T hC hΛ hL
+    (fun w ↦ w.HasHistoryNumeratorBounds Λstar)
+    ZeroCouplingSetting.WLConstruction.hasHistoryNumeratorBounds_of_holdsAtStopping).imp ?_
+  exact fun _ h ↦ ⟨h.1, h.2.mono_left fun _ hw ↦ ⟨fun _ e ↦ e ▸ hw.1, fun _ e ↦ e ▸ hw.2⟩⟩
 
 end CoreLean.WilsonLoop
