@@ -6361,6 +6361,7 @@ public import CoreLean.WilsonLoop.Proof.RecoveryLogBounds
 public import CoreLean.WilsonLoop.Proof.RecoveryOfGases
 public import CoreLean.WilsonLoop.Proof.RecoveryRefinement
 public import CoreLean.WilsonLoop.Proof.RecoverySampleObservables
+public import CoreLean.WilsonLoop.Proof.RecoverySamples
 public import CoreLean.WilsonLoop.Proof.RecoverySmallness
 public import CoreLean.WilsonLoop.Proof.RecoverySquareBound
 public import CoreLean.WilsonLoop.Proof.RecoverySquareGeometry
