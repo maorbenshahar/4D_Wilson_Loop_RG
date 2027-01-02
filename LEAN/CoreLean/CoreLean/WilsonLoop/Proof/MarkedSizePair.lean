@@ -28,6 +28,8 @@ in its factor `𝒳_M` (Core `lem:marked-activity`), so [WL] `prop:marked-size` 
   bound of [WL] `eq:marked-size`. The methods `pairNorm_markedActivity_le` and
   `lp_pairNorm_markedActivity_le` give the estimates for `N` and `𝒩`. Each result also
   has a corollary taking the tensor hypotheses separately.
+* `MarkedWord.PairTensorEstimates.lp_pairNorm_markedActivity_le_of_domains` allows the partner
+  to range over its own parameter domain. Only the comparison domain needs difference bounds.
 
 ## Implementation notes
 
@@ -39,8 +41,10 @@ With `‖Y_i‖, ‖Y'_i‖ ≤ a_i` and `‖Y_i - Y'_i‖ ≤ d_i` the telescop
 is lost.
 
 We assume a common local model for the polymer and its lift. The two settings use the same
-grids, marked word, geometry, pairing, operators, cut-offs, potentials and marked bonds on
-one open parameter set. Only the marked values change. This identification is expected from
+grids, marked word, geometry, pairing, operators, cut-offs, potentials and marked bonds.
+Only the marked values change. Both settings are supplied on the comparison domain.
+For separate domains we also assume the partner setting on its own domain in the same
+parameter space. The identification of the local data is expected from
 the proof of [WL] `prop:torus-consistency`(iii), using Core `def:fluctuation-activities`,
 `lem:activity-term` and `prop:activity-locality` on the embedded support.
 
@@ -244,16 +248,22 @@ variable {M : Finset G.Idx}
 
 include hpair hc h h' hO hA hp hχ hM hs
 
-/-- **[WL] `prop:marked-size` for two tori** in the proof of `prop:torus-consistency`(iii).
-In the assumed common local model, the uniform group bounds in `PairTensorEstimates` give
-a common bound `α` for the two marked activities and a bound `δ` for their difference.
-Both bounds hold for every `l ∈ 𝓛`, and `α + R δ` satisfies `eq:marked-size` with the
-member bounds `B`. -/
-theorem exists_norm_markedActivity_pair_le :
+/-- In [WL] `prop:torus-consistency`(iii), choose the bounds on the comparison domain
+before specifying the partner domain. The same `α` works on any domain where the partner
+satisfies the one-torus hypotheses of `prop:marked-size` and the same factor bounds `a i`. -/
+private theorem exists_norm_markedActivity_pair_le_and_partner :
     ∃ α δ : ℝ, 0 ≤ α ∧ 0 ≤ δ ∧
       (∀ l ∈ 𝓛, ‖D.markedActivity K c O l M‖ ≤ α ∧
         ‖(D.withMarked Y).markedActivity K c O l M‖ ≤ α ∧
         ‖D.markedActivity K c O l M - (D.withMarked Y).markedActivity K c O l M‖ ≤ δ) ∧
+      (∀ {V : Set P} {Xv : ℝ},
+        IsActivitySetting K (D.withMarked Y) (PiTensorProduct.tprodL ℂ) ν V p.κ p.E₀ p.εV p.t
+          (4 * p.κ) δI p.M Xv p.cA CA →
+        IsActivityOperatorsOn c K O M (4 * p.κ) V γf (p.cA / p.M ^ 4) CB →
+        w.TensorEstimates s K (D.withMarked Y) ν V p.t κ₁' r r' e B →
+        (∀ i ∈ s, ∀ l ∈ V, ∀ A : T → F, (∀ b ∈ D.markedBonds i, ν (A b) < p.t) →
+          ‖Y i l A‖ ≤ a i) →
+        ∀ l ∈ V, ‖(D.withMarked Y).markedActivity K c O l M‖ ≤ α) ∧
       α + R * δ ≤ w.markedAmplitude s (p.singleAmplitude (G.side / g.side) r e) r r' *
         Real.exp (-(κ₁' - 3 - supportCost (G.side / g.side) p.κ) * w.cubeCount s) *
         Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u := by
@@ -285,7 +295,7 @@ theorem exists_norm_markedActivity_pair_le :
     (norm_markedActivity_sub_le hc h₁ h₂ hO hA hε hl hdiff).trans
       (markedActivityBound_le hY.support_eq hM hk (by norm_num) hS)
   by_cases h1 : w.touched s = ∅ ∧ w.componentCount s = 1
-  · -- One component without members: the two activities agree.
+  · -- One component without members: the activities agree on the comparison domain.
     have hz : S = 0 := sum_eq_zero fun i hi ↦ prod_eq_zero hi (by
       rw [ite_eq_left rfl]
       exact hmem i i.2 (subset_empty.1 (h1.1 ▸ subset_biUnion_of_mem w.members i.2)))
@@ -297,18 +307,29 @@ theorem exists_norm_markedActivity_pair_le :
     have ham := w.markedAmplitude_nonneg s hp h.εV_pos hY.nonneg hY.le hY.even_nonneg
     refine ⟨_, 0, mul_nonneg (by positivity) (prod_nonneg fun u _ ↦ hY.member_nonneg u), le_rfl,
       fun l hl ↦ ⟨hD l hl, he l hl ▸ hD l hl, by rw [he l hl, sub_self, norm_zero]⟩,
-      by rw [mul_zero, add_zero]⟩
+      ?_, by rw [mul_zero, add_zero]⟩
+    -- At other arguments use the partner's own parity estimate.
+    intro V Xv hV hOV hVY _ l hl
+    exact norm_markedActivity_le hc hV hOV hA hp hχ hl hM hsdef hVY
   · set q := Real.exp (supportCost L p.κ * w.cubeCount s) * Real.exp (-(p.κ / 360) * #M)
     have hP : 0 ≤ ∏ i ∈ s, a i := prod_nonneg fun i _ ↦ ha0 i
     have hq : 0 ≤ q := by positivity
+    -- The same product bound applies on either domain, independently of the difference.
+    have hvalue {D' : FluctuationData T F P ι J E} {V : Set P} {Xv : ℝ}
+        (hV : IsActivitySetting K D' (PiTensorProduct.tprodL ℂ) ν V p.κ p.E₀ p.εV p.t
+          (4 * p.κ) δI p.M Xv p.cA CA)
+        (hOV : IsActivityOperatorsOn c K O M (4 * p.κ) V γf (p.cA / p.M ^ 4) CB)
+        (hVa : ∀ i ∈ s, ∀ l ∈ V, ∀ A : T → F, (∀ b ∈ D'.markedBonds i, ν (A b) < p.t) →
+          ‖D'.marked i l A‖ ≤ a i) (l) (hl : l ∈ V) :
+        ‖D'.markedActivity K c O l M‖ ≤ (∏ i ∈ s, a i) * q :=
+      (norm_markedActivity_le_prod hc (hV.mono_εV hle hC) hOV hA hε hl fun l hl A hA' i ↦
+        hVa i i.2 l hl A (hA' i)).trans
+        ((markedActivityBound_le hY.support_eq hM hk (by norm_num) hP).trans_eq (mul_assoc _ _ _))
     refine ⟨(∏ i ∈ s, a i) * q, S * q, mul_nonneg hP hq, mul_nonneg hS hq,
-      fun l hl ↦ ⟨?_, ?_, (hsub l hl).trans_eq (mul_assoc _ _ _)⟩, ?_⟩
-    · exact (norm_markedActivity_le_prod hc h₁ hO hA hε hl fun l hl A hA' i ↦
-        (ha i i.2 l hl A (hA' i)).1).trans
-        ((markedActivityBound_le hY.support_eq hM hk (by norm_num) hP).trans_eq (mul_assoc _ _ _))
-    · exact (norm_markedActivity_le_prod hc h₂ hO hA hε hl fun l hl A hA' i ↦
-        (ha i i.2 l hl A (hA' i)).2.1).trans
-        ((markedActivityBound_le hY.support_eq hM hk (by norm_num) hP).trans_eq (mul_assoc _ _ _))
+      fun l hl ↦ ⟨?_, ?_, (hsub l hl).trans_eq (mul_assoc _ _ _)⟩,
+      fun hV hOV _ hVa ↦ hvalue hV hOV hVa, ?_⟩
+    · exact hvalue h hO (fun i hi l hl A hA' ↦ (ha i hi l hl A hA').1) l hl
+    · exact hvalue h' hO (fun i hi l hl A hA' ↦ (ha i hi l hl A hA').2.1) l hl
     · rw [← mul_assoc (R : ℝ), ← add_mul]
       -- No factor is lost: `∏ a_i + R Σ_i d_i ∏_(j ≠ i) a_j ≤ ∏ (a_i + R d_i)`.
       have hsum := prod_add_mul_sum_le_prod_add_mul univ (fun (i : s) _ ↦ ha0 i)
@@ -324,6 +345,23 @@ theorem exists_norm_markedActivity_pair_le :
         show -(κ₁' - 3 - supportCost L p.κ) * (w.cubeCount s : ℝ) =
           -(κ₁' - 3) * w.cubeCount s + supportCost L p.κ * w.cubeCount s by ring, Real.exp_add]
       ring
+
+/-- **[WL] `prop:marked-size` for two tori** in the proof of `prop:torus-consistency`(iii).
+In the assumed common local model, the uniform group bounds in `PairTensorEstimates` give
+a common bound `α` for the two marked activities and a bound `δ` for their difference.
+Both bounds hold for every `l ∈ 𝓛`, and `α + R δ` satisfies `eq:marked-size` with the
+member bounds `B`. -/
+theorem exists_norm_markedActivity_pair_le :
+    ∃ α δ : ℝ, 0 ≤ α ∧ 0 ≤ δ ∧
+      (∀ l ∈ 𝓛, ‖D.markedActivity K c O l M‖ ≤ α ∧
+        ‖(D.withMarked Y).markedActivity K c O l M‖ ≤ α ∧
+        ‖D.markedActivity K c O l M - (D.withMarked Y).markedActivity K c O l M‖ ≤ δ) ∧
+      α + R * δ ≤ w.markedAmplitude s (p.singleAmplitude (G.side / g.side) r e) r r' *
+        Real.exp (-(κ₁' - 3 - supportCost (G.side / g.side) p.κ) * w.cubeCount s) *
+        Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u := by
+  obtain ⟨α, δ, hα, hδ, hb, -, hle⟩ :=
+    hpair.exists_norm_markedActivity_pair_le_and_partner hc h h' hO hA hp hχ hM hs
+  exact ⟨α, δ, hα, hδ, hb, hle⟩
 
 /-- The bound of [WL] `prop:marked-size` for the pointwise norm `N` of `lem:pair-norm`
 at one evaluation in the assumed common local model. -/
@@ -356,6 +394,43 @@ theorem lp_pairNorm_markedActivity_le
   refine (lp.pairNorm_le_add_mul ℂ R hα hδ (fun z ↦ ?_) (fun z' ↦ ?_) fun z ↦ ?_).trans hle
   · exact hf z ▸ (hb _ (hx z)).1
   · exact hf' z' ▸ (hb _ (hx' z')).2.1
+  · rw [hf, hf', hxε]
+    exact (hb _ (hx z)).2.2
+
+/-- **[WL] `eq:marked-size` in the norm `𝒩` on separate domains** (`prop:torus-consistency`(iii),
+`eq:pair-norm`). Take the two suprema over `Z` and `Z'` respectively, comparing along `ε`.
+The pair estimates hold throughout `𝓛`. The first marked factors need no bounds on `V`
+outside `𝓛`.
+
+We assume the common local model and the agreement of parameters along the lift, as expected
+from the proof of `prop:torus-consistency`(iii). The activity and scale conditions, even
+cut-offs and tensor estimates with the given ratios and parity amplitudes are assumed here
+as in `prop:marked-size`. On `V` we assume the same bounds `a i` for the partner as in the
+joint budget of `PairTensorEstimates` (expected from `lem:tensor-size`, `lem:tensor-members`
+and `lem:pair-norm`). -/
+theorem lp_pairNorm_markedActivity_le_of_domains {V : Set P} {Xv : ℝ}
+    (hV : IsActivitySetting K (D.withMarked Y) (PiTensorProduct.tprodL ℂ) ν V p.κ p.E₀ p.εV p.t
+      (4 * p.κ) δI p.M Xv p.cA CA)
+    (hOV : IsActivityOperatorsOn c K O M (4 * p.κ) V γf (p.cA / p.M ^ 4) CB)
+    (hVY : w.TensorEstimates s K (D.withMarked Y) ν V p.t κ₁' r r' e B)
+    (hVa : ∀ i ∈ s, ∀ l ∈ V, ∀ A : T → F, (∀ b ∈ D.markedBonds i, ν (A b) < p.t) →
+      ‖Y i l A‖ ≤ a i)
+    {Z Z' : Type*} {ε : Z → Z'} {x : Z → P} {x' : Z' → P} (hx : ∀ z, x z ∈ 𝓛)
+    (hx' : ∀ z', x' z' ∈ V) (hxε : ∀ z, x' (ε z) = x z)
+    {f : lp (fun _ : Z ↦ PiTensorProduct ℂ fun i : marksIn (K.markedCover g G) M ↦ E i) ∞}
+    {f' : lp (fun _ : Z' ↦ PiTensorProduct ℂ fun i : marksIn (K.markedCover g G) M ↦ E i) ∞}
+    (hf : ∀ z, f z = D.markedActivity K c O (x z) M)
+    (hf' : ∀ z', f' z' = (D.withMarked Y).markedActivity K c O (x' z') M) :
+    lp.pairNorm ℂ R ε (f, f') ≤
+      w.markedAmplitude s (p.singleAmplitude (G.side / g.side) r e) r r' *
+        Real.exp (-(κ₁' - 3 - supportCost (G.side / g.side) p.κ) * w.cubeCount s) *
+        Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u := by
+  obtain ⟨α, δ, hα, hδ, hb, hpartner, hle⟩ :=
+    hpair.exists_norm_markedActivity_pair_le_and_partner hc h h' hO hA hp hχ hM hs
+  refine (lp.pairNorm_le_add_mul ℂ R hα hδ (fun z ↦ ?_) (fun z' ↦ ?_) fun z ↦ ?_).trans hle
+  · exact hf z ▸ (hb _ (hx z)).1
+  · rw [hf']
+    exact hpartner hV hOV hVY hVa _ (hx' z')
   · rw [hf, hf', hxε]
     exact (hb _ (hx z)).2.2
 
