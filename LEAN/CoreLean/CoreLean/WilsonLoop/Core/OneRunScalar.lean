@@ -1,20 +1,12 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LocalCubeWide
+public import CoreLean.WilsonLoop.Core.OneRunTransfer
 public import CoreLean.WilsonLoop.Core.ReblockBlockInverse
-import CoreLean.CubeRepCharts
-import CoreLean.GWC2
 import CoreLean.GridRDtrans
-import CoreLean.LocalUnitsAverages
 import CoreLean.PropagatorsCorGaugeTrivialPointwise
-import CoreLean.PropagatorsCorParameterOrder
-import CoreLean.SFGaugeOps
 import CoreLean.WilsonLoop.Core.CriticalPathLinear
 import CoreLean.WilsonLoop.Core.FinerNumbers
-import CoreLean.WilsonLoop.Core.GaugeIdentityComponent
 import CoreLean.WilsonLoop.Core.StabilizerCovariance
-import CoreLean.WilsonLoop.Core.SupportedTheorems
-import CoreLean.WilsonLoop.Lattice.GaugeTransform
 
 /-!
 # Scalar propagator and data bounds for one run
@@ -28,9 +20,10 @@ import CoreLean.WilsonLoop.Lattice.GaugeTransform
 
 ## Implementation notes
 
-Reblock the sequence without changing its domains. In the gauge of the cube apply the
-estimates to the identity component, then use covariance and locality. On point data the
-input block measure cancels the corresponding factor in the kernel.
+The bounds are local and covariant (`IsLocalCovariant`), so that
+`exists_forall_isLocalCovariant_of_isSmallNear` reduces them to a regular exponential field and
+the identity component of the group. On point data the input block measure cancels the
+corresponding factor in the kernel.
 
 ## References
 
@@ -93,84 +86,6 @@ structure HasScalarRunBounds (hG : G.LieInput) (V : Config N (SequenceAverages.N
 variable {S} {V W : Config N (SequenceAverages.N0 S)} {D : Set Fine[S]}
   {Ω : Set (Tor (ellT S.L S.mT))} {α r C : ℝ} {hG : G.LieInput}
 
-omit [NeZero N] in
-/-- Reblocking preserves the hypotheses of one run in Supplement `prop:data-operators`. -/
-theorem IsSmallNear.retainedBaseReblock (h : IsSmallNear S G V Ω α)
-    {m : ℕ} (hm : m ≤ S.mM) (hc : RetainedBaseCells S m) :
-    IsSmallNear (WalkLocal.retainedBaseReblock S m hm hc) G V Ω α := by
-  obtain ⟨j, Q, hs, hj, hQ⟩ := h.small
-  refine ⟨h.wide, j, Q, hs, ?_, hQ⟩
-  rw [sc_toDomSeq_retainedBaseReblock]
-  exact hj
-
-/-- The local gauge of Core `lem:cube-small-field`(i) gives the covariant bounds against
-the identity and, after truncation, the ordinary bounds on the torus. The difference
-estimate uses the smallness at scale `j` even on the layer `j + 1`. -/
-theorem IsSmallNear.exists_regular_gauge (h : IsSmallNear S G V Ω α) (hG : G.LieInput)
-    (hα : 0 ≤ α) (ha : α ≤ 1 / 32) :
-    ∃ (B : Form1 N (SequenceAverages.N0 S)) (u : Fine[S] → Matˣ),
-      (∀ x, u x ∈ G.carrier) ∧ (∀ μ x, B μ x ∈ G.lieC) ∧
-      (∀ μ x, x ∈ nearD S (S.ef ⁻¹' Ω) →
-        V μ x = (cfgX (truncD S (S.ef ⁻¹' Ω) B)).gauge u μ x) ∧
-      RegCovFieldOn S (nearD S (S.ef ⁻¹' Ω)) RelativeAverage.oneC B
-        (18 * (S.L : ℝ) ^ 2 * α) ∧
-      SeqDomBox.RegField S (truncD S (S.ef ⁻¹' Ω) B) (18 * (S.L : ℝ) ^ 2 * α) := by
-  obtain ⟨j, Q, hs, hj, hQ⟩ := h.small
-  obtain ⟨B, u, hu, hB, he, hv, hd⟩ :=
-    small_field_B G hG hα le_rfl (by rwa [add_zero]) hs
-  simp only [add_zero] at hv hd
-  let D := S.ef ⁻¹' Ω
-  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  have hp := Lattices.sp_pos (k := S.k) S.Lpos (j + 1)
-  have inside (x : Fine[S]) (hx : x ∈ nearD S D) (μ : Fin 4) :
-      x ∈ Q ∧ x + unit _ μ ∈ Q := by
-    refine ⟨hQ x hx x (by rw [dist_self]; positivity), hQ x hx _ ?_⟩
-    have ht := dist_ef_le_of_dinf_le (S := S) (dinf_add_unit x μ)
-    rw [Nat.cast_one, one_mul] at ht
-    exact ht.trans ((S.sp_mono (Nat.zero_le _)).trans (by linarith only [hp]))
-  have hpow (x : Fine[S]) (i : ℕ) (hi : S.ef x ∈ S.Ω i) :
-      (S.L : ℝ) ^ i ≤ (S.L : ℝ) ^ j * S.L := by
-    rw [← pow_succ]
-    exact pow_le_pow_right₀ hL (((S.toDomSeq.mem_iff x i).mp hi).trans (hj x))
-  have val (i μ x) (hx : x ∈ nearD S D) (hi : S.ef x ∈ S.Ω i) :
-      (S.L : ℝ) ^ i * ‖B μ x‖ ≤ 18 * (S.L : ℝ) ^ 2 * α := by
-    obtain ⟨hx₀, hx₁⟩ := inside x hx μ
-    calc
-      _ ≤ ((S.L : ℝ) ^ j * S.L) * ‖B μ x‖ :=
-        mul_le_mul_of_nonneg_right (hpow x i hi) (norm_nonneg _)
-      _ = (S.L : ℝ) * ((S.L : ℝ) ^ j * ‖B μ x‖) := by ring
-      _ ≤ (S.L : ℝ) * (9 * α) := mul_le_mul_of_nonneg_left (hv μ x hx₀ hx₁) (by positivity)
-      _ ≤ _ := by
-        rw [← mul_assoc]
-        exact mul_le_mul_of_nonneg_right (by nlinarith only [hL]) hα
-  have diff (i μ ν x) (hx : x ∈ nearD S D) (hx' : x + unit _ μ ∈ nearD S D)
-      (hi : S.ef x ∈ S.Ω i) :
-      ((S.L : ℝ) ^ i) ^ 2 * ‖B ν (x + unit _ μ) - B ν x‖ ≤ 18 * (S.L : ℝ) ^ 2 * α := by
-    obtain ⟨hx₀, hx₁⟩ := inside x hx ν
-    obtain ⟨hx₂, hx₃⟩ := inside _ hx' ν
-    refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity)
-      (hpow x i hi) 2) (norm_nonneg _)).trans ?_
-    rw [mul_pow, mul_right_comm, mul_right_comm 18]
-    exact mul_le_mul_of_nonneg_right (hd μ ν x hx₀ hx₁ hx₂ hx₃) (by positivity)
-  refine ⟨B, u, hu, hB, ?_, ⟨?_, ?_⟩, ?_⟩
-  · intro μ x hx
-    obtain ⟨hx₀, hx₁⟩ := inside x hx μ
-    rw [he μ x hx₀ hx₁]
-    simp only [Config.gauge, cfgX_agree (truncD_of_mem (X := B) (μ := μ) hx)]
-  · exact fun i μ x hx hi _ ↦ val i μ x hx hi
-  · intro i μ ν x hx hx' hi _ _ _
-    rw [RelativeAverage.oneC, Ad_one]
-    exact diff i μ ν x hx hx' hi
-  · apply regField_truncD (fun x hx ↦ (h.wide.hwide x hx).1) _ (by positivity)
-    constructor
-    · intro i x μ hx hi _
-      rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm]
-      exact val i μ x hx hi
-    · intro i x ν μ hx hx' hi _
-      rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm,
-        Nat.mul_comm 2 i, pow_mul]
-      exact diff i μ ν x hx hx' hi
-
 namespace HasScalarRunBounds
 
 /-- Reblocking does not change either operator or the distance in `prop:data-operators`. -/
@@ -184,13 +99,13 @@ private theorem of_reblock {m : ℕ} {hm : m ≤ S.mM} {hc : RetainedBaseCells S
   exact ⟨hi, hj, hv, hg, hd, hb⟩
 
 /-- Both inverses in `prop:data-operators` use only the complexified Lie algebra. -/
-private theorem of_component (hG : G.LieInput) {h₀ : G.identityComponent.LieInput}
-    (h : HasScalarRunBounds S h₀ V D r C) : HasScalarRunBounds S hG V D r C := by
+private theorem congr_lieC {G' : GaugeGroup N} {hG' : G'.LieInput} (e : G'.lieC = G.lieC)
+    (h : HasScalarRunBounds S hG' V D r C) : HasScalarRunBounds S hG V D r C := by
   obtain ⟨hi, hj, hv, hg, hd, hb⟩ := h
-  rw [piF0_congr hG h₀ G.lieC_identityComponent] at hi
-  rw [piB_identityComponent S hG] at hj
-  rw [Gp_identityComponent S hG h₀] at hj hv hg hd
-  rw [blockSiteInverse_identityComponent hG] at hb
+  rw [piF0_congr hG hG' e] at hi
+  rw [piB_congr S hG hG' e] at hj
+  rw [Gp_congr S hG hG' e] at hj hv hg hd
+  rw [blockSiteInverse_congr hG S hG' e] at hb
   exact ⟨hi, hj, hv, hg, hd, hb⟩
 
 /-- Locality in Core `lem:cube-small-field`(iii), including the differences on the boundary. -/
@@ -315,6 +230,16 @@ private theorem data_bound
   unfold aB dB
   ring
 
+/-- The scalar and data bounds satisfy the conditions of the transfer in the proof of Supplement
+`prop:data-operators`. -/
+private theorem isLocalCovariant (r C : ℝ) :
+    IsLocalCovariant fun S (_ : GaugeGroup N) hG V D ↦ HasScalarRunBounds S hG V D r C where
+  of_reblock h := h.of_reblock
+  congr_lieC e h := h.congr_lieC e
+  gauge hu hy _ h := h.gauge hu hy
+  of_agree he hq _ h := h.of_agree (fun μ x hx ↦
+    he μ x (nearD_subset_layerNbhd hx) (add_unit_mem_layerNbhd hx μ)) hq
+
 end HasScalarRunBounds
 
 /-- Core `thm:small-field` for the truncated perturbation at the trivial field, with
@@ -384,53 +309,15 @@ theorem exists_hasScalarRunBounds [CompactSpace G.carrier] (hG : G.LieInput) (L 
     ∃ (m₀ : ℕ) (α r C : ℝ), 0 < α ∧ 0 < r ∧ 0 < C ∧ ∀ S : SeqDom, S.L = L → m₀ ≤ S.mM →
       ∀ Ω V, IsSmallNear S G V Ω α → HasScalarRunBounds S hG V (S.ef ⁻¹' Ω) r C := by
   have h₀ := G.lieInput_identityComponent_iff.mpr hG
-  let R := SeqDom.torus L hodd (by omega)
-  obtain ⟨m, hm, a, r, C, ha, hr, hC, hbounds⟩ := exists_bounds_truncD h₀ R
-  obtain ⟨c, hc, hgood⟩ := QGood_torus ((L - 1) / 2) (by omega) G G.isClosed_mats (NeZero.pos N)
-  have hLpos : (0 : ℝ) < L := by positivity
-  let α := min (1 / 32) (min a (c / L) / (18 * (L : ℝ) ^ 2))
-  have hα : 0 < α := by unfold α; positivity
-  have ha' : 18 * (L : ℝ) ^ 2 * α ≤ min a (c / L) := by
-    rw [mul_comm]
-    exact (le_div_iff₀ (by positivity)).mp (min_le_right _ _)
-  refine ⟨m + 2, α, r, C, hα, hr, hC, ?_⟩
-  intro S hSL hM Ω V hV
-  -- Refining the grid supplies the separation required by the small-field theorem.
-  have hmS : m ≤ S.mM := by omega
-  let cells := retained_base_cells hmS
-  let T := retainedBaseReblock S m hmS cells
-  have hTL : T.L = L := hSL
-  have hTR : 21 * L ≤ T.R := by
-    change 21 * L ≤ S.R * S.L ^ (S.mM - m)
-    rw [hSL]
-    calc
-      21 * L ≤ L ^ 2 := by nlinarith
-      _ ≤ L ^ (S.mM - m) := Nat.pow_le_pow_right (by omega) (by omega)
-      _ ≤ _ := Nat.le_mul_of_pos_left _ S.one_le_R
-  have hs : IsSmallNear T G V Ω α := hV.retainedBaseReblock hmS cells
-  have hw := hs.wide
-  let D := T.ef ⁻¹' Ω
-  obtain ⟨B, u, hu, hB, he, hreg, htr⟩ :=
-    hs.exists_regular_gauge hG hα.le (min_le_left _ _)
-  let W := cfgX (truncD T D B)
-  have hb (μ x) : B μ x ∈ G.identityComponent.lieC := by
-    rw [G.lieC_identityComponent]
-    exact hB μ x
-  have hsmall : 18 * (T.L : ℝ) ^ 2 * α ≤ min a (c / T.L) := by rwa [hTL]
-  have hpos : 0 ≤ 18 * (T.L : ℝ) ^ 2 * α := by positivity
-  have hW₀ : HasScalarRunBounds T h₀ W D r C :=
-    hbounds T hTL le_rfl hTR Ω hw B _ hpos (le_min_iff.mp hsmall).1 hb hreg
-  -- The gauge need only take values in the full group.
-  have hW := HasScalarRunBounds.of_component hG hW₀
-  have hn := RetainedSmallField.level_size_all T (hm.trans T.mM_le)
-  have hRM : 2 * (T.L : ℝ) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
-    have h₂ : 2 * T.L ≤ T.R := by omega
-    exact_mod_cast h₂.trans (Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _))
-  have hY := hgood T (by rw [hS, hTL]) hRM hn htr hpos
-    ((le_div_iff₀ (SeqDomBox.L_pos' T)).mp (le_min_iff.mp hsmall).2)
-  have hq := Qpseq_local' (S := T) (U := V) (U' := W.gauge u) hRM hn
-    (fun x hx ↦ (hw.hwide x hx).1) hw (fun μ x hx _ ↦ he μ x (mem_nearD_of_mem hx))
-  exact HasScalarRunBounds.of_reblock (hm := hmS) (hc := cells)
-    ((hW.gauge hu hY).of_agree he hq)
+  obtain ⟨m, hm, a, r, C, ha, hr, hC, hbounds⟩ :=
+    exists_bounds_truncD h₀ (SeqDom.torus L hodd (by omega))
+  obtain ⟨m₀, α, hα, transfer⟩ :=
+    exists_forall_isLocalCovariant_of_isSmallNear hG L hL m ha
+  refine ⟨m₀, α, r, C, hα, hr, hC,
+    transfer _ (HasScalarRunBounds.isLocalCovariant r C) ?_⟩
+  intro _ S hSL hmS hR Ω hW B hB hreg
+  refine (hbounds S hSL hmS hR Ω hW B a ha.le le_rfl hB (hreg.regCovFieldOn_oneC _)).of_agree
+    (fun μ x hx ↦ (cfgX_agree (truncD_of_mem hx)).symm)
+    (averages_cfgX_truncD (hm.trans hmS) (by omega) hW B).1
 
 end CoreLean.WilsonLoop
