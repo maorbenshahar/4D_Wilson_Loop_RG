@@ -31,6 +31,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_carried_pointwise : True := by
   -- the suprema over the points of the step, and the insertion of a form.
   have _ := @TermGroup.pairSup_insertion_le.{0}
   have _ := @iSup_ofReal_pairNorm_le_pairSup.{0, 0, 0}
+  -- For the real backgrounds in `eq:tail-clause`, pass from pointwise bounds to `𝒩`.
+  have _ := @pairSup_le_two_mul_iSup_ofReal_pairNorm.{0, 0, 0}
   have _ := @TermGroup.iSup_enorm_insertion_le.{0}
   have _ := @FullDressedLoopForm.iSup_enorm_insertion_le.{0}
   -- the radii of the run in the conditions on the points.
