@@ -6299,6 +6299,7 @@ public import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
 public import CoreLean.WilsonLoop.Proof.LengthsAtStep
 public import CoreLean.WilsonLoop.Proof.LevelChainRun
+public import CoreLean.WilsonLoop.Proof.LevelKernelBound
 public import CoreLean.WilsonLoop.Proof.LevelThreshold
 public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
 public import CoreLean.WilsonLoop.Proof.Lift

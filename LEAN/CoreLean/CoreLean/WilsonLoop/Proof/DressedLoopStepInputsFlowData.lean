@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Proof.FluctLevelFamilies
 import CoreLean.WilsonLoop.Proof.FluctThreshold
 import CoreLean.WilsonLoop.Proof.FluctDifferenceFamily
 import CoreLean.WilsonLoop.Proof.HistoryFlowData
+import CoreLean.WilsonLoop.Proof.LevelKernelBound
 
 /-!
 # Inputs for the coupling flow of the dressed loop construction
@@ -32,6 +33,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flow_data : True := by
   have _ := @ZeroCouplingSetting.IsLevelStep.exists_fluctStep_le
   -- [WL] `eq:beta-split`, `prop:coefficients`(i). Keep the fluctuation bound on each torus.
   have _ := @ZeroCouplingSetting.exists_isFamilyOf_fluct_difference
+  -- [WL] `prop:coefficients`(i) needs decay linear in the bound of the fluctuation terms.
+  have _ := @ZeroCouplingSetting.exists_linear_kernel_bound_level
   have _ := @ZeroCouplingSetting.eventually_exists_flowData_of_fluctMoment_bound
   trivial
 
