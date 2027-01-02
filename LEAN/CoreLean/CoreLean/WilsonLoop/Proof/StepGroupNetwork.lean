@@ -9,18 +9,21 @@ public import CoreLean.WilsonLoop.Proof.StepGroupGas
 
 ## Main definitions
 
-`StepGroup.network` consists of the fine sites of the constituent bodies and the sites of
-the bonds in the arcs. The union over a cluster is the network after [WL]
-`eq:reference-partition`.
+`StepGroup.coreSites` records the constituent bodies and the initial sites of the arc
+bonds in the proof of [WL] `lem:group-covering`(iv). `StepGroup.network` includes the entire
+domain as well. Thus it contains both ends of each arc bond and the merged clusters
+recorded by the constituents. Old members enter through their bodies. Their recursive
+networks at earlier scales, described before `lem:ensemble-locality`, remain to be treated.
 
 ## Main statements
 
-* `StepGroup.network_subset` puts the network inside the union of the domain cubes.
+* `StepGroup.network_eq_unionSites_domain` identifies this network with the fine sites
+  of the domain.
 * `StepGroup.dinfDiam_biUnion_domain_le_of_isCluster` bounds the diameter of the union of
   the domains by one cube side per cube, counted with multiplicity.
 * `StepGroup.dinfDiam_biUnion_network_le_of_isCluster` and
   `StepGroup.mul_dinfDiam_biUnion_network_le_cost` give the diameter and cost inequalities
-  for the cluster tail.
+  for the union of these networks over a cluster.
 
 ## Implementation notes
 
@@ -31,7 +34,7 @@ so the contact distance for these sets is zero. The coefficient `M L^(k+1)` in f
 ## References
 
 [WL] `eq:bodies`, `lem:group-covering`(iv)–(v), `eq:reference-partition`, `def:amplitude`,
-`eq:network-diameter`, `eq:cluster-tail`.
+`eq:network-diameter`, `eq:cluster-tail`, `lem:ensemble-locality`.
 -/
 
 @[expose] public section
@@ -53,30 +56,66 @@ section Network
 
 variable [Finite κ]
 
-open scoped Classical in
-/-- The network of a group of the step in fine sites ([WL] after `eq:reference-partition`).
-The bodies in `eq:bodies` include the groups of old occurrences and, through the supports
-of marked polymers, the clusters of links and vacuum occurrences. Each arc contributes the
-site of every bond in it. -/
-def network (A : StepGroup hk' F P) : Finset (Site C.size) :=
+/-- The fine sites used for the covering set `F` in the proof of [WL] `lem:group-covering`(iv).
+They include the bodies of the constituents and the initial site `Bond.site` of each arc
+bond. The image uses only `Bond.site`. The domain also contains `Bond.plus`. -/
+def coreSites (A : StepGroup hk' F P) : Finset (Site C.size) :=
   A.constituents.biUnion bodySites ∪
-    A.toInsertionGroup.places.biUnion fun p ↦ {((γ p.1).get p.2).site}
+    A.toInsertionGroup.places.image fun p ↦ ((γ p.1).get p.2).site
 
-/-- Membership in the network by a body or an arc ([WL] after `eq:reference-partition`). -/
-theorem mem_network {A : StepGroup hk' F P} {x : Site C.size} :
-    x ∈ A.network ↔ (∃ u ∈ A.constituents, x ∈ bodySites u) ∨
+/-- Membership by a constituent body or an initial arc site ([WL] `lem:group-covering`(iv)). -/
+theorem mem_coreSites {A : StepGroup hk' F P} {x : Site C.size} :
+    x ∈ A.coreSites ↔ (∃ u ∈ A.constituents, x ∈ bodySites u) ∨
       ∃ p ∈ A.toInsertionGroup.places, x = ((γ p.1).get p.2).site := by
-  simp only [network, mem_union, mem_biUnion, mem_singleton]
+  simp only [coreSites, mem_union, mem_biUnion, mem_image, eq_comm]
 
-/-- The domain covers the network ([WL] `lem:group-covering`(iv)). -/
-theorem network_subset (A : StepGroup hk' F P) :
-    A.network ⊆ (C.pi (k + 1) hk').unionSites A.toInsertionGroup.domain := by
+/-- The domain covers the sites used in [WL] `lem:group-covering`(iv), including the bodies
+of old occurrences and the supports of the link and vacuum clusters in `eq:bodies`. -/
+theorem coreSites_subset (A : StepGroup hk' F P) :
+    A.coreSites ⊆ (C.pi (k + 1) hk').unionSites A.toInsertionGroup.domain := by
   intro x hx
-  rcases mem_network.1 hx with ⟨u, hu, hx⟩ | ⟨p, hp, rfl⟩
+  rcases mem_coreSites.1 hx with ⟨u, hu, hx⟩ | ⟨p, hp, rfl⟩
   · exact CubeGrid.unionSites_mono ((bodyCubes_bounds u).1.trans (A.bodyCubes_subset_domain hu))
       (CubeGrid.subset_unionSites_meeting _ hx)
   · exact CubeGrid.mem_unionSites.2 (A.toInsertionGroup.bondCubes_subset_domain hp
       (CubeGrid.cubeOf_site_mem_bondCubes _))
+
+/-- The network in fine sites for the data recorded by a step group ([WL] after
+`eq:reference-partition`). It includes the whole domain, the arcs and the merged cluster
+sites in the constituent bodies. Old members contribute their bodies `X⁺_W`. The recursive
+networks at earlier scales described before `lem:ensemble-locality` are not recorded. -/
+def network (A : StepGroup hk' F P) : Finset (Site C.size) :=
+  (C.pi (k + 1) hk').unionSites A.toInsertionGroup.domain ∪ A.coreSites
+
+/-- Every site of the domain lies in the network ([WL] after `eq:reference-partition`). -/
+theorem unionSites_domain_subset_network (A : StepGroup hk' F P) :
+    (C.pi (k + 1) hk').unionSites A.toInsertionGroup.domain ⊆ A.network :=
+  subset_union_left
+
+/-- The domain covers the network recorded at this step ([WL] `lem:group-covering`(iv)). -/
+theorem network_subset (A : StepGroup hk' F P) :
+    A.network ⊆ (C.pi (k + 1) hk').unionSites A.toInsertionGroup.domain :=
+  union_subset (Subset.refl _) A.coreSites_subset
+
+/-- With old members represented by their bodies, the network occupies exactly the sites
+of the domain ([WL] `eq:reference-partition`, `lem:group-covering`(iv)). -/
+theorem network_eq_unionSites_domain (A : StepGroup hk' F P) :
+    A.network = (C.pi (k + 1) hk').unionSites A.toInsertionGroup.domain :=
+  Subset.antisymm A.network_subset A.unionSites_domain_subset_network
+
+/-- A site belongs to the network exactly when its cube belongs to the domain
+([WL] `lem:group-covering`(iv)). -/
+@[simp] theorem mem_network {A : StepGroup hk' F P} {x : Site C.size} :
+    x ∈ A.network ↔ (C.pi (k + 1) hk').cubeOf x ∈ A.toInsertionGroup.domain := by
+  rw [A.network_eq_unionSites_domain, CubeGrid.mem_unionSites]
+
+/-- Both ends of every arc bond lie in the network ([WL] after `eq:reference-partition`). -/
+theorem ends_subset_network (A : StepGroup hk' F P) {p : Σ i, Fin (γ i).length}
+    (hp : p ∈ A.toInsertionGroup.places) :
+    {((γ p.1).get p.2).site, ((γ p.1).get p.2).plus} ⊆ A.network := by
+  rw [A.network_eq_unionSites_domain]
+  simpa only [InsertionGroup.dependenceSet, siteNbhd_zero] using
+    A.toInsertionGroup.ends_subset_dependenceSet hp 0
 
 end Network
 
@@ -118,13 +157,14 @@ theorem dinfDiam_biUnion_domain_le_of_isCluster :
   exact hdiam.trans (Multiset.sum_map_le_sum_map _ _ fun A _ ↦ A.dinfDiam_domain_le hF hP hγ)
 
 open scoped Classical in
-/-- **The diameter of the network of a cluster** ([WL] `eq:network-diameter`).
-In fine units the coefficient is one cube side, saving the factor two in the source. -/
+/-- **Diameter of the union of the step group networks** ([WL] `eq:network-diameter`).
+This includes the full domains and represents old members by their bodies. The coefficient
+in fine units is one cube side, saving the factor two in the source. -/
 theorem dinfDiam_biUnion_network_le_of_isCluster :
     (dinfDiam (Γ.toFinset.biUnion network) : ℝ) ≤
       (C.pi (k + 1) hk').side * (Γ.map fun A ↦ A.toInsertionGroup.size C.M).sum := by
-  have hsub := dinfDiam_mono (biUnion_mono (s := Γ.toFinset) fun A _ ↦ A.network_subset)
-  have hd := hsub.trans (dinfDiam_biUnion_domain_le_of_isCluster hF hP hγ act hΓ)
+  have hd := dinfDiam_biUnion_domain_le_of_isCluster hF hP hγ act hΓ
+  simp only [← network_eq_unionSites_domain] at hd
   refine (Nat.cast_le.2 hd).trans ?_
   rw [Nat.cast_mul, Nat.cast_multiset_sum, Multiset.map_map]
   exact mul_le_mul_of_nonneg_left
@@ -132,8 +172,9 @@ theorem dinfDiam_biUnion_network_le_of_isCluster :
     (Nat.cast_nonneg _)
 
 open scoped Classical in
-/-- The additive cost `a°(Γ)` of [WL] `def:amplitude` controls the network diameter in fine
-units with rate `ν / (32 · side)` (`eq:network-diameter`, for `eq:cluster-tail`). -/
+/-- The additive cost `a°(Γ)` of [WL] `def:amplitude` controls the diameter of the union
+of the recorded networks with rate `ν / (32 · side)` in fine units (`eq:network-diameter`,
+for `eq:cluster-tail`). Old members enter through their bodies. -/
 theorem mul_dinfDiam_biUnion_network_le_cost {ν : ℝ} (hν : 0 ≤ ν) :
     ν / (32 * (C.pi (k + 1) hk').side) * dinfDiam (Γ.toFinset.biUnion network) ≤
       ν / 32 * (Γ.map fun A ↦ A.toInsertionGroup.size C.M).sum := by
