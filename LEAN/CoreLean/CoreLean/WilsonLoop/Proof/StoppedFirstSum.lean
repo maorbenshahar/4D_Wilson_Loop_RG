@@ -81,7 +81,7 @@ for `l = K - H`. The bound on `e` is assumed here (expected from `lem:young-cons
 The per-order bound on `f` is assumed here (expected from the pullback and the Schwarz
 estimate for the projected field in `prop:two-run-stopping`). The cutoff precedes all
 run data, including the constants `B`, `U` and the volume `V`. -/
-theorem eventually_sum_late_first_le {t c L : ℝ} (ht : 0 < t) (ht' : t < 1)
+theorem eventually_sum_late_first_le {t c L : ℝ} (ht : 0 ≤ t) (ht' : t < 1)
     (hc : 0 < c) (hL : 1 ≤ L) :
     ∀ᶠ K : ℕ in atTop, ∀ {n l : ℕ}, l + S.intervalLength K = K → n ≤ K →
       ∀ {G e f : ℕ → ℝ} {B U V : ℝ}, 0 ≤ B → 0 ≤ U → 0 ≤ V →
@@ -91,7 +91,7 @@ theorem eventually_sum_late_first_le {t c L : ℝ} (ht : 0 < t) (ht' : t < 1)
         (e j + t ^ j + L ^ (4 * (n - j)) * Real.exp (-c * K))) →
       |∑ j ∈ Ioc l n, f j| ≤ B * V * (2 * U + 2) *
         ((1 + S.intervalLength K) * S.comparisonRate K) := by
-  filter_upwards [S.eventually_late_first_le ht.le ht' hc hL]
+  filter_upwards [S.eventually_late_first_le ht ht' hc hL]
     with K hlate n l hl hn G e f B U V hB hU hV hG he hf
   have hterm (j : ℕ) (hj : j ∈ Ioc l n) :
       |f j| ≤ B * V * ((2 * U + 2) * S.comparisonRate K) := by
