@@ -1820,6 +1820,8 @@ public import CoreLean.WilsonLoop.Core.InnerNumbers
 public import CoreLean.WilsonLoop.Core.InnerNumbersCore
 public import CoreLean.WilsonLoop.Core.InnerNumbersLayer
 public import CoreLean.WilsonLoop.Core.InnerPairs
+public import CoreLean.WilsonLoop.Core.InnerRegionBonds
+public import CoreLean.WilsonLoop.Core.InnerRegionField
 public import CoreLean.WilsonLoop.Core.InnerRegionGeometry
 public import CoreLean.WilsonLoop.Core.InnerRegular
 public import CoreLean.WilsonLoop.Core.InnerSamePair
@@ -2756,6 +2758,8 @@ public import CoreLean.WilsonLoop.Core.OperationFactorsTerm
 public import CoreLean.WilsonLoop.Core.OperationFailures
 public import CoreLean.WilsonLoop.Core.OperationFamily
 public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
+public import CoreLean.WilsonLoop.Core.OperationFieldDecay
+public import CoreLean.WilsonLoop.Core.OperationFieldRoom
 public import CoreLean.WilsonLoop.Core.OperationFields
 public import CoreLean.WilsonLoop.Core.OperationFirstArgument
 public import CoreLean.WilsonLoop.Core.OperationFirstField
@@ -2863,6 +2867,7 @@ public import CoreLean.WilsonLoop.Core.OuterOperationThresholds
 public import CoreLean.WilsonLoop.Core.OuterPotentials
 public import CoreLean.WilsonLoop.Core.OuterRadii
 public import CoreLean.WilsonLoop.Core.OuterReality
+public import CoreLean.WilsonLoop.Core.OuterRegionBonds
 public import CoreLean.WilsonLoop.Core.OuterRowAverages
 public import CoreLean.WilsonLoop.Core.OuterRowBounds
 public import CoreLean.WilsonLoop.Core.OuterRowGauges
@@ -3099,6 +3104,7 @@ public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 public import CoreLean.WilsonLoop.Core.QuadraticTransposeBound
 public import CoreLean.WilsonLoop.Core.QuietComponents
+public import CoreLean.WilsonLoop.Core.QuotientLog
 public import CoreLean.WilsonLoop.Core.RComponent
 public import CoreLean.WilsonLoop.Core.RComponentComm
 public import CoreLean.WilsonLoop.Core.RDecomposition
@@ -4136,6 +4142,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdConstraintMoves
 public import CoreLean.WilsonLoop.Core.ThirdConstraintOperation
 public import CoreLean.WilsonLoop.Core.ThirdConstraintReal
+public import CoreLean.WilsonLoop.Core.ThirdDataReal
 public import CoreLean.WilsonLoop.Core.ThirdExcessFamily
 public import CoreLean.WilsonLoop.Core.ThirdGluedGauge
 public import CoreLean.WilsonLoop.Core.ThirdGluedOuter
