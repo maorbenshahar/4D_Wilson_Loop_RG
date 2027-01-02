@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
 import CoreLean.WilsonLoop.Proof.BackwardCouplingFlow
 import CoreLean.WilsonLoop.Proof.CollectionVolume
+import CoreLean.WilsonLoop.Proof.CutVariationDecay
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
@@ -52,6 +53,7 @@ import CoreLean.WilsonLoop.Proof.TrivialPairRates
 import CoreLean.WilsonLoop.Proof.YoungTestCost
 import CoreLean.WilsonLoop.Proof.TrivialValueBounds
 import CoreLean.WilsonLoop.Proof.YoungCollection
+import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.LayeredHolder
 
 /-!
 # Comparing two runs — sums over the orders, history keys, numerators, excesses and rates
@@ -210,6 +212,13 @@ theorem twoRunInputs_history_comparison : True := by
   -- Sum the missing flat operation values in Supplement `eq:stopped-density` at the
   -- source or collection scale, given the per-order bounds for the paired readings.
   have _ := @Label.norm_sum_le_historyVolume_of_collection.{0}
+  -- The derivative in the unit of the old layer and its extension by zero through the cut in
+  -- Supplement `eq:cut-variation`, given the bounds with the decay over the layers.
+  have _ := @Real.exp_neg_mul_sub_two_le_rpow
+  have _ := @Scales.sq_spacing_mul_norm_le_of_layer_decay.{0}
+  have _ := @Scales.rpow_spacing_mul_norm_indicator_sub_le.{0, 0}
+  -- The pairs farther apart than a quarter of the larger spacing, away from the cut.
+  have _ := @norm_sub_le_rpow_of_local.{0, 0}
   -- The excesses of `eq:three-piece` and the comparison on the common support.
   have _ := @StoppingTerms.PairPresentation.ofMapWeighted
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
