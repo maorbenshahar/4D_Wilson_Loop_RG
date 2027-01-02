@@ -5053,6 +5053,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.HolomorphicD
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.KFunctional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedMultilinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedReadings
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.TwoSlices
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LatticeBoxMean
@@ -5814,6 +5815,7 @@ public import CoreLean.WilsonLoop.Proof.ChainRealRuns
 public import CoreLean.WilsonLoop.Proof.ChainRegularRuns
 public import CoreLean.WilsonLoop.Proof.ChainRunNumbers
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting
+public import CoreLean.WilsonLoop.Proof.ChangedMember
 public import CoreLean.WilsonLoop.Proof.ChordArc
 public import CoreLean.WilsonLoop.Proof.ChordArcBound
 public import CoreLean.WilsonLoop.Proof.ChordBelowArc
