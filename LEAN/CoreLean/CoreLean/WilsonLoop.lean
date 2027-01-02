@@ -4973,6 +4973,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixedIncrement
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzPick
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderCoefficients
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderExpansion
@@ -5154,6 +5155,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.ODE.GeometricRecursion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.ODE.UniformComparison
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PowerBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Artanh
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.ExpMulProd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogNearOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
@@ -5799,6 +5801,7 @@ public import CoreLean.WilsonLoop.Proof.BoxHaarShell
 public import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.BoxTestComparison
+public import CoreLean.WilsonLoop.Proof.BranchRadius
 public import CoreLean.WilsonLoop.Proof.CarriedCastLE
 public import CoreLean.WilsonLoop.Proof.CarriedDisc
 public import CoreLean.WilsonLoop.Proof.CarriedProduction

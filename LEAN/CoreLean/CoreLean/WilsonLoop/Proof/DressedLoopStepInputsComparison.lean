@@ -19,6 +19,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
 import CoreLean.WilsonLoop.Proof.BoundaryFirstRate
 import CoreLean.WilsonLoop.Proof.BoundaryCellRate
+import CoreLean.WilsonLoop.Proof.BranchRadius
 import CoreLean.WilsonLoop.Proof.BoundarySecondSum
 import CoreLean.WilsonLoop.Proof.SecondPatchSum
 import CoreLean.WilsonLoop.Proof.EndpointMaximum
@@ -288,6 +289,11 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ZeroCouplingSetting.WLConstruction.trivialPairEstimate_historyTerms_iff
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_of_exists_matching
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_iff_exists_matching
+  -- Supplement `eq:boundary-radius`: the boundary fields stay in a third of their balls along a
+  -- branch, given that each map sends its ball to the next and is small at zero, and a change of
+  -- these arguments by a fraction `D` of the radii costs `8 M D`.
+  have _ := @Complex.norm_le_third_of_chain.{0}
+  have _ := @Complex.norm_sub_le_eight_mul.{0, 0, 0}
   trivial
 
 end CoreLean.WilsonLoop
