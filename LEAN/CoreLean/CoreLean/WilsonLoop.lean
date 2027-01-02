@@ -5924,6 +5924,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVertexTotals
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
@@ -5995,6 +5996,7 @@ public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.GroupTensorParity
 public import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 public import CoreLean.WilsonLoop.Proof.GroupWeight
+public import CoreLean.WilsonLoop.Proof.GroupWeightProduct
 public import CoreLean.WilsonLoop.Proof.Haar
 public import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
 public import CoreLean.WilsonLoop.Proof.HistoryBlockRun
