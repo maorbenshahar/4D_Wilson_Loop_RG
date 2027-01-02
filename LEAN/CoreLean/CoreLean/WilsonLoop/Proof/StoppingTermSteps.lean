@@ -183,16 +183,11 @@ theorem exists_eventually_hasLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∀ Bh : ℝ, 2 ≤ Bh → P.ForallWLConstructionsBelow T C eMc O Hc
         (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasLargeFieldWeight Bh) := by
-  obtain ⟨K₀, h⟩ :=
-    exists_eventually_hasLargeFieldMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd hL
-  refine ⟨K₀, fun Km hKm ↦ ?_⟩
-  obtain ⟨Θ, hΘ⟩ := h Km hKm
-  refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm p hp Bh hBh ↦ ?_⟩
-  obtain ⟨c, h⟩ := h T C hC eMc O Hc K hc hadm p hp
+  have := hsimple.neZero
+  refine (exists_eventually_hasLargeFieldMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd
+    hL).mono_of_isStageZero fun _ _ _ _ _ _ _ _ hC _ ⟨_, h⟩ Bh hBh ↦ ?_
   obtain ⟨γs, hγs⟩ := h Bh hBh
-  refine ⟨γs, hγs.mono fun γ h w hw hγ hR ↦
-    haveI := hsimple.neZero
-    (h w hw hγ hR).hasLargeFieldWeight ?_⟩
+  refine ⟨γs, hγs.mono fun _ h w hw hγ hR ↦ (h w hw hγ hR).hasLargeFieldWeight ?_⟩
   rw [hw.toPreCouplingConstants_eq]
   exact hC.four_mul_r_add_one_lt
 

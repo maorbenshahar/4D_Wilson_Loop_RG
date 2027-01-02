@@ -285,14 +285,24 @@ variable [NeZero L]
     OldTestsConstants → HistoryPlaquetteConstants → DensityConstructionConstants →
     FixedNumbers → Prop}
 
+/-- Pass the stage-zero conditions of [WL] `app:constants` to the implication as well
+as the conditions on the later constants. -/
+theorem mono_of_isStageZero (h : ForallFixedNumbersBeyond G L R)
+    (hR : ∀ P T (C : PreCouplingConstants L) eMc O Hc K p, C.toConstructionExponents.IsStageZero →
+      WLConstantConditions T C eMc O K → R P T C eMc O Hc K p → R' P T C eMc O Hc K p) :
+    ForallFixedNumbersBeyond G L R' := by
+  obtain ⟨K₀, h⟩ := h
+  refine ⟨K₀, fun Km hKm ↦ ?_⟩
+  obtain ⟨Θ, hΘ⟩ := h Km hKm
+  refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm p hp ↦ ?_⟩
+  exact hR P T C eMc O Hc K p hC hc (h T C hC eMc O Hc K hc hadm p hp)
+
 /-- A property which follows from `R` for the constants with the conditions of [WL]. -/
 theorem mono (h : ForallFixedNumbersBeyond G L R)
     (hR : ∀ P T C eMc O Hc K p, WLConstantConditions T C eMc O K →
       R P T C eMc O Hc K p → R' P T C eMc O Hc K p) :
     ForallFixedNumbersBeyond G L R' :=
-  let ⟨K₀, h⟩ := h
-  ⟨K₀, fun Km hKm ↦ (h Km hKm).mono fun P T C eMc O Hc K hc h p hp ↦
-    hR P T C eMc O Hc K p hc (h p hp)⟩
+  h.mono_of_isStageZero fun P T C eMc O Hc K p _ ↦ hR P T C eMc O Hc K p
 
 /-- Two properties hold together for `K_m` beyond the larger of their bounds. -/
 theorem and (h : ForallFixedNumbersBeyond G L R) (h' : ForallFixedNumbersBeyond G L R') :

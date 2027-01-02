@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.LargeFieldMassBound
+public import CoreLean.WilsonLoop.Proof.RetainedMarks
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 import CoreLean.WilsonLoop.Proof.HistoryReduction
@@ -120,6 +121,32 @@ namespace ParameterConstants.TubeSetting.HistoryRun
 variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ}
   {PC : ParameterConstants L} {S : PC.TubeSetting}
 
+/-- For [WL] `eq:history-quantities` and `prop:large-field-weight`, a map to a summed run
+that sends the retained marks to its indices preserves the histories by descent. The map,
+label preservation and the mass sums over its fibres are assumed here (expected from the
+steps and Core `eq:r-exponentiation`). -/
+theorem sameHistoryMasses_of_fibres_of_index_eq (R : S.HistoryRun G)
+    (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) (n : ℕ) (hn : n ≤ S.k)
+    (π : (S.historyDensity 𝔇 β x n hn).Index → (R.density n hn).density.Index)
+    (hl : ∀ i, ((R.density n hn).density.term (π i)).label =
+      ((S.historyDensity 𝔇 β x n hn).term i).label)
+    (hi : ∀ i, (R.density n hn).index (π i) =
+      𝔇.retainedMarks (Density.initialForm (S.parameterSystem x).coupling)
+        (historyCoeff β x) n hn i)
+    (hm : ∀ j, ((R.density n hn).density.term j).mass =
+      ∑' i : {i // π i = j}, ((S.historyDensity 𝔇 β x n hn).term i.1).mass) :
+    (S.historyDensity 𝔇 β x n hn).toDensityExpansion.SameHistoryMasses
+      (R.density n hn).density.toDensityExpansion (S.descentRegions 𝔇 β x n hn)
+      (R.descentRegions n hn) := by
+  refine DensityExpansion.sameHistoryMasses_of_fibres π hl (fun i ↦ ?_) hm
+  refine RegionHistory.ext (funext fun j ↦ ?_)
+  rcases le_or_gt j n with hj | hj
+  · refine (R.run.descentRegions_Z_eq_stepSites_index n hn (π i) j hj).trans ?_
+    rw [S.descentRegions_Z 𝔇 β x n hn i hj]
+    exact (congrArg (CubeSystem.stepSites · j) (hi i)).trans
+      (𝔇.stepSites_retainedMarks _ _ n hn i hj)
+  · rw [RegionHistory.Z_of_lt _ _ hj, RegionHistory.Z_of_lt _ _ hj]
+
 /-- **The estimates on a run that enter the proof of [WL] `prop:large-field-weight`**, for its
 last density and the history `x`, with the constants `k`.  They are the hypotheses on the run of
 `HistoryRun.IsWL.exists_hasLargeFieldMassBound`, apart from `HistoryRun.IsWL`, `1 ≤ S.k` and the
@@ -220,6 +247,30 @@ theorem ParameterConstants.TubeSetting.HistoryRun.exists_hasHistoryMassBound_of_
   rw [hin.B₃_eq] at hb
   exact ⟨_, hb⟩
 
+-- Both transfers use the same constants, coupling threshold and normalisation on the summed run.
+private theorem exists_massBounds_of_summedRuns (G : GaugeGroup N) [NeZero N]
+    [CompactSpace G.carrier] (L : ℕ) [NeZero L] (k : SummedRunConstants) :
+    ∃ c : LargeFieldMassConstants, ∀ (m : ℕ) (Bh : ℝ), 0 ≤ Bh → ∃ γ₀ : ℝ, 0 < γ₀ ∧
+      ∀ (P : ZeroCouplingSetting G L) (T : TermConstants) (w : P.WLConstruction T),
+        w.PC.m = m → w.PC.γ ≤ γ₀ →
+        (w.HasHistorySummedRuns k → w.HasHistoryMassBound Bh c) ∧
+        (w.HasSummedRuns k → w.HasLargeFieldMassBound Bh c) := by
+  obtain ⟨c, h⟩ :=
+    ParameterConstants.TubeSetting.HistoryRun.exists_hasHistoryMassBound_of_hasMassInputs G L k
+  refine ⟨c, fun m Bh hBh ↦ ?_⟩
+  obtain ⟨γ₀, hγ₀, hmain⟩ := h m Bh hBh
+  refine ⟨γ₀, hγ₀, fun P T w hm hγ ↦ ?_⟩
+  constructor
+  all_goals
+    intro hw mT q hmq g hg hle A hq K hK
+    obtain ⟨R, K', O, hR, hin, hmass⟩ := hw mT q hmq g hg hle A hq K hK
+    obtain ⟨s, hs⟩ := hmain w.PC hm hγ _ _ R K' O hR
+      (ZeroCouplingSetting.WLConstruction.isHistory_levelTubeSetting (by omega))
+      (Nat.sub_pos_of_lt hK) hin
+  · exact ⟨s, hs.of_sameHistoryMasses hmass⟩
+  · exact ⟨s, (hs.hasLargeFieldMassBound hBh fun i ↦
+      R.run.genealogy.dominates_descentRegions ⟨le_rfl, i⟩).of_sameLabelMasses hmass⟩
+
 /-- **The bounds of the masses with the volumes by descent from summed runs** ([WL], the proof of
 `prop:large-field-weight`, `eq:history-quantities`), with the order of the constants of
 `exists_hasHistoryMassBound_of_hasMassInputs`.  The existence of the summed runs is assumed here
@@ -229,16 +280,9 @@ theorem exists_hasHistoryMassBound_of_hasHistorySummedRuns (G : GaugeGroup N) [N
     ∃ c : LargeFieldMassConstants, ∀ (m : ℕ) (Bh : ℝ), 0 ≤ Bh → ∃ γ₀ : ℝ, 0 < γ₀ ∧
       ∀ (P : ZeroCouplingSetting G L) (T : TermConstants) (w : P.WLConstruction T),
         w.PC.m = m → w.PC.γ ≤ γ₀ → w.HasHistorySummedRuns k → w.HasHistoryMassBound Bh c := by
-  obtain ⟨c, h⟩ :=
-    ParameterConstants.TubeSetting.HistoryRun.exists_hasHistoryMassBound_of_hasMassInputs G L k
-  refine ⟨c, fun m Bh hBh ↦ ?_⟩
-  obtain ⟨γ₀, hγ₀, hmain⟩ := h m Bh hBh
-  refine ⟨γ₀, hγ₀, fun P T w hm hγ hw mT q hmq g hg hle A hq K hK ↦ ?_⟩
-  obtain ⟨R, K', O, hR, hin, hmass⟩ := hw mT q hmq g hg hle A hq K hK
-  obtain ⟨s, hs⟩ := hmain w.PC hm hγ _ _ R K' O hR
-    (ZeroCouplingSetting.WLConstruction.isHistory_levelTubeSetting (by omega))
-    (Nat.sub_pos_of_lt hK) hin
-  exact ⟨s, hs.of_sameHistoryMasses hmass⟩
+  obtain ⟨c, h⟩ := exists_massBounds_of_summedRuns G L k
+  exact ⟨c, fun m Bh hBh ↦ (h m Bh hBh).imp fun _ hγ ↦
+    ⟨hγ.1, fun P T w hm hw ↦ (hγ.2 P T w hm hw).1⟩⟩
 
 /-- **The bounds of the masses from summed runs** ([WL], the proof of `prop:large-field-weight`),
 with the volumes read from the labels, and the order of the constants of
@@ -249,17 +293,9 @@ theorem exists_hasLargeFieldMassBound_of_hasSummedRuns (G : GaugeGroup N) [NeZer
     ∃ c : LargeFieldMassConstants, ∀ (m : ℕ) (Bh : ℝ), 0 ≤ Bh → ∃ γ₀ : ℝ, 0 < γ₀ ∧
       ∀ (P : ZeroCouplingSetting G L) (T : TermConstants) (w : P.WLConstruction T),
         w.PC.m = m → w.PC.γ ≤ γ₀ → w.HasSummedRuns k → w.HasLargeFieldMassBound Bh c := by
-  obtain ⟨c, h⟩ :=
-    ParameterConstants.TubeSetting.HistoryRun.exists_hasHistoryMassBound_of_hasMassInputs G L k
-  refine ⟨c, fun m Bh hBh ↦ ?_⟩
-  obtain ⟨γ₀, hγ₀, hmain⟩ := h m Bh hBh
-  refine ⟨γ₀, hγ₀, fun P T w hm hγ hw mT q hmq g hg hle A hq K hK ↦ ?_⟩
-  obtain ⟨R, K', O, hR, hin, hmass⟩ := hw mT q hmq g hg hle A hq K hK
-  obtain ⟨s, hs⟩ := hmain w.PC hm hγ _ _ R K' O hR
-    (ZeroCouplingSetting.WLConstruction.isHistory_levelTubeSetting (by omega))
-    (Nat.sub_pos_of_lt hK) hin
-  exact ⟨s, (hs.hasLargeFieldMassBound hBh fun i ↦
-    R.run.genealogy.dominates_descentRegions ⟨le_rfl, i⟩).of_sameLabelMasses hmass⟩
+  obtain ⟨c, h⟩ := exists_massBounds_of_summedRuns G L k
+  exact ⟨c, fun m Bh hBh ↦ (h m Bh hBh).imp fun _ hγ ↦
+    ⟨hγ.1, fun P T w hm hw ↦ (hγ.2 P T w hm hw).2⟩⟩
 
 /-- Small couplings for a consequence of a property of the constructions: if the constructions with
 the constants `C`, a small `γ_♯`, a small `γ` and the property `R` have the property `Q`, and `Q`
@@ -278,6 +314,24 @@ theorem ZeroCouplingSetting.ForallWLConstructionsBelow.mono_of_le
   obtain ⟨_, heq⟩ := hw.exists_PC_eq
   exact hQ w (by rw [heq]; rfl) (by rw [heq]; exact hγ.le) (hv w hw hs hR)
 
+private theorem ZeroCouplingSetting.ForallWLConstructionsBelow.exists_massBound_of_le
+    {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L]
+    {P : ZeroCouplingSetting G L} {T : TermConstants} {C : PreCouplingConstants L} {eMc : ℕ}
+    {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {R : P.WLConstruction T → Prop}
+    {Q : ∀ {P : ZeroCouplingSetting G L} {T : TermConstants}, P.WLConstruction T → Prop}
+    {B : ∀ {P : ZeroCouplingSetting G L} {T : TermConstants},
+      P.WLConstruction T → ℝ → LargeFieldMassConstants → Prop}
+    (h : P.ForallWLConstructionsBelow T C eMc O Hc R Q)
+    (hb : ∃ c : LargeFieldMassConstants, ∀ (m : ℕ) (Bh : ℝ), 0 ≤ Bh → ∃ γ₀ : ℝ, 0 < γ₀ ∧
+      ∀ (P : ZeroCouplingSetting G L) (T : TermConstants) (w : P.WLConstruction T),
+        w.PC.m = m → w.PC.γ ≤ γ₀ → Q w → B w Bh c) :
+    ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 0 ≤ Bh →
+      P.ForallWLConstructionsBelow T C eMc O Hc R (fun w ↦ B w Bh c) := by
+  obtain ⟨c, hc⟩ := hb
+  refine ⟨c, fun Bh hBh ↦ ?_⟩
+  obtain ⟨γ₀, hγ₀, hmain⟩ := hc C.m Bh hBh
+  exact h.mono_of_le hγ₀ (hmain P T)
+
 /-- **The bounds of the masses with the volumes by descent for all constructions with a property
 `R` from their summed runs** ([WL], the proof of `prop:large-field-weight`; the order of
 `app:constants`), as `ForallWLConstructionsBelow.exists_hasLargeFieldMassBound`. -/
@@ -288,11 +342,10 @@ theorem ZeroCouplingSetting.ForallWLConstructionsBelow.exists_hasHistoryMassBoun
     {k : SummedRunConstants}
     (h : P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasHistorySummedRuns k)) :
     ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 0 ≤ Bh →
-      P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasHistoryMassBound Bh c) := by
-  obtain ⟨c, hc⟩ := exists_hasHistoryMassBound_of_hasHistorySummedRuns G L k
-  refine ⟨c, fun Bh hBh ↦ ?_⟩
-  obtain ⟨γ₀, hγ₀, hmain⟩ := hc C.m Bh hBh
-  exact h.mono_of_le hγ₀ (hmain P T)
+      P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasHistoryMassBound Bh c) :=
+  h.exists_massBound_of_le (Q := fun w ↦ w.HasHistorySummedRuns k)
+    (B := fun w ↦ w.HasHistoryMassBound)
+    (exists_hasHistoryMassBound_of_hasHistorySummedRuns G L k)
 
 /-- **The bounds of the masses for all constructions with a property `R` from their summed runs**
 ([WL], the proof of `prop:large-field-weight`; the order of `app:constants`).  If the constructions
@@ -307,11 +360,10 @@ theorem ZeroCouplingSetting.ForallWLConstructionsBelow.exists_hasLargeFieldMassB
     {k : SummedRunConstants}
     (h : P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasSummedRuns k)) :
     ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 0 ≤ Bh →
-      P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasLargeFieldMassBound Bh c) := by
-  obtain ⟨c, hc⟩ := exists_hasLargeFieldMassBound_of_hasSummedRuns G L k
-  refine ⟨c, fun Bh hBh ↦ ?_⟩
-  obtain ⟨γ₀, hγ₀, hmain⟩ := hc C.m Bh hBh
-  exact h.mono_of_le hγ₀ (hmain P T)
+      P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasLargeFieldMassBound Bh c) :=
+  h.exists_massBound_of_le (Q := fun w ↦ w.HasSummedRuns k)
+    (B := fun w ↦ w.HasLargeFieldMassBound)
+    (exists_hasLargeFieldMassBound_of_hasSummedRuns G L k)
 
 /-- **The constructions with the densities of the Core have summed runs with the same histories**
 ([WL] `thm:densities`, `eq:history-quantities`, `prop:large-field-weight`; Core
@@ -406,10 +458,11 @@ theorem exists_eventually_hasHistorySummedRuns_of_hasDensities (G : GaugeGroup N
   -- with one operation index have one label. The steps and the induction remain.
   have _ := @StepFrame.IsStepOf.isFresh_indexing
   have _ := @StepFrame.IsOperationOf.sameLabelMasses
-  -- The same for labels with histories, if the map keeps also the histories by descent, which the
-  -- retained marks determine.
-  have _ := @DensityExpansion.sameHistoryMasses_of_fibres
+  -- A map matching retained marks to summed indices preserves the histories by descent
+  -- (`eq:history-quantities`). The label and fibre mass identities still need the induction.
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
+  have _ := @StepFrame.Run.descentRegions_Z_eq_stepSites_index
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.sameHistoryMasses_of_fibres_of_index_eq
   sorry
 
 /-- **The constructions with the densities of the Core have summed runs** ([WL] `thm:densities`,

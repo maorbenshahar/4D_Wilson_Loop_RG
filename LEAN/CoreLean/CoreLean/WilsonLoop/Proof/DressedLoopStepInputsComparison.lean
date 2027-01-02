@@ -203,6 +203,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Density.stepSites_retainedMark
   have _ := @RunData.stepSites_retainedMarks
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
+  have _ := @StepFrame.Run.descentRegions_Z_eq_stepSites_index
   have _ := @ParameterConstants.TubeSetting.historyKeyOf_factorsThrough_retainedKey
   have _ := @Density.norm_historyNumerator_le_of_summed
   have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed

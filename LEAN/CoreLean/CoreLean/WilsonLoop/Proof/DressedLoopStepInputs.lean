@@ -964,10 +964,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_payment : True := by
   -- Both mass comparisons of [WL] `prop:large-field-weight` on the summed density, with the same
   -- normalisation from the term of the trivial index (`eq:trivial-term-lower`).
   have _ := @HistoryRun.IsWL.exists_hasLargeFieldMassBound
-  -- For `exists_eventually_hasLargeFieldMassBound_of_hasDensities` the proposed transfer
-  -- keeps the summed normalisation and requires equal masses at each label. The refinement
-  -- below assumes a comparison on fibres which is not expected to hold when passing from
-  -- the summed normalisation to that of the pure history.
+  -- `of_sameHistoryMasses` keeps the summed normalisation and uses the volumes by descent
+  -- (`eq:history-quantities`). Equal label masses suffice for the label bound via
+  -- `of_sameLabelMasses`. The refinement below assumes a comparison on fibres which is not
+  -- expected to hold when changing to the normalisation of the pure history.
   have _ := @DensityExpansion.HasHistoryMajorants.of_weighted_refinement
   trivial
 

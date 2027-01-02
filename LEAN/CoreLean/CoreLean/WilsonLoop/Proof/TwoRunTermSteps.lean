@@ -620,14 +620,10 @@ theorem exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities (G : GaugeG
         (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
         (·.HasHistoryLargeFieldWeight Bh) := by
   have := hsimple.neZero
-  obtain ⟨K₀, h⟩ :=
-    exists_eventually_hasHistoryMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd hL
-  refine ⟨K₀, fun Km hKm ↦ ?_⟩
-  obtain ⟨Θ, hΘ⟩ := h Km hKm
-  refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm p hp Bh hBh ↦ ?_⟩
-  obtain ⟨c, h⟩ := h T C hC eMc O Hc K hc hadm p hp
+  refine (exists_eventually_hasHistoryMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd
+    hL).mono_of_isStageZero fun _ _ _ _ _ _ _ _ hC _ ⟨_, h⟩ Bh hBh ↦ ?_
   obtain ⟨γs, hγs⟩ := h Bh hBh
-  refine ⟨γs, hγs.mono fun γ h w hw hγ hR ↦ (h w hw hγ hR).hasHistoryLargeFieldWeight ?_⟩
+  refine ⟨γs, hγs.mono fun _ h w hw hγ hR ↦ (h w hw hγ hR).hasHistoryLargeFieldWeight ?_⟩
   rw [hw.toPreCouplingConstants_eq]
   exact hC.four_mul_r_add_one_lt
 
