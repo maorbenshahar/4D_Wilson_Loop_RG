@@ -42,6 +42,7 @@ import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryPhysicalWord
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
+import CoreLean.WilsonLoop.Proof.LateFirstDomains
 import CoreLean.WilsonLoop.Proof.LinearBianchi
 import CoreLean.WilsonLoop.Proof.MarkedPairRates
 import CoreLean.WilsonLoop.Proof.MatchedCollection
@@ -331,6 +332,11 @@ theorem twoRunInputs_history_comparison : True := by
   -- Charge the flat 𝐑-term difference in `eq:stopped-density` to `Z_j` or `Z_{m_j}`.
   have _ := @TermAction.norm_sum_rDomains_sub_le_local.{0, 0}
   have _ := @Label.collectionVolume_le_historyVolume
+  -- Separate the late first family and compare its centred sums in Supplement
+  -- `prop:two-run-stopping` on the two inner regions, given the pullback estimate, the
+  -- projection loss and the coefficient comparison.
+  have _ := @DensityCouplings.centeredRegularAt_eq_sum_add
+  have _ := @StoppingTerms.Matching.norm_sum_centredFirstValue_sub_le
   -- Sum the missing flat operation values in Supplement `eq:stopped-density` at the
   -- source or collection scale, given the per-order bounds for the paired readings.
   have _ := @Label.norm_sum_le_historyVolume_of_collection.{0}
