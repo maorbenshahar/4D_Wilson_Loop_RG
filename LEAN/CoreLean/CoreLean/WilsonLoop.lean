@@ -6032,6 +6032,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroupInsertionPair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsInsertionContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLayerComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopSegments
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMarkedSizePair
@@ -6336,6 +6337,7 @@ public import CoreLean.WilsonLoop.Proof.OrdinarySpecies
 public import CoreLean.WilsonLoop.Proof.OuterFieldTransport
 public import CoreLean.WilsonLoop.Proof.OuterReading
 public import CoreLean.WilsonLoop.Proof.PairExponents
+public import CoreLean.WilsonLoop.Proof.PairLayerBounds
 public import CoreLean.WilsonLoop.Proof.PairMixedShells
 public import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
 public import CoreLean.WilsonLoop.Proof.PairPresentation
