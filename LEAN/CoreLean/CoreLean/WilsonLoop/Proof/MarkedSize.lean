@@ -290,9 +290,10 @@ open scoped NNReal in
 /-- Tensor inputs for the proof of [WL] `prop:torus-consistency`(iii). In addition to
 `TensorEstimates` on the first torus, we assume uniform bounds for both group tensors and
 their difference below the cutoff, with a joint budget as in `lem:tensor-size`,
-`lem:tensor-members` and `lem:pair-norm`(ii)–(iii). Here `B W` bounds the pair norm `𝒩`
-of the member `W` and its partner (`eq:pair-norm`). The difference bound is required on all
-of `𝓛`, even when `eq:pair-norm` compares only the lifted arguments. -/
+`lem:tensor-members` and `lem:pair-norm`(ii)–(iii). In applications take `B W` to be a bound
+on the pair norm `𝒩` of the member `W` and its partner (`eq:pair-norm`). No field requires
+this interpretation of `B`. The difference bound is required on all of `𝓛`, even when
+`eq:pair-norm` compares only the lifted arguments. -/
 structure PairTensorEstimates (K : FluctuationGeometry T ι J g.Idx)
     (D : FluctuationData T F P ι J E) (Y : (i : J) → P → (T → F) → E i)
     (ν : Seminorm ℝ F) (𝓛 : Set P) (t κ₁ r r' e : ℝ) (B : U → ℝ)

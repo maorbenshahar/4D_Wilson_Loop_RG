@@ -26,10 +26,11 @@ in its factor `𝒳_M` (Core `lem:marked-activity`), so [WL] `prop:marked-size` 
 * `MarkedWord.PairTensorEstimates.exists_norm_markedActivity_pair_le` gives a common bound
   `α` for both activities and a bound `δ` for their difference, with `α + R δ` at most the
   bound of [WL] `eq:marked-size`. The methods `pairNorm_markedActivity_le` and
-  `lp_pairNorm_markedActivity_le` give the estimates for `N` and `𝒩`. Each result also
-  has a corollary taking the tensor hypotheses separately.
+  `lp_pairNorm_markedActivity_le` give the estimates for `N` and `𝒩`.
 * `MarkedWord.PairTensorEstimates.lp_pairNorm_markedActivity_le_of_domains` allows the partner
   to range over its own parameter domain. Only the comparison domain needs difference bounds.
+  Use `MarkedWord.PairTensorEstimates.tensorEstimates_partner` to supply the partner's tensor
+  estimates from the value and parity bounds on that domain.
 
 ## Implementation notes
 
@@ -232,6 +233,34 @@ variable {U : Type*} [DecidableEq U] {w : MarkedWord g J U} {s : Finset J} {p : 
   {κ₁' r r' e : ℝ} {R : ℝ≥0} {B : U → ℝ} {a d : J → ℝ}
 
 namespace PairTensorEstimates
+
+omit [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] [DecidableEq T]
+  [Fintype ι] [Fintype J] [NormedAddCommGroup P] [NormedSpace ℂ P]
+  [∀ i, FiniteDimensional ℂ (E i)] [∀ i, MeasurableSpace (E i)] [∀ i, BorelSpace (E i)] in
+/-- The partner's tensor estimates for [WL] `prop:marked-size` on its own domain `V`.
+The joint budget of `prop:torus-consistency`(iii) suffices given the value bounds on `V`
+and the one-component parity bounds, assumed here (expected from `lem:tensor-size`,
+`lem:tensor-members` and `lem:tensor-parity`). No difference bound on `V` is needed. -/
+theorem tensorEstimates_partner {V : Set P}
+    (hpair : w.PairTensorEstimates s K D Y ν 𝓛 t κ₁ r r' e B R a d)
+    (hVa : ∀ i ∈ s, ∀ l ∈ V, ∀ A : T → F, (∀ b ∈ D.markedBonds i, ν (A b) < t) →
+      ‖Y i l A‖ ≤ a i)
+    (hpar : w.touched s = ∅ ∧ w.componentCount s = 1 →
+      ∀ l ∈ V, ∀ A : T → F, (∀ b ∈ K.bondsIn (K.markedUnion s), ν (A b) < t) →
+        ‖evenPart (fun A ↦ PiTensorProduct.tprodL ℂ fun i : s ↦ Y i l A) A‖ ≤
+          e * Real.exp (-(κ₁ - 3) * w.cubeCount s) ∧
+        ‖oddPart (fun A ↦ PiTensorProduct.tprodL ℂ fun i : s ↦ Y i l A) A‖ ≤
+          (r + e) * Real.exp (-(κ₁ - 3) * w.cubeCount s)) :
+    w.TensorEstimates s K (D.withMarked Y) ν V t κ₁ r r' e B where
+  support_eq := hpair.support_eq
+  nonneg := hpair.nonneg
+  le := hpair.le
+  even_nonneg := hpair.even_nonneg
+  member_nonneg := hpair.member_nonneg
+  group i hi l hl A hA :=
+    (hVa i hi l hl A hA).trans ((le_add_of_nonneg_right
+      (mul_nonneg R.coe_nonneg (hpair.diff_nonneg i))).trans (hpair.budget i hi))
+  parity := hpar
 
 variable {M : Finset G.Idx}
   (hpair : w.PairTensorEstimates s K D Y ν 𝓛 p.t κ₁' r r' e B R a d)
@@ -438,6 +467,8 @@ end PairTensorEstimates
 
 /-- [WL] `prop:marked-size` as in `PairTensorEstimates.exists_norm_markedActivity_pair_le`,
 with the tensor hypotheses supplied separately. -/
+@[deprecated PairTensorEstimates.exists_norm_markedActivity_pair_le +typeChanged
+  (since := "2027-01-02")]
 theorem exists_norm_markedActivity_pair_le {M : Finset G.Idx}
     (hc : IsActivityTermConstants.{0} c γf CB p.cA CA)
     (h : IsActivitySetting K D (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ p.εV p.t
@@ -468,6 +499,7 @@ theorem exists_norm_markedActivity_pair_le {M : Finset G.Idx}
 
 /-- **[WL] `prop:marked-size` for two tori in the norm `N`** of `lem:pair-norm` at one evaluation
 `l ∈ 𝓛`, under the hypotheses of `exists_norm_markedActivity_pair_le`. -/
+@[deprecated PairTensorEstimates.pairNorm_markedActivity_le +typeChanged (since := "2027-01-02")]
 theorem pairNorm_markedActivity_le {M : Finset G.Idx}
     (hc : IsActivityTermConstants.{0} c γf CB p.cA CA)
     (h : IsActivitySetting K D (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ p.εV p.t
@@ -498,6 +530,8 @@ theorem pairNorm_markedActivity_le {M : Finset G.Idx}
 compared along `ε` with `x' (ε z) = x z`, under the hypotheses of
 `exists_norm_markedActivity_pair_le`. The two suprema and the supremum of the difference are
 taken separately. -/
+@[deprecated PairTensorEstimates.lp_pairNorm_markedActivity_le +typeChanged
+  (since := "2027-01-02")]
 theorem lp_pairNorm_markedActivity_le {M : Finset G.Idx}
     (hc : IsActivityTermConstants.{0} c γf CB p.cA CA)
     (h : IsActivitySetting K D (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ p.εV p.t

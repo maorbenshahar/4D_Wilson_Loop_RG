@@ -45,15 +45,17 @@ For the reference gases the following inputs are assumed here.
   `prop:torus-consistency`(iii). Its weighted KP condition and rooted polymer sum in `hroot`
   are expected from `eq:kp-condition` and the first bound of `eq:root-bound` for the pairs.
 * The nonnegative costs and `hread` are expected from `lem:root-bound`. Outside `A m b`,
-  `hcost` requires a large cost at the root whenever either weight is nonzero, as expected
-  from `eq:network-diameter` and `lem:torus-condition`. The scale bounds `hx`, `hL` and `hs`
+  `hcost` requires a large cost at the root whenever either weight is nonzero. To deduce
+  this from `eq:network-diameter` and `lem:torus-condition`, take `A m b` to contain every
+  cluster at `b` that embeds in `T_m` and has nonzero weight on either cover.
+* The scale bounds `hx`, `hL` and `hs`
   are expected from `eq:torus-margin-bound`, `eq:blocking-factor-condition` and
   `eq:torus-margin`. -/
 theorem controlled_of_weighted_readings (S : TorusGasSequence K ι)
     {Q Q' : ℕ → ι → Type*} (G : ∀ m b, HardCoreGas (Q m b)) (G' : ∀ m b, HardCoreGas (Q' m b))
     (rooted : ∀ m b, Set (Q m b)) (A : ℕ → ι → Set K) (s : ℕ → ℝ)
     (read : ∀ m b, K → Multiset (Q m b)) {w d a : ∀ m b, Q m b → ℝ}
-    {D : K → ℝ} {C x L : ℝ} (hD : 0 ≤ D) (hC : 0 ≤ C)
+    {D : K → ℝ} {C x L : ℝ} (hD : 0 ≤ D)
     (hx : 1 ≤ x) (hL : 2 ≤ L) (hs : ∀ m, x * L ^ m ≤ s m)
     (hcost : ∀ m b Γ, Γ ∉ A m b → b ∈ S.positions Γ →
       S.torusWeight m Γ ≠ 0 ∨ S.torusWeight (m + 1) Γ ≠ 0 → x * L ^ m ≤ D Γ)
@@ -80,8 +82,15 @@ theorem controlled_of_weighted_readings (S : TorusGasSequence K ι)
     exact ⟨hsum.summable, hsum.tsum_eq.le.trans hz⟩
   have hg := S.rootBounded_of_KP_root G rooted read hc (fun m b ↦ (hroot m b).1)
     (fun m b ↦ (weighted m b).1) (fun m b ↦ (weighted m b).2) hw hpos hinj hread
-  -- For the pairs, removing the charge preserves both polymer bounds.
+  -- At any root the weighted sum forces C ≥ 0. Without roots only summability remains.
+  rcases isEmpty_or_nonempty ι with hι | ⟨⟨b⟩⟩
+  · refine ⟨⟨?_, hg⟩, fun _ b ↦ hι.elim b⟩
+    exact ⟨(Real.summable_exp_neg_mul_pow hx hL).mul_left _, fun _ b ↦ hι.elim b,
+      fun _ b ↦ hι.elim b⟩
   have hw₀ (m : ℕ) (b : ι) (q : Q m b) : 0 ≤ w m b q := (norm_nonneg _).trans (hc m b q)
+  have hC : 0 ≤ C := (tsum_nonneg fun q : rooted 0 b ↦
+    mul_nonneg (hw₀ 0 b q) (Real.exp_pos (a 0 b q + d 0 b q)).le).trans (weighted 0 b).2
+  -- For the pairs, removing the charge preserves both polymer bounds.
   have hKP (m : ℕ) (b : ι) : (G m b).KP (w m b) (a m b) :=
     (hroot m b).1.mono (hw₀ m b) fun q ↦
       le_mul_of_one_le_right (hw₀ m b q) (Real.one_le_exp (hd m b q))
