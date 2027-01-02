@@ -93,16 +93,18 @@ def summedFamilyProperty (P : ZeroCouplingSetting G L) (Λ : ℝ) : P.ChainRunPr
   fun _ _ _ _ Z c rg q hq E n hn ↦ ∃ F W', Z.IsSummedEndpointFamily c hq E
     G.lieInput_of_compactSpace (rg.ensembleStepFactor Z.setting.K q Z.gbar E n) n hn F W'
 
-/-- The hypothesis `SummedLoopFor` is that summed families exist along the runs. -/
+/-- The hypothesis `SummedLoopFor` is that summed families exist along the runs whose operations
+have the widths of the fresh densities (`RunData.HasFreshWidths`). -/
 theorem holdsAlongRuns_summedFamilyProperty {P : ZeroCouplingSetting G L}
     {C : PreCouplingConstants L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
     {I : FixedNumbers → Prop}
     (hs : ParameterConstants.TubeSetting.SummedLoopFor C P eMc O Hc Λ J I) :
-    P.HoldsAlongRuns C eMc O Hc J I (P.summedFamilyProperty Λ) := by
+    P.HoldsAlongRuns C eMc O Hc J I fun _ _ _ _ Z c rg q hq E n hn ↦
+      Z.runData.HasFreshWidths → P.summedFamilyProperty Λ _ _ _ _ Z c rg q hq E n hn := by
   obtain ⟨c, hmono, γs, h⟩ := hs
-  exact ⟨c, hmono, γs, h.mono fun γ h hγ Z hd hI q E rg hZ hκ n hn ↦
-    h hγ Z hd hI q E rg hZ hκ _ n hn⟩
+  exact ⟨c, hmono, γs, h.mono fun γ h hγ Z hd hI q E rg hZ hκ n hn hw ↦
+    h hγ Z hd hI hw q E rg hZ hκ _ n hn⟩
 
 end ZeroCouplingSetting
 
@@ -135,7 +137,10 @@ theorem SummedLoopFor.exists_forallWLConstructionsBelow_of_holdsAtStopping
   refine ⟨Cfam + 1, le_add_of_nonneg_left hCfam, γs, hγs.mono fun _ h w hw hwγ hd ↦ ?_⟩
   obtain ⟨c, hmono, hΦ, hr, hcf, hA⟩ := h w hw hwγ hd
   rw [← hcf 0 le_rfl]
-  exact hQ hΦ hr hA (hw.isStageZero hC) (zero_lt_two.trans_le hΛ) hmono
+  -- the run data of a construction have the widths of the fresh densities
+  exact hQ (fun {_} hg hle {_ _ _} hmq hK E hE hq ↦ hΦ hg hle hmq hK E hE hq
+    (w.isWLConstruction.isWLRun.width_eq _)) hr hA (hw.isStageZero hC)
+      (zero_lt_two.trans_le hΛ) hmono
 
 end ParameterConstants.TubeSetting
 

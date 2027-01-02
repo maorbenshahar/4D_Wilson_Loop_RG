@@ -176,16 +176,18 @@ abbrev RunProperty (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (e
     G.LieInput → Prop
 
 /-- The runs of [WL] `thm:inductive-step` and `cor:dressed-every-step` with the stopping bound
-`γs`. For all small couplings, `Φ` holds for every chain run with densities at `J` and fixed
-numbers in `I`, every level and ensemble in the setting of the inductive step, and every
-construction whose step factors are recovered from the run (`eq:recover-step`). -/
+`γs`. For all small couplings, `Φ` holds for every chain run with densities at `J`, fixed
+numbers in `I` and the widths of the fresh densities (`RunData.HasFreshWidths`), every level
+and ensemble in the setting of the inductive step, and every construction whose step factors
+are recovered from the run (`eq:recover-step`). -/
 def ForallRunsAt (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
     (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) (γs : StoppingCouplingBound)
     (Φ : RunProperty C P eMc O Hc) : Prop :=
   ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
     (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
-    (∀ K, J K → Z.HasStepDensities K) → (∀ p, I p → Z.runData.HasFixedNumbers p) → ∀ (q : ℕ)
+    (∀ K, J K → Z.HasStepDensities K) → (∀ p, I p → Z.runData.HasFixedNumbers p) →
+    Z.runData.HasFreshWidths → ∀ (q : ℕ)
     (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (rg : RGConstruction G L)
     (hZ : Z.IsInductiveStepSetting Λ γs rg q E),
     (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
@@ -212,8 +214,8 @@ theorem ForallRunsBelow.and {C : PreCouplingConstants L}
   obtain ⟨s₂, h₂⟩ := h₂
   refine ⟨s₁ ⊓ s₂, fun γs hs ↦ ?_⟩
   filter_upwards [h₁ γs (hs.trans inf_le_left), h₂ γs (hs.trans inf_le_right)] with γ h₁ h₂
-  exact fun hγ Z hJ hI q E rg hZ hr hG ↦
-    ⟨h₁ hγ Z hJ hI q E rg hZ hr hG, h₂ hγ Z hJ hI q E rg hZ hr hG⟩
+  exact fun hγ Z hJ hI hw q E rg hZ hr hG ↦
+    ⟨h₁ hγ Z hJ hI hw q E rg hZ hr hG, h₂ hγ Z hJ hI hw q E rg hZ hr hG⟩
 
 /-- Weaken the property at each run of `ForallRunsAt`. -/
 theorem ForallRunsAt.mono {C : PreCouplingConstants L}
@@ -225,8 +227,8 @@ theorem ForallRunsAt.mono {C : PreCouplingConstants L}
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) q hq E rg hG,
       Φ Z q hq E rg hG → Ψ Z q hq E rg hG) :
     ForallRunsAt C P eMc O Hc Λ J I γs Ψ :=
-  Filter.Eventually.mono h fun _ h hγ Z hJ hI q E rg hZ hr hG ↦
-    hΦ Z q hZ.isLevel.le E rg hG (h hγ Z hJ hI q E rg hZ hr hG)
+  Filter.Eventually.mono h fun _ h hγ Z hJ hI hw q E rg hZ hr hG ↦
+    hΦ Z q hZ.isLevel.le E rg hG (h hγ Z hJ hI hw q E rg hZ hr hG)
 
 /-- Weaken the property at each run of `ForallRunsBelow`. -/
 theorem ForallRunsBelow.mono {C : PreCouplingConstants L}
@@ -378,8 +380,8 @@ theorem summedDressFor_of_summedReadingDressFor {C : PreCouplingConstants L}
     {I : FixedNumbers → Prop}
     (h : SummedReadingDressFor C P eMc O Hc Λ J I) : SummedDressFor C P eMc O Hc Λ J I := by
   obtain ⟨c, hc, γs, h⟩ := h
-  refine ⟨c, hc, γs, Filter.Eventually.mono h fun γ h hγ Z hJ hI q E rg hZ hr hG ↦ ?_⟩
-  obtain ⟨v, hv, hs⟩ := h hγ Z hJ hI q E rg hZ hr hG
+  refine ⟨c, hc, γs, Filter.Eventually.mono h fun γ h hγ Z hJ hI hw q E rg hZ hr hG ↦ ?_⟩
+  obtain ⟨v, hv, hs⟩ := h hγ Z hJ hI hw q E rg hZ hr hG
   exact ⟨v, hv, fun n hn ↦ (hs n hn).elim fun _ hF ↦ ⟨_, hF.isSummedShape⟩⟩
 
 /-- **Tentative.** The two steps with one monotone choice of constants are
@@ -390,10 +392,11 @@ On second-class components the statement may fail. Insertions lack a pending-fie
 argument and require covariance under every gauge transformation. With pending fields
 fixed, Supplement `prop:operation-groups`(v) requires the anchors to be fixed.
 
-The statement has content only if there are chain runs with a step (`0 < k`) which have
-`HasStepDensities`, the premise of `ForallRunsAt`. At present the densities of the run keep
-the action of the old term at a step, and it is open whether such runs exist. Without them
-both steps hold for every family of constants.
+The statement has content only for chain runs with a step (`0 < k`) which have
+`HasStepDensities`, the premise of `ForallRunsAt`. The present run has none: its step keeps
+the action of the old term, and its densities fail at every order `n ≥ 1`. Until the densities
+are stated for a run with the action of Core `thm:step-density`, both steps hold here for every
+family of constants, and a proof of this statement says nothing about [WL] `thm:inductive-step`.
 
 The proof also needs a polymer expansion for the sum over each key. `HasStepDensities`
 supplies density data term by term, and the run in Core `thm:inductive` differs at

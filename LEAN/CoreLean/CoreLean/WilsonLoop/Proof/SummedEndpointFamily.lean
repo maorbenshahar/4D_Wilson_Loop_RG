@@ -28,6 +28,7 @@ the dressed forms represent `W'`.
 * `ChainRunSetting.ensembleLoop`: the loop of the ensemble carried to a term.
 * `ChainRunSetting.IsSummedEndpointFamily`: dressed forms of a loop with the sums of the carried
   loop, with one value on all flat terms.
+* `RunData.HasFreshWidths`: the operation of every order has the width of the fresh density.
 * `TubeSetting.SummedLoopFor`: such families exist at every step of the runs at small coupling.
 
 ## Main statements
@@ -65,6 +66,19 @@ open Filter
 open scoped NNReal Topology
 
 noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-- **The operation of every order has the width of the fresh density of this order** (Core
+`def:treated-components`(v), the remark before `prop:step-locality`; `CubeSystem.freshWidth`). The
+source derives the width of the operation from the scale; the run of a chain run setting may have
+any width `≥ 3`. The run data of a construction have this width
+(`ParameterConstants.RunFamily.IsSettingRun.width_eq`). -/
+def RunData.HasFreshWidths {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
+    {C : CubeSystem} (𝔇 : RunData C G) : Prop :=
+  ∀ j, (𝔇.op j).width = C.freshWidth j
+
+end CoreLean.WilsonLoop
 
 namespace CoreLean.WilsonLoop.ParameterConstants
 
@@ -233,12 +247,13 @@ variable [NeZero L]
 `cor:dressed-every-step`, for the summed loops): there are constants of the class, nondecreasing in
 `c_𝒞`, and a bound on the coupling of the stopping scale, such that for all small `γ`, for every
 chain run whose densities have the constants `J` and whose numbers `K_m`, `a_⋆` are those of `I`
-(`RunData.HasFixedNumbers`), every level, every ensemble and every RG
-construction in the setting of the inductive step with the step factors recovered from the run,
-there is at every step `n ≤ k` a summed family (`ChainRunSetting.IsSummedEndpointFamily`) with the
-normalisation of the construction. The constants and the bound are chosen before `γ`; the forms and
-the loop `W'` depend on the run, the ensemble and the step. Compare `NewLoopFor`, which asks for a
-form of the carried loop of each single term. -/
+(`RunData.HasFixedNumbers`) and whose operations have the widths of the fresh densities
+(`RunData.HasFreshWidths`), every level, every ensemble and every RG construction in the setting of
+the inductive step with the step factors recovered from the run, there is at every step `n ≤ k` a
+summed family (`ChainRunSetting.IsSummedEndpointFamily`) with the normalisation of the
+construction. The constants and the bound are chosen before `γ`; the forms and the loop `W'` depend
+on the run, the ensemble and the step. Compare `NewLoopFor`, which asks for a form of the carried
+loop of each single term. -/
 def SummedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
     (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
@@ -246,7 +261,7 @@ def SummedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eM
     ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
       (∀ K, J K → Z.HasStepDensities K) → (∀ p, I p → Z.runData.HasFixedNumbers p) →
-      ∀ (q : ℕ)
+      Z.runData.HasFreshWidths → ∀ (q : ℕ)
       (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (rg : RGConstruction G L)
       (hZ : Z.IsInductiveStepSetting Λ γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →

@@ -311,7 +311,7 @@ def SummedDressFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (e
     ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
       (∀ K, J K → Z.HasStepDensities K) → (∀ p, I p → Z.runData.HasFixedNumbers p) →
-      ∀ (q : ℕ)
+      Z.runData.HasFreshWidths → ∀ (q : ℕ)
       (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (rg : RGConstruction G L)
       (hZ : Z.IsInductiveStepSetting Λ γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
@@ -327,8 +327,8 @@ theorem summedLoopFor_of_summedDressFor {C : PreCouplingConstants L}
     {I : FixedNumbers → Prop} (h : SummedDressFor C P eMc O Hc Λ J I) :
     SummedLoopFor C P eMc O Hc Λ J I := by
   obtain ⟨c, hc, γs, hγ⟩ := h
-  refine ⟨c, hc, γs, hγ.mono fun γ hd hγ Z hJ hI q E rg hZ hrec hG n hn ↦ ?_⟩
-  obtain ⟨v, hv, hs⟩ := hd hγ Z hJ hI q E rg hZ hrec hG
+  refine ⟨c, hc, γs, hγ.mono fun γ hd hγ Z hJ hI hw q E rg hZ hrec hG n hn ↦ ?_⟩
+  obtain ⟨v, hv, hs⟩ := hd hγ Z hJ hI hw q E rg hZ hrec hG
   obtain ⟨F, hF⟩ := hs n hn
   exact ⟨F, v n hn, ChainRunSetting.isSummedEndpointFamily_of_sameKeyLaw
     ((hv.isBoundedLoop n hn).1) ((hv.isBoundedLoop n hn).2)
