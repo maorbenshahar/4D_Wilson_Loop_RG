@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Cluster.MergeClasses
 public import CoreLean.WilsonLoop.Cluster.Occurrences
 public import CoreLean.WilsonLoop.Cluster.PairRootBound
 public import CoreLean.WilsonLoop.Cluster.RootMatch
+public import CoreLean.WilsonLoop.Cluster.SigmaGas
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
 public import CoreLean.WilsonLoop.Cluster.WeightSums
@@ -5912,6 +5913,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopFlatValue
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
@@ -6287,6 +6289,7 @@ public import CoreLean.WilsonLoop.Proof.SmallRegularSecond
 public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.SoftTestFunction
 public import CoreLean.WilsonLoop.Proof.SoftTestFunctionProd
+public import CoreLean.WilsonLoop.Proof.SquareGases
 public import CoreLean.WilsonLoop.Proof.SquareProperties
 public import CoreLean.WilsonLoop.Proof.SquareRemainder
 public import CoreLean.WilsonLoop.Proof.StageAverageExcess
