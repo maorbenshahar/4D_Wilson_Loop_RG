@@ -1607,6 +1607,7 @@ public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.FormPullbackL2
+public import CoreLean.WilsonLoop.Core.FormShellNorm
 public import CoreLean.WilsonLoop.Core.FormSourceMap
 public import CoreLean.WilsonLoop.Core.FormationApproaches
 public import CoreLean.WilsonLoop.Core.FormationFamilies
