@@ -193,6 +193,33 @@ structure Estimate (D β d σ : ℝ) : Prop where
 
 variable {p} {D β d σ : ℝ}
 
+section
+
+variable {V V' : ℂ} {L' m n : ℕ} {U : StoppingTerms V L' m} {U' : StoppingTerms V' L' n}
+  {i : U.expansion.Index} {i' : U'.expansion.Index}
+
+/-- Reuse the common variables of Supplement `lem:matched-terms` for any two terms
+with the same masses and numerators in [WL] `sec:cauchy-proof`. -/
+def congr (p : A.PairPresentation B ℓ ℓ')
+    (hmA : A.mass ℓ = U.mass i) (hmB : B.mass ℓ' = U'.mass i')
+    (hnA : A.termNumerator ℓ = U.termNumerator i) (hnB : B.termNumerator ℓ' = U'.termNumerator i') :
+    U.PairPresentation U' i i' :=
+  { p with
+    mass_left := hmA.symm.trans p.mass_left
+    mass_right := hmB.symm.trans p.mass_right
+    termNumerator_left := hnA.symm.trans p.termNumerator_left
+    termNumerator_right := hnB.symm.trans p.termNumerator_right }
+
+/-- The estimates of [WL] `sec:cauchy-proof` use only the common measure and integrands,
+so they hold with the same bounds after changing the terms by `PairPresentation.congr`. -/
+theorem Estimate.congr (h : p.Estimate D β d σ)
+    (hmA : A.mass ℓ = U.mass i) (hmB : B.mass ℓ' = U'.mass i')
+    (hnA : A.termNumerator ℓ = U.termNumerator i) (hnB : B.termNumerator ℓ' = U'.termNumerator i') :
+    (p.congr hmA hmB hnA hnB).Estimate D β d σ :=
+  { h with }
+
+end
+
 /-- The bound `σ` of the excesses is nonnegative. -/
 theorem Estimate.σ_nonneg (h : p.Estimate D β d σ) : 0 ≤ σ := by
   refine (integral_nonneg_of_ae ?_).trans h.integral_excess_le

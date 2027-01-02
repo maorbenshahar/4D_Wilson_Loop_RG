@@ -60,23 +60,8 @@ private theorem TrivialPairEstimate.of_eq {V V' : ℂ} {L' m n : ℕ}
     (hZ : A.totalMass + B.totalMass = U.totalMass + U'.totalMass) :
     U.TrivialPairEstimate U' θ := by
   obtain ⟨p, D, β, d, σ, hp, hD, hd, hσ⟩ := h
-  let q : U.PairPresentation U' U.trivialTerm U'.trivialTerm :=
-    { p with
-      mass_left := hmA.symm.trans p.mass_left
-      mass_right := hmB.symm.trans p.mass_right
-      termNumerator_left := hnA.symm.trans p.termNumerator_left
-      termNumerator_right := hnB.symm.trans p.termNumerator_right }
   rw [hZ] at hσ
-  refine ⟨q, D, β, d, σ, ?_, hD, hd, hσ⟩
-  exact {
-    lf_comparison := hp.lf_comparison
-    β_nonneg := hp.β_nonneg
-    norm_wordA_le := hp.norm_wordA_le
-    norm_wordB_le := hp.norm_wordB_le
-    d_nonneg := hp.d_nonneg
-    norm_wordB_sub_wordA_le := hp.norm_wordB_sub_wordA_le
-    integrable_excess := hp.integrable_excess
-    integral_excess_le := hp.integral_excess_le }
+  exact ⟨p.congr hmA hmB hnA hnB, D, β, d, σ, hp.congr hmA hmB hnA hnB, hD, hd, hσ⟩
 
 /-- For coarsenings with singleton trivial fibres, the all-small-field estimate in
 [WL] `sec:cauchy-proof` holds at the same rate in either grouping. -/
@@ -93,15 +78,6 @@ theorem trivialPairEstimate_iff_of_coarsening {V V' : ℂ} {L' m n : ℕ}
   have hZ := congrArg₂ (· + ·) π.totalMass_eq π'.totalMass_eq
   exact ⟨fun h ↦ h.of_eq hmA hmB hnA hnB hZ,
     fun h ↦ h.of_eq hmA.symm hmB.symm hnA.symm hnB.symm hZ.symm⟩
-
-/-- Reindexing the stopping step of [WL] `thm:stopping-identity` preserves the
-singleton fibre over the all-small-field term. -/
-private theorem Coarsening.castStep_preimage_trivialTerm {V : ℂ} {L' n : ℕ}
-    {U : StoppingTerms V L' k} (π : U.Coarsening A) (h : k = n)
-    (hπ : π.toFun ⁻¹' {A.trivialTerm} = {U.trivialTerm}) :
-    (π.castStep h).toFun ⁻¹' {(A.castStep h).trivialTerm} = {(U.castStep h).trivialTerm} := by
-  subst n
-  exact hπ
 
 end StoppingTerms
 
