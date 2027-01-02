@@ -47,6 +47,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_smallness : True := by
   -- [WL] `def:construction`, `app:constants`: meet the stage 6 thresholds and the plaquette
   -- bound on `a_⋆` with the same constants that supply the history runs and step samples.
   have _ := @ZeroCouplingSetting.HasLateChoices.exists_admits
+  -- The stage 0 inequalities and the positive error allowance which the construction also asks.
+  have _ := @ZeroCouplingSetting.IsLateChoice.isStageZero
+  have _ := @ZeroCouplingSetting.IsLateChoice.δ_pos
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
