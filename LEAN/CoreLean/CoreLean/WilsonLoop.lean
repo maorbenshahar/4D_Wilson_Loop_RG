@@ -1218,6 +1218,7 @@ public import CoreLean.WilsonLoop.Core.DataBondsLocality
 public import CoreLean.WilsonLoop.Core.DataDeviation
 public import CoreLean.WilsonLoop.Core.DataGauge
 public import CoreLean.WilsonLoop.Core.DataKernelBounds
+public import CoreLean.WilsonLoop.Core.DataKernelComparison
 public import CoreLean.WilsonLoop.Core.DataLocality
 public import CoreLean.WilsonLoop.Core.DataMean
 public import CoreLean.WilsonLoop.Core.DataOperatorKernels
@@ -4445,6 +4446,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunCurlPairing
 public import CoreLean.WilsonLoop.Core.TwoRunCurrentPairing
 public import CoreLean.WilsonLoop.Core.TwoRunCurrentTranspose
 public import CoreLean.WilsonLoop.Core.TwoRunCurvatureDefect
+public import CoreLean.WilsonLoop.Core.TwoRunDataDefect
 public import CoreLean.WilsonLoop.Core.TwoRunDataGeometry
 public import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 public import CoreLean.WilsonLoop.Core.TwoRunDefectSum
