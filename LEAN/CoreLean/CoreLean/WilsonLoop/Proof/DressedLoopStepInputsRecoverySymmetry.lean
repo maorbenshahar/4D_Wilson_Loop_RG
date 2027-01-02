@@ -26,7 +26,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_symmetry : True := by
   have _ := @LoopFunctional.IsFlatOnGrid.recoveredStepFactor_conj
   -- The factor of the reversed ratios on `C` is that of the ratios on `C⁻¹`.
   have _ := @LoopFunctional.IsFlatOnGrid.recoveredStepFactor_reverse
-  -- The exact flat ratios satisfy the hypothesis on the reversed ratios.
+  -- The exact flat ratios satisfy the hypothesis on the reversed ratios, on the grid and so on the
+  -- circuits.
   have _ := @LoopFunctional.isFlatOnGrid_reversed_flat
   -- The holonomy of `C⁻¹`.
   have _ := @Loop.hol_reverse

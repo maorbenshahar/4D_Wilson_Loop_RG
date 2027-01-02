@@ -22,6 +22,8 @@ the end points of the bonds of `C`, a rotation of the sites of `C`.
 * `Loop.reverse_reverse`: `(C⁻¹)⁻¹ = C`, as lists of bonds.
 * `Loop.orients_reverse`, `Loop.corners_reverse_perm`: the orientations of `C⁻¹` are those of `C`,
   opposite and in the opposite order; a corner `(v, w)` of `C` is the corner `(-w, -v)` of `C⁻¹`.
+* `Loop.base_reverse`, `Loop.reverse_square`: `C⁻¹` has the initial site of `C`, and the reversed
+  square is the square with the two axes exchanged.
 * `Loop.refine_reverse`: reading a loop on a finer lattice commutes with the reversal.
 * `Loop.hol_reverse`: the holonomy of `C⁻¹` is the inverse of that of `C`.
 
@@ -45,7 +47,8 @@ variable {n : ℕ}
 theorem _root_.CoreLean.Bond.plus_rev (b : Bond n) : b.rev.plus = b.site := by
   obtain ⟨x, μ, _ | _⟩ := b <;> simp [Bond.rev, Bond.plus]
 
-/-- The bond reversed twice is the bond, for every `n`. -/
+/-- The bond reversed twice is the bond.  This is `BlockHolonomies.bond_rev_rev` without the
+assumption `n ≠ 0`. -/
 theorem _root_.CoreLean.Bond.rev_involutive : Function.Involutive (Bond.rev : Bond n → Bond n) := by
   rintro ⟨x, μ, _ | _⟩ <;> simp [Bond.rev, Bond.plus]
 
@@ -62,7 +65,8 @@ theorem refineBond_rev [NeZero n] (r : ℕ) (b : Bond n) :
   cases s <;> simp only [Bond.plus, Bool.not_true, Bool.not_false, Bool.false_eq_true,
     ↓reduceIte] <;> module
 
-/-- Reading a path on a finer lattice commutes with the reversal of paths. -/
+/-- Reading a path on a finer lattice commutes with the reversal of paths.  The reversed path
+`(γ.map Bond.rev).reverse` is `RegularAverages.rv γ`, by definition. -/
 theorem refinePath_reverse_map_rev [NeZero n] (r : ℕ) (γ : List (Bond n)) :
     refinePath r (γ.map Bond.rev).reverse = ((refinePath r γ).map Bond.rev).reverse := by
   induction γ with
@@ -115,6 +119,19 @@ theorem bonds_reverse (C : Loop n) : C.reverse.bonds = (C.bonds.map Bond.rev).re
 theorem reverse_reverse (C : Loop n) : C.reverse.reverse = C :=
   bonds_injective <| by simp [List.map_reverse, Bond.rev_involutive.comp_self]
 
+/-- The sites of `C⁻¹` are those of `C` in the opposite order, beginning with the first one. -/
+theorem sites_reverse (C : Loop n) : C.reverse.sites = (C.sites.rotate 1).reverse := by
+  rw [← C.map_plus_bonds]
+  simp [sites, Function.comp_def, Bond.rev]
+
+/-- The loop `C⁻¹` has the initial site of `C`. -/
+@[simp]
+theorem base_reverse (C : Loop n) : C.reverse.base = C.base := by
+  have h : C.sites ≠ [] := by
+    simpa [sites] using List.ne_nil_of_length_pos C.perimeter_pos
+  obtain ⟨x, l, hl⟩ := List.exists_cons_of_ne_nil h
+  simp [base, sites_reverse, hl]
+
 /-! ### Orientations and corners -/
 
 /-- The orientation `-v` opposite to the orientation `v` of a bond. -/
@@ -123,9 +140,11 @@ def flip (v : Fin 4 × Bool) : Fin 4 × Bool := (v.1, !v.2)
 @[simp]
 theorem flip_mk (μ : Fin 4) (s : Bool) : flip (μ, s) = (μ, !s) := rfl
 
-theorem flip_injective : Function.Injective flip := by
-  rintro ⟨μ, s⟩ ⟨ν, t⟩ h
-  simpa using h
+@[simp]
+theorem flip_flip (v : Fin 4 × Bool) : flip (flip v) = v := by simp [flip]
+
+theorem flip_injective : Function.Injective flip :=
+  Function.LeftInverse.injective flip_flip
 
 /-- The orientations of `C⁻¹` are those of `C`, opposite and in the opposite order. -/
 theorem orients_reverse (C : Loop n) : C.reverse.orients = (C.orients.map flip).reverse := by
@@ -138,6 +157,16 @@ theorem corners_reverse_perm (C : Loop n) :
   refine (List.cyclicTurns_reverse_perm _).trans (.of_eq ?_)
   rw [List.cyclicTurns_map flip_injective, List.map_map]
   rfl
+
+/-- **The reversed square is the square with the two axes exchanged**, with the same initial
+site. -/
+theorem reverse_square {μ ν : Fin 4} (h : μ ≠ ν) {s : ℕ} (hs : 0 < s) (hsn : s < n) :
+    (square μ ν h s hs hsn).reverse = square ν μ h.symm s hs hsn := by
+  refine eq_of_base_eq_of_orients_eq ?_ ?_
+  · obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
+    rw [base_reverse]
+    simp [base, sites, square, squareBonds, List.range_succ_eq_map, planeSite]
+  · simp [orients_reverse, orients_square]
 
 /-! ### Finer lattices and the holonomy -/
 

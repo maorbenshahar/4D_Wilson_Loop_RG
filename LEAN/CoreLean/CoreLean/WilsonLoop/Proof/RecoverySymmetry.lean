@@ -24,6 +24,8 @@ compared for `D`, for the conjugate ratios `C ↦ conj (D C)` and for the revers
   the conjugate of that of `D`.
 * `LoopFunctional.flatExponent_reverse`: the flat exponent of `C⁻¹` is that of `C` for the
   coefficients `a(-v)` and `ζ(-w, -v)`.
+* `LoopFunctional.IsFlatOnGrid.reversed`: the flat form on the grid of the reversed ratios, from
+  that of the ratios and that of the reversed ratios on the circuits.
 * `LoopFunctional.IsFlatOnGrid.recoveredStepFactor_reverse`: the recovered step factor of the
   reversed ratios on `C` is that of the ratios on `C⁻¹`.
 * `LoopFunctional.isFlatOnGrid_reversed_flat`: the reversed exact flat ratios are flat on the grid.
@@ -32,9 +34,11 @@ compared for `D`, for the conjugate ratios `C ↦ conj (D C)` and for the revers
 
 * The proofs pass through the flat form, where both factors are `exp (A + B)`: `limUnder` does not
   commute with the conjugation where the limit does not exist.
-* The flat form of `D` on the grid does not give that of the reversed ratios: it concerns the
-  circuits of the orientations `+μ` only, and the ratios on them determine `a_{+μ}` only modulo
-  `2πi / p`.  So `recoveredStepFactor_reverse` assumes it for both.
+* The flat form of `D` on the grid gives that of the reversed ratios on the squares, because a
+  reversed square is the square with the two axes exchanged.  It does not give it on the circuits:
+  it concerns those of the orientations `+μ` only, and the reversed circuits have the orientations
+  `-μ`.  So `recoveredStepFactor_reverse` assumes, besides the flat form of `D`, that of the
+  reversed ratios on the circuits.
 
 ## References
 
@@ -61,15 +65,27 @@ theorem flatExponent_conj (C : Loop n) :
     flatExponent (fun v ↦ conj (a v)) (fun v w ↦ conj (ζ v w)) C = conj (flatExponent a ζ C) := by
   simp [flatExponent, map_list_sum, Function.comp_def]
 
+/-- The value on a square of the conjugate function is the conjugate value. -/
 theorem squareValue_conj (μ ν : Fin 4) (s n : ℕ) :
     squareValue (fun n C ↦ conj (D n C)) μ ν s n = conj (D.squareValue μ ν s n) := by
   unfold squareValue
   split_ifs <;> simp
 
+/-- The value on a circuit of the conjugate function is the conjugate value. -/
 theorem circuitValue_conj (μ : Fin 4) (m : ℕ) :
     circuitValue (fun n C ↦ conj (D n C)) L p μ m = conj (D.circuitValue L p μ m) := by
   unfold circuitValue
   split_ifs <;> simp
+
+/-- The flat form on the circuits of the conjugate ratios. -/
+theorem IsFlatOnCircuits.conj (h : D.IsFlatOnCircuits L p a ζ E) :
+    IsFlatOnCircuits (fun n C ↦ conj (D n C)) L p (fun v ↦ conj (a v)) (fun v w ↦ conj (ζ v w))
+      (fun n C ↦ conj (E n C)) where
+  eq_exp_axis μ m hm := by
+    rw [h.eq_exp_axis μ m hm, flatExponent_conj, ← Complex.exp_conj, map_add]
+  norm_circuitValue_lt μ m := by
+    rw [circuitValue_conj, Complex.norm_conj]
+    exact h.norm_circuitValue_lt μ m
 
 /-- **The flat form on the grid of the conjugate ratios**: the coefficients and the remainders are
 the conjugate ones. -/
@@ -83,16 +99,13 @@ theorem IsFlatOnGrid.conj (h : D.IsFlatOnGrid L d p a ζ E) :
     filter_upwards [hD] with m hm
     simpa [squareValue_conj, ← Complex.exp_conj, axisSum, squareCorner, Function.comp_def] using
       (Complex.continuous_conj.tendsto _).comp hm
-  eq_exp_axis μ m hm := by
-    rw [h.eq_exp_axis μ m hm, flatExponent_conj, ← Complex.exp_conj, map_add]
+  eq_exp_axis := h.isFlatOnCircuits.conj.eq_exp_axis
   abs_im_lt μ ν hμν := by
     have hc : (d : ℂ) * (axisSum (fun v ↦ conj (a v)) μ + axisSum (fun v ↦ conj (a v)) ν) =
         conj ((d : ℂ) * (axisSum a μ + axisSum a ν)) := by simp [axisSum]
     rw [hc, Complex.conj_im, abs_neg]
     exact h.abs_im_lt μ ν hμν
-  norm_circuitValue_lt μ m := by
-    rw [circuitValue_conj, Complex.norm_conj]
-    exact h.norm_circuitValue_lt μ m
+  norm_circuitValue_lt := h.isFlatOnCircuits.conj.norm_circuitValue_lt
 
 /-- **The flat form along the dilations of the conjugate ratios.** -/
 theorem IsFlatOnDilations.conj [NeZero L] [NeZero p] {C : Loop p}
@@ -145,23 +158,59 @@ theorem IsFlatOnDilations.reversed [NeZero L] [NeZero p] {C : Loop p}
     simpa only [reversed_apply, ← flatExponent_reverse, Loop.refine_reverse] using hm
   tendsto := by simpa only [reversed_apply, Loop.refine_reverse] using h.tendsto
 
+/-- The value of the reversed function on a square is the value of the function on the square with
+the two axes exchanged. -/
+theorem squareValue_reversed (μ ν : Fin 4) (s n : ℕ) :
+    D.reversed.squareValue μ ν s n = D.squareValue ν μ s n := by
+  by_cases h : μ ≠ ν ∧ 0 < s ∧ s < n
+  · rw [squareValue_of _ h.1 h.2.1 h.2.2, squareValue_of _ h.1.symm h.2.1 h.2.2, reversed_apply,
+      Loop.reverse_square]
+  · rw [squareValue, squareValue, dite_eq_right h, dite_eq_right fun h' ↦ h ⟨h'.1.symm, h'.2⟩]
+
+/-- **The flat form on the grid of the reversed ratios**, from that of the ratios and the flat form
+of the reversed ratios on the circuits, which are the ratios on circuits of the orientations `-μ`.
+The squares need no further hypothesis. -/
+theorem IsFlatOnGrid.reversed (h : D.IsFlatOnGrid L d p a ζ E)
+    (h' : D.reversed.IsFlatOnCircuits L p (fun v ↦ a (Loop.flip v))
+      (fun v w ↦ ζ (Loop.flip w) (Loop.flip v)) E.reversed) :
+    D.reversed.IsFlatOnGrid L d p (fun v ↦ a (Loop.flip v))
+      (fun v w ↦ ζ (Loop.flip w) (Loop.flip v)) E.reversed where
+  square μ ν hμν := by
+    obtain ⟨e, he, hD⟩ := h.square ν μ hμν.symm
+    refine ⟨e, he, hD.mono fun m hm ↦ ?_⟩
+    simp only [squareValue_reversed]
+    convert hm using 4
+    simp only [axisSum, squareCorner, Loop.flip_mk, Bool.not_true, Bool.not_false]
+    ring
+  eq_exp_axis := h'.eq_exp_axis
+  abs_im_lt μ ν hμν := by simpa [axisSum, add_comm] using h.abs_im_lt μ ν hμν
+  norm_circuitValue_lt := h'.norm_circuitValue_lt
+
 /-- **The step factor recovered from the reversed ratios on `C` is that recovered from the ratios
-on `C⁻¹`** ([WL] `eq:recover-step`; for the third identity of `eq:reflection-normalisation`).  The
-flat form of the ratios on the grid and along the dilations of `C⁻¹`, and that of the reversed
-ratios on the grid with the coefficients `a(-v)` and `ζ(-w, -v)`, are assumed here (expected from
-`eq:exact-factorisation`, which holds on all loops with the same coefficients). -/
+on `C⁻¹`** ([WL] `eq:recover-step`; for the third identity of `eq:reflection-normalisation`).
+
+Assumed here are the flat form of the ratios on the grid and along the dilations of `C⁻¹`
+(expected from `eq:exact-factorisation`), and the factorisation of the reversed ratios on the
+circuits with the coefficients `a(-v)` and `ζ(-w, -v)`.  The latter is the factorisation of the
+ratios on the circuits of the orientations `-μ`, which the flat form on the grid does not contain;
+it is expected from `eq:exact-factorisation` for these circuits.  If the reversed ratios are those
+of the conjugate character `χ̄`, it also follows from their own factorisation on the circuits `+μ`
+once the coefficients satisfy `a^{χ̄}_v = a^χ_{-v}`, as in the proof of
+`prop:reflection-normalisation`. -/
 theorem IsFlatOnGrid.recoveredStepFactor_reverse [NeZero L] [NeZero p]
     (h : D.IsFlatOnGrid L d p a ζ E)
-    (h' : D.reversed.IsFlatOnGrid L d p (fun v ↦ a (Loop.flip v))
+    (h' : D.reversed.IsFlatOnCircuits L p (fun v ↦ a (Loop.flip v))
       (fun v w ↦ ζ (Loop.flip w) (Loop.flip v)) E.reversed)
     (hp : 3 ≤ p) (hL : 2 ≤ L) (hd : 0 < d) {C : Loop p}
     (hC : D.IsFlatOnDilations L p a ζ E C.reverse) :
     D.reversed.recoveredStepFactor L d p C = D.recoveredStepFactor L d p C.reverse := by
-  rw [h.recoveredStepFactor_eq hp hL hd hC, h'.recoveredStepFactor_eq hp hL hd hC.reversed,
+  rw [h.recoveredStepFactor_eq hp hL hd hC,
+    (h.reversed h').recoveredStepFactor_eq hp hL hd hC.reversed,
     flatExponent_reverse]
 
 /-- **The hypothesis on the reversed ratios can be met**: the reversed exact flat ratios are flat
-on the grid, with the coefficients `a(-v)` and `ζ(-w, -v)` and no remainder. -/
+on the grid, hence on the circuits (`IsFlatOnGrid.isFlatOnCircuits`), with the coefficients `a(-v)`
+and `ζ(-w, -v)` and no remainder. -/
 theorem isFlatOnGrid_reversed_flat [NeZero p] (hL : 2 ≤ L) (hd : 0 < d)
     (ha : ∀ μ ν : Fin 4, μ ≠ ν → |((d : ℂ) * (axisSum a μ + axisSum a ν)).im| < Real.pi) :
     (flat a ζ).reversed.IsFlatOnGrid L d p (fun v ↦ a (Loop.flip v))
