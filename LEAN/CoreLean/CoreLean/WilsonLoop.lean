@@ -6340,6 +6340,7 @@ public import CoreLean.WilsonLoop.Proof.RefineMul
 public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
+public import CoreLean.WilsonLoop.Proof.RegroupKeyMeasure
 public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
 public import CoreLean.WilsonLoop.Proof.RegularAlongTorusTotal
 public import CoreLean.WilsonLoop.Proof.RegularCellBackground
