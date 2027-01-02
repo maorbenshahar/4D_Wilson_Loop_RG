@@ -24,6 +24,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
   over a multiset in a normed commutative algebra. `FormalMultilinearSeries.pairNorm_sum_le` gives
   the series estimate, including the boundary of convergence of the majorant.
   `lp.pairNorm_tsum_mul_pow_le` gives the power series estimate for bounded functions.
+* `lp.pairNorm_sub_smul_add_le` bounds the cost of subtracting matching transports scaled by
+  the two flat values.
 * `AnalyticOnNhd.pairNorm_mixedFDeriv_le_of_polydisc` and
   `Complex.pairNorm_le_mul_prod_div_of_eq_zero` give the mixed Cauchy and Schwarz
   estimates with one radius per coordinate.
@@ -147,6 +149,42 @@ theorem lp.pairNorm_apply_le (e : S → T) (f : lp (fun _ : S ↦ E) ∞)
       (lp.norm_apply_le_norm ENNReal.top_ne_zero (f - lp.funLeftₗ 𝕜 e g) t) R.coe_nonneg)
 
 end Norms
+
+section Pair
+
+variable {V S T : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+
+/-- Flat subtraction in [WL] `cor:production-bound` for the pair of `prop:torus-consistency`(iii).
+The two transports agree along the lift. For flat values read at matching reference points,
+the scalar bound follows from `lp.pairNorm_apply_le` after identifying scalar identities. -/
+theorem lp.pairNorm_sub_smul_add_le (ρ : ℝ≥0) (e : S → T)
+    (Y U : lp (fun _ : S ↦ V) ∞) (Y' U' : lp (fun _ : T ↦ V) ∞) {z z' : ℂ} {x : ℝ} (hx : 0 ≤ x)
+    (hU : ‖U‖ ≤ Real.exp x) (hU' : ‖U'‖ ≤ Real.exp x) (he : ∀ s, U' (e s) = U s)
+    (hz : _root_.pairNorm ℂ ρ (z, z') ≤ lp.pairNorm ℂ ρ e (Y, Y')) :
+    lp.pairNorm ℂ ρ e (Y - z • U, Y' - z' • U') + _root_.pairNorm ℂ ρ (z, z') ≤
+      3 * Real.exp x * lp.pairNorm ℂ ρ e (Y, Y') := by
+  have hsmul : lp.pairNorm ℂ ρ e (z • U, z' • U') ≤ _root_.pairNorm ℂ ρ (z, z') * Real.exp x := by
+    have hd : ‖z • U - lp.funLeftₗ ℂ e (z' • U')‖ ≤ ‖z - z'‖ * Real.exp x := by
+      have : z • U - lp.funLeftₗ ℂ e (z' • U') = (z - z') • U := by
+        refine lp.ext (funext fun s ↦ ?_)
+        change z • U s - z' • U' (e s) = (z - z') • U s
+        rw [he, sub_smul]
+      rw [this, norm_smul]
+      gcongr
+    rw [pairSeminorm_apply, _root_.pairNorm_apply, add_mul, mul_assoc]
+    refine add_le_add (max_le ?_ ?_) (mul_le_mul_of_nonneg_left hd ρ.2)
+    · exact (norm_smul_le _ _).trans
+        (mul_le_mul (le_max_left _ _) hU (norm_nonneg _) (by positivity))
+    · exact (norm_smul_le _ _).trans
+        (mul_le_mul (le_max_right _ _) hU' (norm_nonneg _) (by positivity))
+  have hsub := map_sub_le_add (lp.pairNorm ℂ ρ e) (Y, Y') (z • U, z' • U')
+  have hexp := Real.one_le_exp hx
+  have hnorm : 0 ≤ lp.pairNorm ℂ ρ e (Y, Y') := apply_nonneg _ _
+  rw [Prod.mk_sub_mk] at hsub
+  linarith only [hsub, hsmul, hz, mul_le_mul_of_nonneg_right hz (Real.exp_pos x).le,
+    mul_le_mul_of_nonneg_left hexp hnorm]
+
+end Pair
 
 section Multilinear
 
