@@ -23,8 +23,9 @@ import CoreLean.WilsonLoop.Proof.TransportStopping
 * `PairOn.HolomorphicOn.enorm_sub_le_of_carried` is the Schwarz estimate between the real
   background and a carried pair, for any holomorphic function on the neighbourhood of the step;
   `PairOn.HolomorphicOn.norm_sub_le_of_carried` is its form with a real bound.
-* `CarriedStepBounds.radiusFactor_bounds`, `carriedPlainFactor_tests` and `carriedCutoff_tests`
-  give the ratios `eq:carried-ratios` and the tests on the radius in the two Schwarz steps.
+* `CarriedStepBounds.radiusFactor_bounds` gives the ratios `eq:carried-ratios`. The tests of the
+  field, current and curvature in the two Schwarz steps are `le_carriedPlainFactor_mul_div_two` and
+  `five_mul_le_div_carriedCutoff` with the lemmas after them.
 * `ParameterConstants.TubeSetting.enorm_insertion_le` bounds an insertion on a later
   neighbourhood, even before the generation threshold.
 * `FullDressedLoopForm.IsFullyDressed.enorm_insertion_sub_le` gives the plain excess.
@@ -88,48 +89,71 @@ theorem CarriedStepBounds.radiusFactor_bounds {S : Scales} {j : ℕ} {X : Finset
     (le_self_pow₀ hL.le (Nat.one_le_iff_ne_zero.mp
       ((one_le_generationThreshold S.one_lt_L _ _).trans hm)))
 
-/-- The tests on the reciprocal radius `c_pl r / 2` for the field, current and curvature in
-[WL] `eq:excess-plain`, with the bounds `r` for the field and `s ≤ r / L` for the other numbers. -/
-theorem carriedPlainFactor_tests {cF r s : ℝ} (hL : 3 ≤ L) (hcF : 0 < cF) (hcG : 0 ≤ cG)
-    (hr : 0 < r) (hs : s ≤ r / L) :
-    r ≤ carriedPlainFactor L cF cG * r / 2 ∧ 3 * s ≤ carriedPlainFactor L cF cG * r / 2 ∧
-      4 * cG * s ≤ cF * (carriedPlainFactor L cF cG * r / 2) := by
+/-- The test of the field for the reciprocal radius `c_pl r / 2` in [WL] `eq:excess-plain`. -/
+theorem le_carriedPlainFactor_mul_div_two {cF r : ℝ} (hr : 0 ≤ r) :
+    r ≤ carriedPlainFactor L cF cG * r / 2 := by
+  linarith only [mul_le_mul_of_nonneg_right (le_max_left 2 (8 * cG / (cF * L))) hr,
+    show carriedPlainFactor L cF cG * r = max 2 (8 * cG / (cF * L)) * r from rfl]
+
+/-- The test of the current for the reciprocal radius `c_pl r / 2` in [WL] `eq:excess-plain`, with
+the bound `s ≤ r / L` for the numbers of the current. -/
+theorem three_mul_le_carriedPlainFactor_mul_div_two {cF r s : ℝ} (hL : 3 ≤ L) (hr : 0 ≤ r)
+    (hs : s ≤ r / L) : 3 * s ≤ carriedPlainFactor L cF cG * r / 2 := by
   have hL : (3 : ℝ) ≤ L := by exact_mod_cast hL
-  have hL₀ : (0 : ℝ) < L := by linarith
-  have hb : 2 * r ≤ carriedPlainFactor L cF cG * r :=
-    mul_le_mul_of_nonneg_right (le_max_left _ _) hr.le
-  have hb' : 8 * cG ≤ carriedPlainFactor L cF cG * (cF * L) :=
+  rw [le_div_iff₀ (by linarith only [hL])] at hs
+  refine le_trans ?_ (le_carriedPlainFactor_mul_div_two hr)
+  rcases le_total s 0 with h | h
+  · linarith only [h, hr]
+  · linarith only [hs, mul_le_mul_of_nonneg_left hL h]
+
+/-- The test of the curvature for the reciprocal radius `c_pl r / 2` in [WL] `eq:excess-plain`, with
+the bound `s ≤ r / L` for the covariant differences. -/
+theorem four_mul_mul_le_mul_carriedPlainFactor {cF r s : ℝ} (hL : 0 < L) (hcF : 0 < cF)
+    (hcG : 0 ≤ cG) (hr : 0 ≤ r) (hs : s ≤ r / L) :
+    4 * cG * s ≤ cF * (carriedPlainFactor L cF cG * r / 2) := by
+  have hL₀ : (0 : ℝ) < L := by exact_mod_cast hL
+  have hb : 8 * cG ≤ carriedPlainFactor L cF cG * (cF * L) :=
     (div_le_iff₀ (by positivity)).mp (le_max_right _ _)
   rw [le_div_iff₀ hL₀] at hs
-  refine ⟨by linarith only [hb], ?_, le_of_mul_le_mul_right ?_ hL₀⟩
-  · refine le_of_mul_le_mul_right ?_ hL₀
-    linarith only [hs, mul_le_mul hb hL (by norm_num) (by linarith only [hb, hr])]
-  · linarith only [mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 4 * cG),
-      mul_le_mul_of_nonneg_right hb' hr.le]
+  refine le_of_mul_le_mul_right ?_ hL₀
+  linarith only [mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 4 * cG),
+    mul_le_mul_of_nonneg_right hb hr]
 
-/-- The tests on the reciprocal radius `10 r δ / μ_c` for the field, current and curvature in
-[WL] `eq:excess-covariant`, for a reduced pair with the bounds `5 r δ` for the field and `2 s` for
-the other numbers. -/
-theorem carriedCutoff_tests {M : ℕ} {cF r s δ : ℝ} (hM : 1 ≤ M) (hcF : 0 < cF) (hcG : 0 < cG)
-    (hr : 0 < r) (hδ : 0 < δ) (hs : 0 < s) (hgain : 2 * (M : ℝ) * s ≤ r * δ) :
-    0 < carriedCutoff M cF cG ∧ 0 < 10 * r * δ / carriedCutoff M cF cG ∧
-      5 * r * δ ≤ 10 * r * δ / carriedCutoff M cF cG ∧
-      3 * (2 * s) ≤ 10 * r * δ / carriedCutoff M cF cG ∧
-      4 * cG * (2 * s) ≤ cF * (10 * r * δ / carriedCutoff M cF cG) := by
-  have hM : (1 : ℝ) ≤ M := by exact_mod_cast hM
-  have hμ : 0 < carriedCutoff M cF cG := lt_min (by norm_num) (by positivity)
+/-- The cutoff `μ_c` of [WL] `eq:excess-covariant` is positive. -/
+theorem carriedCutoff_pos {M : ℕ} {cF : ℝ} (hM : 0 < M) (hcF : 0 < cF) (hcG : 0 < cG) :
+    0 < carriedCutoff M cF cG := lt_min (by norm_num) (by positivity)
+
+/-- The test of the field for the reciprocal radius `10 r δ / μ_c` in [WL] `eq:excess-covariant`,
+for a reduced pair with the bound `5 r δ` for the field. -/
+theorem five_mul_le_div_carriedCutoff {M : ℕ} {cF r δ : ℝ} (hμ : 0 < carriedCutoff M cF cG)
+    (hr : 0 ≤ r) (hδ : 0 ≤ δ) : 5 * r * δ ≤ 10 * r * δ / carriedCutoff M cF cG := by
   have hμ₁ : carriedCutoff M cF cG ≤ 1 / 2 := min_le_left _ _
+  rw [le_div_iff₀ hμ]
+  linarith only [mul_le_mul_of_nonneg_left hμ₁ (mul_nonneg hr hδ), mul_nonneg hr hδ]
+
+/-- The test of the current for the reciprocal radius `10 r δ / μ_c` in [WL] `eq:excess-covariant`,
+for a reduced pair with the bound `2 s` for the numbers of the current and `2 M s ≤ r δ`. -/
+theorem three_mul_le_div_carriedCutoff {M : ℕ} {cF r s δ : ℝ} (hM : 1 ≤ M)
+    (hμ : 0 < carriedCutoff M cF cG) (hr : 0 ≤ r) (hδ : 0 ≤ δ) (hs : 0 ≤ s)
+    (hgain : 2 * (M : ℝ) * s ≤ r * δ) :
+    3 * (2 * s) ≤ 10 * r * δ / carriedCutoff M cF cG := by
+  have hM : (1 : ℝ) ≤ M := by exact_mod_cast hM
+  have hμ₁ : carriedCutoff M cF cG ≤ 1 / 2 := min_le_left _ _
+  rw [le_div_iff₀ hμ]
+  linarith only [mul_le_mul_of_nonneg_left hμ₁ hs, hgain, mul_le_mul_of_nonneg_right hM hs,
+    mul_nonneg hr hδ]
+
+/-- The test of the curvature for the reciprocal radius `10 r δ / μ_c` in [WL]
+`eq:excess-covariant`, for a reduced pair with the bound `2 s` for the covariant differences and
+`2 M s ≤ r δ`. -/
+theorem four_mul_mul_le_mul_div_carriedCutoff {M : ℕ} {cF r s δ : ℝ} (hcF : 0 ≤ cF) (hcG : 0 < cG)
+    (hμ : 0 < carriedCutoff M cF cG) (hr : 0 ≤ r) (hδ : 0 ≤ δ) (hs : 0 ≤ s)
+    (hgain : 2 * (M : ℝ) * s ≤ r * δ) :
+    4 * cG * (2 * s) ≤ cF * (10 * r * δ / carriedCutoff M cF cG) := by
   have hμF : carriedCutoff M cF cG * cG ≤ cF * M := (le_div_iff₀ hcG).mp (min_le_right _ _)
-  have hrδ := mul_pos hr hδ
-  refine ⟨hμ, by positivity, ?_, ?_, ?_⟩
-  · rw [le_div_iff₀ hμ]
-    linarith only [mul_le_mul_of_nonneg_left hμ₁ hrδ.le, hrδ]
-  · rw [le_div_iff₀ hμ]
-    linarith only [mul_le_mul_of_nonneg_left hμ₁ hs.le, hgain,
-      mul_le_mul_of_nonneg_right hM hs.le, hrδ]
-  · rw [← mul_div_assoc, le_div_iff₀ hμ]
-    linarith only [mul_le_mul_of_nonneg_right hμF hs.le,
-      mul_le_mul_of_nonneg_left hgain hcF.le, mul_pos hcF hrδ]
+  rw [← mul_div_assoc, le_div_iff₀ hμ]
+  linarith only [mul_le_mul_of_nonneg_right hμF hs, mul_le_mul_of_nonneg_left hgain hcF,
+    mul_nonneg hcF (mul_nonneg hr hδ)]
 
 /-- The Schwarz term `4 η`, `η = 10 r δ / μ`, is at most the excess of [WL] `eq:excess-covariant`:
 the term `13 L^{-m}` and the exponential only weaken the bound. -/
@@ -340,12 +364,14 @@ theorem enorm_insertion_sub_le (h : F.IsFullyDressed π c bs u hG)
       ENNReal.ofReal (carriedPlainFactor C.L c.cF cG * R₁) * F.productionSup c bs W := by
   obtain ⟨hr, hr₁, -, h₂⟩ := hp.radiusFactor_bounds ha hm
   have hr' : R₁ ≤ 1 := by linarith
-  obtain ⟨he, he₂, he₃⟩ := carriedPlainFactor_tests C.three_le_L c.cF_pos hcG hr h₂
+  have he := le_carriedPlainFactor_mul_div_two (L := C.L) (cF := c.cF) (cG := cG) hr.le
   obtain ⟨_, -, hj, hJ⟩ := hp.size
   rw [← mul_div_cancel₀ (carriedPlainFactor C.L c.cF cG * R₁) (by norm_num : (2 : ℝ) ≠ 0)]
   exact h.enorm_insertion_sub_le_of_bounds hW hV ha hcG hcurv
     (stepNbhd_mono (mul_le_of_le_one_left ha.le hr') c.cF_pos.le hp.mem_stepNbhd) hpU
-    (hJ.mono_const hj.le) hq hr' (hr.trans_le he) he he₂ he₃
+    (hJ.mono_const hj.le) hq hr' (hr.trans_le he) he
+    (three_mul_le_carriedPlainFactor_mul_div_two C.three_le_L hr.le h₂)
+    (four_mul_mul_le_mul_carriedPlainFactor C.L_pos c.cF_pos hcG hr.le h₂)
 
 local notation "δW" => W.carriedDiameter Λ m
 local notation "μc" => carriedCutoff C.M c.cF cG
@@ -369,16 +395,20 @@ theorem enorm_insertion_le_two_mul_of_reduced (h : F.IsFullyDressed π c bs u hG
     have hL : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
     exact ⟨lt_of_lt_of_le (by positivity) (W.inv_pow_le_carriedDiameter hΛ m),
       he.symm ▸ mul_pos hr (by positivity)⟩
-  obtain ⟨hμ, hη, hη₁, hη₂, hη₃⟩ := carriedCutoff_tests (M := C.M)
-    (Nat.one_le_iff_ne_zero.mpr (pow_ne_zero C.eM C.L_pos.ne')) hcF hcG hr hδ₀ hs
-    (by rw [he]; linarith only [mul_le_mul_of_nonneg_left hlo hr.le])
+  have hM : 1 ≤ C.M := Nat.one_le_iff_ne_zero.mpr (pow_ne_zero C.eM C.L_pos.ne')
+  have hμ := carriedCutoff_pos (cG := cG) hM hcF hcG
+  have hgain : 2 * (C.M : ℝ) * R₂ ≤ R₁ * δW := by
+    rw [he]
+    linarith only [mul_le_mul_of_nonneg_left hlo hr.le]
   obtain ⟨q', A', hq', hnorm⟩ := hred
   obtain ⟨_, -, hj, hJ⟩ := hp.size
   have hdiff := h.enorm_insertion_sub_le_of_bounds hW.1 hV ha hcG.le hcurv
     (stepNbhd_mono (mul_le_of_le_one_left ha.le (by linarith : R₁ ≤ 1)) hcF.le hp.mem_stepNbhd)
     hpU (hJ.mono_const (hj.le.trans (by linarith only [mul_pos hs ha]))) hq'
     (by linarith only [mul_le_mul hr₁ (hδ.trans (min_le_left _ _)) hδ₀.le (by norm_num)])
-    hη hη₁ hη₂ hη₃
+    (by positivity) (five_mul_le_div_carriedCutoff hμ hr.le hδ₀.le)
+    (three_mul_le_div_carriedCutoff hM hμ hr.le hδ₀.le hs.le hgain)
+    (four_mul_mul_le_mul_div_carriedCutoff hcF.le hcG hμ hr.le hδ₀.le hs.le hgain)
   refine hnorm.trans ?_
   have ht := eNorm_add_le (F.insertion W p 0) (F.insertion W q' 0 - F.insertion W p 0)
   rw [add_sub_cancel] at ht

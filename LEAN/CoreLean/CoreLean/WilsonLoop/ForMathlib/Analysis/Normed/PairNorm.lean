@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 * `pairNorm 𝕜 R` adds `R` times the norm of the difference to the usual product norm.
 * `lp.pairNorm 𝕜 R e` compares bounded functions on two domains along a map `e : S → T`.
   For nested sets use `Set.inclusion`. The second supremum ranges over all of `T`.
+* `pairSup R s` compares two functions on one set, without a bound, in `ℝ≥0∞`.
 
 ## Main statements
 
@@ -120,6 +121,52 @@ variable {𝕜} in
 theorem pairNorm_le_add_mul {x y : E} {A B : ℝ} (hx : ‖x‖ ≤ A) (hy : ‖y‖ ≤ A) (h : ‖x - y‖ ≤ B) :
     pairNorm 𝕜 R (x, y) ≤ A + R * B :=
   add_le_add (max_le hx hy) (mul_le_mul_of_nonneg_left h R.coe_nonneg)
+
+/-- The norm `𝒩(f, f') = max(sup_s ‖f‖, sup_s ‖f'‖) + R sup_s ‖f - f'‖` of two functions on one set
+([WL] `eq:pair-norm`), in `ℝ≥0∞`. For bounded functions on two domains see `lp.pairNorm`. -/
+def pairSup {D E : Type*} [NormedAddCommGroup E] (R : ℝ≥0) (s : Set D) (f f' : D → E) : ℝ≥0∞ :=
+  (⨆ x ∈ s, max ‖f x‖ₑ ‖f' x‖ₑ) + R * ⨆ x ∈ s, ‖f x - f' x‖ₑ
+
+section PairSup
+
+variable {D D' D'' E : Type*} [NormedAddCommGroup E] {R : ℝ≥0} {s : Set D} {f f' : D → E}
+
+/-- For one function and `R = 0` the norm `𝒩` of [WL] `eq:pair-norm` is the supremum. -/
+@[simp] theorem pairSup_zero_self (s : Set D) (f : D → E) :
+    pairSup 0 s f f = ⨆ x ∈ s, ‖f x‖ₑ := by
+  simp [pairSup]
+
+/-- The supremum of the norm `N` of the two values at one point is at most the norm `𝒩` of the two
+functions ([WL] `eq:pair-norm`). -/
+theorem iSup_ofReal_pairNorm_le_pairSup (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E] (R : ℝ≥0)
+    (s : Set D) (f f' : D → E) :
+    ⨆ x ∈ s, ENNReal.ofReal (pairNorm 𝕜 R (f x, f' x)) ≤ pairSup R s f f' := by
+  refine iSup₂_le fun x hx ↦ ?_
+  rw [pairNorm_apply, ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_max,
+    ENNReal.ofReal_mul R.coe_nonneg, ENNReal.ofReal_coe_nnreal, ofReal_norm, ofReal_norm,
+    ofReal_norm]
+  exact add_le_add (le_iSup₂ (f := fun x (_ : x ∈ s) ↦ max ‖f x‖ₑ ‖f' x‖ₑ) x hx)
+    (mul_le_mul' le_rfl (le_iSup₂ (f := fun x (_ : x ∈ s) ↦ ‖f x - f' x‖ₑ) x hx))
+
+/-- A linear bound of suprema which holds for two functions and for their difference holds for the
+norm `𝒩`, with the same constants ([WL] `lem:pair-norm`(iii)). -/
+theorem pairSup_le_mul_add_mul {t : Set D'} {u : Set D''} {g g' : D' → E} {h h' : D'' → E}
+    {a b : ℝ≥0∞}
+    (h₁ : ⨆ x ∈ s, ‖f x‖ₑ ≤ a * (⨆ x ∈ t, ‖g x‖ₑ) + b * ⨆ x ∈ u, ‖h x‖ₑ)
+    (h₂ : ⨆ x ∈ s, ‖f' x‖ₑ ≤ a * (⨆ x ∈ t, ‖g' x‖ₑ) + b * ⨆ x ∈ u, ‖h' x‖ₑ)
+    (h₃ : ⨆ x ∈ s, ‖f x - f' x‖ₑ ≤
+      a * (⨆ x ∈ t, ‖g x - g' x‖ₑ) + b * ⨆ x ∈ u, ‖h x - h' x‖ₑ) :
+    pairSup R s f f' ≤ a * pairSup R t g g' + b * pairSup R u h h' := by
+  have hmax : ⨆ x ∈ s, max ‖f x‖ₑ ‖f' x‖ₑ ≤ a * (⨆ x ∈ t, max ‖g x‖ₑ ‖g' x‖ₑ) +
+      b * ⨆ x ∈ u, max ‖h x‖ₑ ‖h' x‖ₑ := by
+    refine iSup₂_le fun x hx ↦ max_le ?_ ?_
+    · refine ((le_iSup₂ (f := fun x (_ : x ∈ s) ↦ ‖f x‖ₑ) x hx).trans h₁).trans ?_
+      gcongr <;> exact le_max_left _ _
+    · refine ((le_iSup₂ (f := fun x (_ : x ∈ s) ↦ ‖f' x‖ₑ) x hx).trans h₂).trans ?_
+      gcongr <;> exact le_max_right _ _
+  exact (add_le_add hmax (mul_le_mul' le_rfl h₃)).trans_eq (by unfold pairSup; ring)
+
+end PairSup
 
 /-- Pull back bounded functions along the map of domains in [WL] `lem:pair-norm`. -/
 def lp.funLeftₗ (e : S → T) : lp (fun _ : T ↦ E) ∞ →ₗ[𝕜] lp (fun _ : S ↦ E) ∞ where
