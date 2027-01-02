@@ -23,6 +23,8 @@ import CoreLean.WilsonLoop.Proof.TransportStopping
 * `PairOn.HolomorphicOn.enorm_sub_le_of_carried` is the Schwarz estimate between the real
   background and a carried pair, for any holomorphic function on the neighbourhood of the step;
   `PairOn.HolomorphicOn.norm_sub_le_of_carried` is its form with a real bound.
+* `CarriedStepBounds.radiusFactor_bounds`, `carriedPlainFactor_tests` and `carriedCutoff_tests`
+  give the ratios `eq:carried-ratios` and the tests on the radius in the two Schwarz steps.
 * `ParameterConstants.TubeSetting.enorm_insertion_le` bounds an insertion on a later
   neighbourhood, even before the generation threshold.
 * `FullDressedLoopForm.IsFullyDressed.enorm_insertion_sub_le` gives the plain excess.
@@ -62,6 +64,82 @@ def carriedPlainFactor (L : ℕ) (cF cG : ℝ) : ℝ := max 2 (8 * cG / (cF * L)
 
 /-- The cutoff `μ_c` of [WL] `eq:excess-covariant`. -/
 def carriedCutoff (M : ℕ) (cF cG : ℝ) : ℝ := min (1 / 2) (cF * M / cG)
+
+/-- [WL] `eq:carried-ratios`: the quadratic factor gains another inverse power,
+and the threshold bounds the linear factor. -/
+theorem CarriedStepBounds.radiusFactor_bounds {S : Scales} {j : ℕ} {X : Finset (Site S.size)}
+    {U : Config N S.size} {q : PairOn N X} {A : Form1 N S.size} {a β cF : ℝ}
+    (h : CarriedStepBounds G S β cF j (carriedRadiusFactor S.L β₀ Kf m 1 * a)
+      (carriedRadiusFactor S.L β₀ Kf m 2 * a) U q A)
+    (ha : 0 < a) (hm : generationThreshold S.L β₀ Kf ≤ m) :
+    0 < carriedRadiusFactor S.L β₀ Kf m 1 ∧ carriedRadiusFactor S.L β₀ Kf m 1 ≤ 1 / 20 ∧
+      carriedRadiusFactor S.L β₀ Kf m 2 = carriedRadiusFactor S.L β₀ Kf m 1 * ((S.L : ℝ) ^ m)⁻¹ ∧
+      carriedRadiusFactor S.L β₀ Kf m 2 ≤ carriedRadiusFactor S.L β₀ Kf m 1 / S.L := by
+  obtain ⟨_, h₀, h₁, _⟩ := h.rep.size
+  have hr : 0 < carriedRadiusFactor S.L β₀ Kf m 1 := pos_of_mul_pos_left (h₀.trans_lt h₁) ha.le
+  have he : carriedRadiusFactor S.L β₀ Kf m 2 =
+      carriedRadiusFactor S.L β₀ Kf m 1 * ((S.L : ℝ) ^ m)⁻¹ := by
+    simp only [carriedRadiusFactor, pow_one, sq, mul_assoc]
+  have hL : (1 : ℝ) < S.L := by exact_mod_cast S.one_lt_L
+  refine ⟨hr, (isLeast_generationThreshold S.one_lt_L _ _).1.2 m hm, he, ?_⟩
+  rw [he, div_eq_mul_inv]
+  apply mul_le_mul_of_nonneg_left _ hr.le
+  exact inv_anti₀ (by linarith)
+    (le_self_pow₀ hL.le (Nat.one_le_iff_ne_zero.mp
+      ((one_le_generationThreshold S.one_lt_L _ _).trans hm)))
+
+/-- The tests on the reciprocal radius `c_pl r / 2` for the field, current and curvature in
+[WL] `eq:excess-plain`, with the bounds `r` for the field and `s ≤ r / L` for the other numbers. -/
+theorem carriedPlainFactor_tests {cF r s : ℝ} (hL : 3 ≤ L) (hcF : 0 < cF) (hcG : 0 ≤ cG)
+    (hr : 0 < r) (hs : s ≤ r / L) :
+    r ≤ carriedPlainFactor L cF cG * r / 2 ∧ 3 * s ≤ carriedPlainFactor L cF cG * r / 2 ∧
+      4 * cG * s ≤ cF * (carriedPlainFactor L cF cG * r / 2) := by
+  have hL : (3 : ℝ) ≤ L := by exact_mod_cast hL
+  have hL₀ : (0 : ℝ) < L := by linarith
+  have hb : 2 * r ≤ carriedPlainFactor L cF cG * r :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) hr.le
+  have hb' : 8 * cG ≤ carriedPlainFactor L cF cG * (cF * L) :=
+    (div_le_iff₀ (by positivity)).mp (le_max_right _ _)
+  rw [le_div_iff₀ hL₀] at hs
+  refine ⟨by linarith only [hb], ?_, le_of_mul_le_mul_right ?_ hL₀⟩
+  · refine le_of_mul_le_mul_right ?_ hL₀
+    linarith only [hs, mul_le_mul hb hL (by norm_num) (by linarith only [hb, hr])]
+  · linarith only [mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 4 * cG),
+      mul_le_mul_of_nonneg_right hb' hr.le]
+
+/-- The tests on the reciprocal radius `10 r δ / μ_c` for the field, current and curvature in
+[WL] `eq:excess-covariant`, for a reduced pair with the bounds `5 r δ` for the field and `2 s` for
+the other numbers. -/
+theorem carriedCutoff_tests {M : ℕ} {cF r s δ : ℝ} (hM : 1 ≤ M) (hcF : 0 < cF) (hcG : 0 < cG)
+    (hr : 0 < r) (hδ : 0 < δ) (hs : 0 < s) (hgain : 2 * (M : ℝ) * s ≤ r * δ) :
+    0 < carriedCutoff M cF cG ∧ 0 < 10 * r * δ / carriedCutoff M cF cG ∧
+      5 * r * δ ≤ 10 * r * δ / carriedCutoff M cF cG ∧
+      3 * (2 * s) ≤ 10 * r * δ / carriedCutoff M cF cG ∧
+      4 * cG * (2 * s) ≤ cF * (10 * r * δ / carriedCutoff M cF cG) := by
+  have hM : (1 : ℝ) ≤ M := by exact_mod_cast hM
+  have hμ : 0 < carriedCutoff M cF cG := lt_min (by norm_num) (by positivity)
+  have hμ₁ : carriedCutoff M cF cG ≤ 1 / 2 := min_le_left _ _
+  have hμF : carriedCutoff M cF cG * cG ≤ cF * M := (le_div_iff₀ hcG).mp (min_le_right _ _)
+  have hrδ := mul_pos hr hδ
+  refine ⟨hμ, by positivity, ?_, ?_, ?_⟩
+  · rw [le_div_iff₀ hμ]
+    linarith only [mul_le_mul_of_nonneg_left hμ₁ hrδ.le, hrδ]
+  · rw [le_div_iff₀ hμ]
+    linarith only [mul_le_mul_of_nonneg_left hμ₁ hs.le, hgain,
+      mul_le_mul_of_nonneg_right hM hs.le, hrδ]
+  · rw [← mul_div_assoc, le_div_iff₀ hμ]
+    linarith only [mul_le_mul_of_nonneg_right hμF hs.le,
+      mul_le_mul_of_nonneg_left hgain hcF.le, mul_pos hcF hrδ]
+
+/-- The Schwarz term `4 η`, `η = 10 r δ / μ`, is at most the excess of [WL] `eq:excess-covariant`:
+the term `13 L^{-m}` and the exponential only weaken the bound. -/
+theorem four_mul_le_covariantExcess (m : ℕ) {r δ μ t : ℝ} (hr : 0 ≤ r) (hδ : 0 ≤ δ) (hμ : 0 ≤ μ)
+    (ht : 0 ≤ t) :
+    2 * (2 * (10 * r * δ / μ)) ≤
+      r * (40 * δ / μ + 13 * ((L : ℝ) ^ m)⁻¹) * Real.exp t := by
+  refine le_trans ?_ (le_mul_of_one_le_right (by positivity) (Real.one_le_exp ht))
+  rw [mul_add]
+  exact le_add_of_le_of_nonneg (by apply le_of_eq; ring) (by positivity)
 
 section Carried
 
@@ -157,6 +235,16 @@ theorem TermGroup.inv_pow_le_carriedDiameter {hk : k ≤ C.k} (W : TermGroup C �
   exact (le_mul_of_one_le_left h₀ h).trans
     (le_mul_of_one_le_right (mul_nonneg (zero_le_one.trans h) h₀) W.2.one_le_size)
 
+omit [DecidableEq κ] in
+/-- `2 M L^{-m} ≤ δ_W` ([WL] `eq:carried-sizes`). -/
+theorem TermGroup.two_mul_mul_inv_pow_le_carriedDiameter {hk : k ≤ C.k} (W : TermGroup C γ hk)
+    (hΛ : 1 ≤ Λ) (m : ℕ) : 2 * C.M * ((C.L : ℝ) ^ m)⁻¹ ≤ W.carriedDiameter Λ m := by
+  have hu := one_le_unitConstant hΛ
+  unfold TermGroup.carriedDiameter
+  refine le_trans ?_ (le_mul_of_one_le_right (by positivity) W.2.one_le_size)
+  gcongr
+  linarith only [hu]
+
 /-- **The side of the box about a carried group** ([WL] `prop:one-carried`(ii), `eq:carried-sizes`):
 with the radius `R = #X_W M L^j + 8 M`, `j = j_W`, the side `2 R` is at most `(9/8) δ_W` in the
 units of the step `j + m`, if the geometric size of the group is at most `u_⋆ σ(W)`.  The `8 M`
@@ -238,25 +326,6 @@ theorem enorm_insertion_sub_le_of_bounds (h : F.IsFullyDressed π c bs u hG)
 local notation "R₁" => carriedRadiusFactor C.L β₀ Kf m 1
 local notation "R₂" => carriedRadiusFactor C.L β₀ Kf m 2
 
-omit [Fintype κ] [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
-/-- [WL] `eq:carried-ratios`: the quadratic factor gains another inverse power,
-and the threshold bounds the linear factor. -/
-private theorem ratios (ha : 0 < aW) (hm : generationThreshold C.L β₀ Kf ≤ m)
-    (hp : CarriedStepBounds G C.toScales c.βd c.cF jW (R₁ * aW) (R₂ * aW) V.toConfig p B) :
-    0 < R₁ ∧ R₁ ≤ 1 / 20 ∧ R₂ = R₁ * ((C.L : ℝ) ^ m)⁻¹ ∧
-      R₂ ≤ R₁ / C.L := by
-  obtain ⟨_, h₀, h₁, _⟩ := hp.rep.size
-  have hr : 0 < R₁ := pos_of_mul_pos_left (h₀.trans_lt h₁) ha.le
-  have he : R₂ = R₁ * ((C.L : ℝ) ^ m)⁻¹ := by
-    simp only [carriedRadiusFactor, pow_one, sq, mul_assoc]
-  have hL : (1 : ℝ) < C.L := by exact_mod_cast C.one_lt_L
-  refine ⟨hr, (isLeast_generationThreshold C.one_lt_L _ _).1.2 m hm, he, ?_⟩
-  rw [he, div_eq_mul_inv]
-  apply mul_le_mul_of_nonneg_left _ hr.le
-  exact inv_anti₀ (by linarith)
-    (le_self_pow₀ hL.le (Nat.one_le_iff_ne_zero.mp
-      ((one_le_generationThreshold C.one_lt_L _ _).trans hm)))
-
 /-- [WL] `prop:one-carried`(i), `eq:excess-plain`. Both pairs have the bounds of
 `lem:space-inclusion`(iii). The first entry of the real pair is the background. -/
 theorem enorm_insertion_sub_le (h : F.IsFullyDressed π c bs u hG)
@@ -269,26 +338,14 @@ theorem enorm_insertion_sub_le (h : F.IsFullyDressed π c bs u hG)
     (hq : CarriedStepBounds G C.toScales c.βd c.cF jW (R₁ * aW) (R₂ * aW) V.toConfig q A) :
     ‖F.insertion W q o - F.insertion W p o‖ₑ ≤
       ENNReal.ofReal (carriedPlainFactor C.L c.cF cG * R₁) * F.productionSup c bs W := by
-  obtain ⟨hr, hr₁, -, h₂⟩ := ratios (t := t) ha hm hp
+  obtain ⟨hr, hr₁, -, h₂⟩ := hp.radiusFactor_bounds ha hm
   have hr' : R₁ ≤ 1 := by linarith
-  have hL : (3 : ℝ) ≤ C.L := by exact_mod_cast C.three_le_L
-  have hL₀ : (0 : ℝ) < C.L := by linarith
-  have hf := c.cF_pos
-  set b := carriedPlainFactor C.L c.cF cG
-  have hb : 2 ≤ b := le_max_left _ _
-  have he : R₁ ≤ b * R₁ / 2 := by nlinarith
+  obtain ⟨he, he₂, he₃⟩ := carriedPlainFactor_tests C.three_le_L c.cF_pos hcG hr h₂
   obtain ⟨_, -, hj, hJ⟩ := hp.size
-  rw [← mul_div_cancel₀ (b * R₁) (by norm_num : (2 : ℝ) ≠ 0)]
-  refine h.enorm_insertion_sub_le_of_bounds hW hV ha hcG hcurv
-    (stepNbhd_mono (mul_le_of_le_one_left ha.le hr') hf.le hp.mem_stepNbhd) hpU
-    (hJ.mono_const hj.le) hq hr' (hr.trans_le he) he ?_ ?_
-  · refine le_trans (mul_le_mul_of_nonneg_left h₂ (by norm_num : (0 : ℝ) ≤ 3)) ?_
-    rw [← mul_div_assoc, div_le_iff₀ hL₀]
-    nlinarith
-  · have hb' : 8 * cG ≤ b * (c.cF * C.L) := (div_le_iff₀ (by positivity)).mp (le_max_right _ _)
-    refine le_trans (mul_le_mul_of_nonneg_left h₂ (by positivity : 0 ≤ 4 * cG)) ?_
-    rw [← mul_div_assoc, div_le_iff₀ hL₀]
-    linarith only [mul_le_mul_of_nonneg_right hb' hr.le]
+  rw [← mul_div_cancel₀ (carriedPlainFactor C.L c.cF cG * R₁) (by norm_num : (2 : ℝ) ≠ 0)]
+  exact h.enorm_insertion_sub_le_of_bounds hW hV ha hcG hcurv
+    (stepNbhd_mono (mul_le_of_le_one_left ha.le hr') c.cF_pos.le hp.mem_stepNbhd) hpU
+    (hJ.mono_const hj.le) hq hr' (hr.trans_le he) he he₂ he₃
 
 local notation "δW" => W.carriedDiameter Λ m
 local notation "μc" => carriedCutoff C.M c.cF cG
@@ -305,50 +362,31 @@ theorem enorm_insertion_le_two_mul_of_reduced (h : F.IsFullyDressed π c bs u hG
     ‖F.insertion W q 0‖ₑ ≤ 2 * ‖F.insertion W p 0‖ₑ +
       ENNReal.ofReal (R₁ * (40 * δW / μc + 13 * ((C.L : ℝ) ^ m)⁻¹) *
         Real.exp (c.ν * W.2.size / 8192)) * F.productionSup c bs W := by
-  obtain ⟨hr, hr₁, he, -⟩ := ratios (t := t) ha hm hp
-  have hL : (0 : ℝ) < C.L := by exact_mod_cast Nat.zero_lt_of_lt C.one_lt_L
-  have hM : (1 : ℝ) ≤ C.M := by
-    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (pow_ne_zero C.eM (Nat.ne_of_gt
-      (Nat.zero_lt_of_lt C.one_lt_L)))
-  have hM₀ : (0 : ℝ) < C.M := by linarith
+  obtain ⟨hr, hr₁, he, -⟩ := hp.radiusFactor_bounds ha hm
+  have hlo := W.two_mul_mul_inv_pow_le_carriedDiameter hΛ m
   have hcF := c.cF_pos
-  have hμ : 0 < μc := lt_min (by norm_num) (by positivity)
-  have hμ₁ : μc ≤ 1 / 2 := min_le_left _ _
-  have hμF : μc * cG ≤ c.cF * C.M := (le_div_iff₀ hcG).mp (min_le_right _ _)
-  have hlo : 2 * C.M * ((C.L : ℝ) ^ m)⁻¹ ≤ δW := by
-    unfold TermGroup.carriedDiameter
-    refine le_trans ?_ (le_mul_of_one_le_right (by have := one_le_unitConstant hΛ; positivity)
-      W.2.one_le_size)
-    gcongr
-    linarith [one_le_unitConstant hΛ]
-  have hδ₀ : 0 < δW := lt_of_lt_of_le (by positivity) hlo
-  have hs : 0 < R₂ := he.symm ▸ mul_pos hr (by positivity)
-  have hgain : 2 * (C.M : ℝ) * R₂ ≤ R₁ * δW := by
-    rw [he]
-    linarith only [mul_le_mul_of_nonneg_left hlo hr.le]
-  set η := 10 * R₁ * δW / μc
+  obtain ⟨hδ₀, hs⟩ : 0 < δW ∧ 0 < R₂ := by
+    have hL : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
+    exact ⟨lt_of_lt_of_le (by positivity) (W.inv_pow_le_carriedDiameter hΛ m),
+      he.symm ▸ mul_pos hr (by positivity)⟩
+  obtain ⟨hμ, hη, hη₁, hη₂, hη₃⟩ := carriedCutoff_tests (M := C.M)
+    (Nat.one_le_iff_ne_zero.mpr (pow_ne_zero C.eM C.L_pos.ne')) hcF hcG hr hδ₀ hs
+    (by rw [he]; linarith only [mul_le_mul_of_nonneg_left hlo hr.le])
   obtain ⟨q', A', hq', hnorm⟩ := hred
   obtain ⟨_, -, hj, hJ⟩ := hp.size
   have hdiff := h.enorm_insertion_sub_le_of_bounds hW.1 hV ha hcG.le hcurv
     (stepNbhd_mono (mul_le_of_le_one_left ha.le (by linarith : R₁ ≤ 1)) hcF.le hp.mem_stepNbhd)
-    hpU (hJ.mono_const (hj.le.trans (by nlinarith : R₂ * aW ≤ 2 * R₂ * aW))) hq'
-    (by nlinarith) (show 0 < η by positivity)
-    (by rw [le_div_iff₀ hμ]; nlinarith [mul_le_mul_of_nonneg_left hμ₁ (mul_pos hr hδ₀).le])
-    (by rw [le_div_iff₀ hμ]; nlinarith)
-    (by rw [← mul_div_assoc, le_div_iff₀ hμ]
-        linarith only [mul_le_mul_of_nonneg_right hμF hs.le,
-          mul_le_mul_of_nonneg_left hgain hcF.le, mul_pos hcF (mul_pos hr hδ₀)])
+    hpU (hJ.mono_const (hj.le.trans (by linarith only [mul_pos hs ha]))) hq'
+    (by linarith only [mul_le_mul hr₁ (hδ.trans (min_le_left _ _)) hδ₀.le (by norm_num)])
+    hη hη₁ hη₂ hη₃
   refine hnorm.trans ?_
   have ht := eNorm_add_le (F.insertion W p 0) (F.insertion W q' 0 - F.insertion W p 0)
   rw [add_sub_cancel] at ht
   refine (mul_le_mul_right (ht.trans (add_le_add le_rfl hdiff)) 2).trans ?_
   rw [mul_add, ← mul_assoc, ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
-  refine add_le_add le_rfl (mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal ?_) bot_le)
-  refine le_trans ?_ (le_mul_of_one_le_right (by positivity) (Real.one_le_exp
-    (by have := W.2.size_nonneg; have := c.ν_pos; positivity)))
-  unfold η
-  rw [mul_add]
-  exact le_add_of_le_of_nonneg (by apply le_of_eq; ring) (by positivity)
+  exact add_le_add le_rfl (mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal
+    (four_mul_le_covariantExcess (L := C.L) m hr.le hδ₀.le hμ.le
+      (by have := W.2.size_nonneg; have := c.ν_pos; positivity))) bot_le)
 
 end IsFullyDressed
 
