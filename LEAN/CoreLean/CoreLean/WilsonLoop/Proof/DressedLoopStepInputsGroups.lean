@@ -27,6 +27,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairRootBound
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsProductionNearOne
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsReferenceValueContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
@@ -825,6 +826,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_family_majorant
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_family_word_continuity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_dressed_value_continuity
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_reference_value_continuity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_sum
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_single_loop_flat_value
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_field_background
