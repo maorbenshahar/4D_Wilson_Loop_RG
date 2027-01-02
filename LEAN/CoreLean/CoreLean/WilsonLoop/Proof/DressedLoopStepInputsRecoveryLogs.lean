@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.RecoveryLogBounds
 import CoreLean.WilsonLoop.Proof.RecoveryOfGases
+import CoreLean.WilsonLoop.Proof.RecoverySamples
 
 /-!
 # Inputs of the recovery of the step factor: the principal logarithms and the flat form
@@ -43,6 +44,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_logs : True := by
   -- The factorisation on the sampled squares and the circuits, and along dilations.
   have _ := @LoopFunctional.isFlatOnGrid_of_gases.{0, 0, 0, 0, 0, 0}
   have _ := @LoopFunctional.isFlatOnDilations_of_flatRemainder
+  -- [WL] `eq:recover-step` for `def:construction` requires `HasFlatSamples` for each word ratio,
+  -- including the Cauchy condition along the covers of each fixed sampled square.
+  have _ := @LoopFunctional.HasFlatSamples.exists_isFlatOnGrid_and_isFlatOnDilations
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
