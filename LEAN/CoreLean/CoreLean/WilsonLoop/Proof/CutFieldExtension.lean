@@ -1,12 +1,10 @@
 module
 
 public import CoreLean.Differences
+public import CoreLean.LatticePaths
 public import CoreLean.WilsonLoop.Core.Scales
-public import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import CoreLean.SupportContinuation
-import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.LayeredHolder
 import CoreLean.WilsonLoop.Proof.CutVariationDecay
 
 /-!
@@ -92,17 +90,18 @@ theorem spacing_mul_norm_le_of_layer_decay {j h : ℕ} {E : Type*} [SeminormedAd
 /-- **The derivative of the extended field has the `D` modulus in the unit `a_h`** (Supplement
 `eq:cut-variation` and the extension by zero through the cut), for one pair of sites `x`, `y`, a
 unitary transport `T` and a number `d ≥ 0`, in the source the distance of the sites. The left side
-has the covariant difference of the extension by zero of `f` from `Y`. Assumed here, with the layer
-`j z` of the site `z`:
+uses the covariant difference of the extension by zero of `f` from `Y`. For `A ≥ 4 log L` and
+`0 ≤ D ≤ 2`, the following bounds are assumed here, with `j z` the layer of the site `z`.
 
-* `hcross`: at the two sites, `f` vanishes at the translated site of a bond which crosses the
-  boundary of `Y` (expected from the identity strips of Core `lem:inner-regular` and
-  `lem:second-pair-frame`);
-* `hsup`, `hloc`: the bound of the derivative at the sites in `Y`, and of its transported difference
-  for two sites in `Y` with `d` at most `c` times the larger spacing (expected from the first
-  inequality of `eq:cut-variation`, with `K` in the place of `C Δ`);
-* `hsep`: if one of the sites is outside `Y` and the derivative does not vanish at the other, `d` is
-  at least `c` times the spacing there (expected from Core `def:minimal-sequence`).
+* `hcross` requires `f` to vanish at the translated site of each crossing bond starting at `x`
+  or `y` (expected from the identity strips of Core `lem:inner-regular` and
+  `lem:second-pair-frame`).
+* `hsup` bounds the derivative at each site in `Y`. For two sites in `Y` with `d` at most `c`
+  times the larger spacing, `hloc` bounds the transported difference with both the spacing and
+  the decay of the larger layer `max (j x) (j y)` (expected from the first inequality of
+  `eq:cut-variation`, with `K` in the place of `C Δ`).
+* `hsep` requires `d` to be at least `c` times the spacing at a site in `Y` with nonzero derivative
+  if the other site lies outside `Y` (expected from Core `def:minimal-sequence`).
 
 In the source `c` is the smaller of `1/4` and the constant of the distance to the surface. -/
 theorem norm_Dfw_indicator_sub_Ad_le {c d : ℝ} {h : ℕ}
@@ -126,76 +125,41 @@ theorem norm_Dfw_indicator_sub_Ad_le {c d : ℝ} {h : ℕ}
   have hym : y ∈ ({x, y} : Set (Site n)) := Set.mem_insert_of_mem x rfl
   rw [Dfw_indicator_of_crossing_zero a U μ f Y x (hcross x hxm),
     Dfw_indicator_of_crossing_zero a U μ f Y y (hcross y hym)]
+  classical
   set F := Dfw a U μ f
-  have hh := S.spacing_pos h
-  have hhD : 0 < S.spacing h ^ D := Real.rpow_pos_of_pos hh D
-  have hdD : 0 ≤ d ^ D := Real.rpow_nonneg hd D
-  have hsplit : S.spacing h ^ (2 + D) = S.spacing h ^ 2 * S.spacing h ^ D := by
-    rw [Real.rpow_add hh, Real.rpow_two]
-  -- the spacing at a site, extended by zero, and the bound of the extended derivative by it
-  set r : Site n → ℝ := Y.indicator fun z ↦ S.spacing (j z)
-  have hr (z : Site n) : 0 ≤ r z := Set.indicator_nonneg (fun z _ ↦ (S.spacing_pos (j z)).le) z
-  set b : ℝ := K * S.L ^ 8 / S.spacing h ^ (2 + D) with hb
-  have hb₀ : 0 ≤ b := by positivity
-  have hval : ∀ z ∈ ({x, y} : Set (Site n)), ‖Y.indicator F z‖ ≤ b * r z ^ D := fun z hz ↦ by
+  -- Use the inside layer for both sites of a pair across the cut.
+  let layer (z w : Site n) := if z ∈ Y then j z else j w
+  have hval (z w : Site n) (hz : z ∈ ({x, y} : Set (Site n))) :
+      S.spacing (layer z w) ^ 2 * ‖Y.indicator F z‖ ≤
+        K * Real.exp (-(A * (h - layer z w - 2 : ℕ))) := by
     by_cases hzY : z ∈ Y
-    · have h₁ := S.sq_spacing_mul_norm_le_of_layer_decay hA hD hD' hK (hsup z hz hzY)
-      rw [Real.div_rpow (S.spacing_pos _).le hh.le] at h₁
-      simp only [r, Set.indicator_of_mem hzY]
-      rw [hb, hsplit]
-      refine le_of_mul_le_mul_left (h₁.trans_eq ?_) (pow_pos hh 2)
-      field_simp
-    · rw [Set.indicator_of_notMem hzY, norm_zero]
-      exact mul_nonneg hb₀ (Real.rpow_nonneg (hr z) D)
-  rcases le_or_gt (c * max (r x) (r y)) d with hfar | hnear
-  -- a distant pair: the two values suffice
-  · have h₁ := norm_sub_le_rpow_of_mul_max_le (v := Ad T (Y.indicator F y)) hD hc (hr x) (hr y) hb₀
-      (hval x hxm) ((SupportCont.opNorm_Ad_unitary hT _).trans_le (hval y hym)) hfar
-    refine (mul_le_mul_of_nonneg_left h₁ (Real.rpow_nonneg hh.le _)).trans_eq ?_
-    rw [hb]
-    field_simp
+    · simpa only [layer, ite_eq_left hzY, Set.indicator_of_mem hzY] using hsup z hz hzY
+    · rw [Set.indicator_of_notMem hzY, norm_zero, mul_zero]
+      positivity
+  refine S.rpow_spacing_mul_norm_sub_le_of_layer_decay (j := layer y x) hA hD hD' hK hc hc' hd
+    (hval x y hxm) ?_ ?_
+  · rw [SupportCont.opNorm_Ad_unitary hT]
+    exact hval y x hym
+  intro hnear
   by_cases hxy : x ∈ Y ∧ y ∈ Y
-  -- a close pair in `Y`: the local bound at the larger layer `m`
   · obtain ⟨hx, hy⟩ := hxy
-    simp only [r, Set.indicator_of_mem hx, Set.indicator_of_mem hy] at hnear ⊢
-    rw [← S.spacing_monotone.map_max] at hnear
-    have h₁ := hloc hx hy hnear.le
-    set m := max (j x) (j y)
-    set t := ‖F x - Ad T (F y)‖
-    have hm := S.spacing_pos m
-    have hmD : 0 < S.spacing m ^ D := Real.rpow_pos_of_pos hm D
-    have hv : ‖S.spacing m ^ D * t‖ = S.spacing m ^ D * t := Real.norm_of_nonneg (by positivity)
-    have h₂ := S.sq_spacing_mul_norm_le_of_layer_decay hA hD hD' (mul_nonneg hK hdD) (h := h)
-      (v := S.spacing m ^ D * t) (by
-        rw [hv, ← mul_assoc, ← Real.rpow_two, ← Real.rpow_add hm]
-        exact h₁.trans_eq (mul_right_comm _ _ _))
-    rw [hv, Real.div_rpow hm.le hh.le] at h₂
-    have h₃ : S.spacing h ^ (2 + D) * t ≤ S.L ^ 8 * K * d ^ D := by
-      rw [hsplit]
-      refine le_of_mul_le_mul_left ?_ (div_pos hmD hhD)
-      calc _ = S.spacing h ^ 2 * (S.spacing m ^ D * t) := by field_simp
-        _ ≤ _ := h₂
-        _ = _ := by ring
-    have hcD : 1 ≤ c ^ (-D) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hc hc' (by linarith)
-    calc _ ≤ 1 * (S.L ^ 8 * K * d ^ D) := by rwa [one_mul]
-      _ ≤ 2 * c ^ (-D) * (S.L ^ 8 * K * d ^ D) := by gcongr; linarith
-      _ = _ := by ring
-  -- a close pair which is not in `Y`: both values vanish
-  · have hout : x ∉ Y ∨ y ∉ Y := not_and_or.1 hxy
-    have hzero : ∀ z ∈ ({x, y} : Set (Site n)), d < c * r z → Y.indicator F z = 0 :=
-      fun z hz hlt ↦ by
-        by_cases hzY : z ∈ Y
-        · simp only [r, Set.indicator_of_mem hzY] at hlt ⊢
-          exact by_contra fun hFz ↦ hlt.not_ge (hsep z hz hzY hFz hout)
-        · exact Set.indicator_of_notMem hzY F
-    have hvanish : Y.indicator F x = 0 ∧ Y.indicator F y = 0 := by
-      rcases hout with hx | hy
-      · rw [show r x = 0 from Set.indicator_of_notMem hx _, max_eq_right (hr y)] at hnear
-        exact ⟨Set.indicator_of_notMem hx F, hzero y hym hnear⟩
-      · rw [show r y = 0 from Set.indicator_of_notMem hy _, max_eq_left (hr x)] at hnear
-        exact ⟨hzero x hxm hnear, Set.indicator_of_notMem hy F⟩
-    rw [hvanish.1, hvanish.2, show Ad T 0 = 0 by simp [Ad], sub_zero, norm_zero, mul_zero]
-    positivity
+    simp only [layer, ite_eq_left hx, ite_eq_left hy, Set.indicator_of_mem hx,
+      Set.indicator_of_mem hy] at hnear ⊢
+    exact hloc hx hy hnear.le
+  -- On a close pair across the cut the inside derivative must vanish as well.
+  have hzero {z w : Site n} (hz : z ∈ ({x, y} : Set (Site n))) (hzw : ¬ (z ∈ Y ∧ w ∈ Y))
+      (hlt : d < c * S.spacing (max (layer z w) (layer w z))) : Y.indicator F z = 0 := by
+    by_cases hzY : z ∈ Y
+    · have hw : w ∉ Y := fun hw ↦ hzw ⟨hzY, hw⟩
+      simp only [layer, ite_eq_left hzY, ite_eq_right hw, max_self] at hlt
+      rw [Set.indicator_of_mem hzY]
+      exact by_contra fun hn ↦ hlt.not_ge (hsep z hz hzY hn (not_and_or.1 hxy))
+    · exact Set.indicator_of_notMem hzY F
+  have hx := hzero hxm hxy hnear
+  rw [max_comm] at hnear
+  have hy := hzero hym (mt And.symm hxy) hnear
+  rw [hx, hy, show Ad T 0 = 0 by simp [Ad], sub_zero, norm_zero, mul_zero]
+  positivity
 
 end Scales
 
