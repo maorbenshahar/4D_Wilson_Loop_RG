@@ -36,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryMatchingUnique
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
+import CoreLean.WilsonLoop.Proof.HistoryPhysicalWord
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
 import CoreLean.WilsonLoop.Proof.LinearBianchi
@@ -338,6 +339,10 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Density.norm_historyNumerator_le_of_summed
   have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed
   have _ := @ParameterConstants.TubeSetting.termNumerator_historyStoppingTerms_eq_integral_of_summed
+  -- Condition on the physical variables of `def:matched-terms`(ii) in each run.
+  -- The image density for `eq:three-piece` is assumed here.
+  have _ := open ParameterConstants in
+    @TubeSetting.exists_weightedPushforward_historyStoppingTerms_of_observables
   -- The sums of a summed endpoint family over the terms with one history.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
