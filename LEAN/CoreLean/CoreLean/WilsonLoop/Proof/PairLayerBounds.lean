@@ -3,10 +3,9 @@ module
 public import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
 public import CoreLean.WilsonLoop.Proof.PairSoftShells
 public import CoreLean.WilsonLoop.Proof.StoppedComparison
+public import CoreLean.WilsonLoop.Proof.StoppedPairEstimate
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.PairMixedShells
-import CoreLean.WilsonLoop.Proof.StoppedDensityRate
-import CoreLean.WilsonLoop.Proof.StoppedPairEstimate
 import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 
 /-!
@@ -20,8 +19,9 @@ matched terms at orders `n` and `n + 1` for [WL] `sec:cauchy-proof`. It is condi
 
 ## Implementation notes
 
-`PairPresentation.HasLayerCosts` records the layer decomposition on the common support.
-`HasLayerBounds` adds the words and the data for the two excesses of [WL] `eq:three-piece`.
+`PairPresentation.HasLayerBounds` extends `HasLocalBounds` with the two shell cases of
+[WL] `eq:three-piece`. The exponent difference on the common positive tests is subject to
+`ComponentHistory.HasLayerCosts`. The shells give the integral bound for the same pair.
 The trivial term uses a product of soft tests. On the other young terms the mixed tests
 are charged to the two runs separately before summing with the history weight.
 
@@ -113,42 +113,89 @@ def ComponentHistory.HasYoungCharges (H : A.ComponentHistory) (m : ℕ) (Cw : �
   Summable ((H.youngSet m).indicator fun i ↦ H.historyWeight (Cw + 1) i * u i) ∧
   ∑' i, (H.youngSet m).indicator (fun l ↦ H.historyWeight (Cw + 1) l * u l) i ≤ A.totalMass
 
-/-- Exponential rests, costs per layer and a remainder on the common positive tests,
-assumed here as in the proof of Supplement `prop:two-run-stopping`, `eq:stopped-density`.
-The interval starts at `K - S.intervalLength K`, with the rate of `eq:comparison-scales`. -/
-def PairPresentation.HasLayerCosts (p : A.PairPresentation B i i') (H : A.ComponentHistory)
+/-- Exponential rests and costs assumed on the common positive tests (expected from
+Supplement `prop:two-run-stopping`). The reference order for the layer costs is
+`K - S.intervalLength K` as in `eq:comparison-scales`. -/
+abbrev PairPresentation.HasLayerCosts (p : A.PairPresentation B i i') (H : A.ComponentHistory)
     (S : ComparisonScales) (K : ℕ) (c F : ℝ) (f g : p.Ω → ℝ) : Prop :=
   ∀ᵐ x ∂p.μ, 0 < p.testA x → 0 < p.testB x →
     p.restA x = Real.exp (f x) ∧ p.restB x = Real.exp (g x) ∧
-    ∃ u : Fin (n + 1) → ℝ,
-      (∀ m : Fin (n + 1), |u m| ≤ F *
-        (#((A.label i).toDomainSeq.layer m
-          ((Nat.le_of_lt_succ m.isLt).trans (A.label i).ord_le)) : ℝ) *
-        (Real.exp (-(4 * c) * (m.val - (K - S.intervalLength K) : ℕ)) +
-          (S.intervalLength K : ℝ) ^ (2 - S.aStar) + S.comparisonRate K)) ∧
-      |g x - f x - ∑ m, u m| ≤ F *
-        ((A.cubeSystem.cellNum n : ℝ) ^ 4 + H.totalVolume i) *
-        ((1 + S.intervalLength K) * S.comparisonRate K)
+    H.HasLayerCosts i S K (K - S.intervalLength K) c F (g x - f x)
 
-/-- Data assumed on one young pair for [WL] `thm:lf-comparison` and `prop:stopping-shells`.
-Each word bound holds on its own tested support (expected from [WL] `lem:term-bound`).
-Only on the overlap do we assume the comparison with the constant exponent of A
-(expected from Supplement `prop:dressed-loops-two-runs` and [WL] `eq:leading-word-difference`).
-We assume measurability of the excess and require shell data according to the key. -/
+/-- Assumptions on a young pair for [WL] `thm:lf-comparison` and `prop:stopping-shells`.
+We assume the local bounds with layer costs on the common positive tests (expected from
+Supplement `prop:two-run-stopping`, `eq:stopped-density`). Each word uses A's history weight
+on its own density support (expected from [WL] `lem:term-bound` and preservation of histories).
+On the overlap we assume the comparison with A's constant exponent (expected from Supplement
+`prop:dressed-loops-two-runs` and [WL] `eq:leading-word-difference`). The excess of
+[WL] `eq:three-piece` is assumed a.e. strongly measurable. For `0 < κ` the two shell cases
+give its integral bound. -/
 structure PairPresentation.HasLayerBounds (p : A.PairPresentation B i i') (H : A.ComponentHistory)
     (S : ComparisonScales) (K : ℕ) (c F R C b Cw lam κ U : ℝ) (N : ℕ) (e uA vB : ℝ)
-    (z : ℂ) (f g : p.Ω → ℝ) : Prop where
-  layers : p.HasLayerCosts H S K c F f g
-  wordA_le : (∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → ‖p.wordA x‖ ≤ b * H.historyWeight Cw i)
-  wordB_le : (∀ᵐ x ∂p.μ, p.testB x * p.restB x ≠ 0 → ‖p.wordB x‖ ≤ b * H.historyWeight Cw i)
-  diff_le : (∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → p.testB x * p.restB x ≠ 0 →
-    ‖Complex.exp (-z) * p.wordB x - p.wordA x‖ ≤
-      R * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + lam))
-  measurable : AEStronglyMeasurable p.excess p.μ
+    (z : ℂ) (f g : p.Ω → ℝ) : Prop extends
+    p.HasLocalBounds f g (H.HasLayerCosts i S K (K - S.intervalLength K) c F) z
+      (b * H.historyWeight Cw i)
+      (R * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + lam)) where
+  ofLocalBounds ::
+  /-- Soft tests and majorants assumed at the trivial key (expected from [WL]
+  `lem:soft-shells` and `prop:stopping-shells`). -/
   soft : i = A.trivialTerm → p.HasSoftShell κ U N e
+  /-- Mixed tests and majorants assumed at each other key (expected from [WL]
+  `thm:lf-comparison` and Supplement `eq:excess-tests`). -/
   mixed : i ≠ A.trivialTerm → p.HasMixedShell
     (C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K) *
       (1 + H.totalVolume i) * (uA + vB))
+
+namespace PairPresentation.HasLayerBounds
+
+variable {p : A.PairPresentation B i i'} {H : A.ComponentHistory} {S : ComparisonScales}
+    {K : ℕ} {c F R C b Cw lam κ U : ℝ} {N : ℕ} {e uA vB : ℝ} {z : ℂ} {f g : p.Ω → ℝ}
+
+/-- Separate assumptions for [WL] `thm:lf-comparison` and `prop:stopping-shells`,
+equivalent to the local bounds and the two shell cases of `HasLayerBounds`. -/
+theorem mk (layers : p.HasLayerCosts H S K c F f g)
+    (wordA_le : ∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → ‖p.wordA x‖ ≤ b * H.historyWeight Cw i)
+    (wordB_le : ∀ᵐ x ∂p.μ, p.testB x * p.restB x ≠ 0 → ‖p.wordB x‖ ≤ b * H.historyWeight Cw i)
+    (diff_le : ∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → p.testB x * p.restB x ≠ 0 →
+      ‖Complex.exp (-z) * p.wordB x - p.wordA x‖ ≤
+        R * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + lam))
+    (measurable : AEStronglyMeasurable p.excess p.μ)
+    (soft : i = A.trivialTerm → p.HasSoftShell κ U N e)
+    (mixed : i ≠ A.trivialTerm → p.HasMixedShell
+      (C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K) *
+        (1 + H.totalVolume i) * (uA + vB))) :
+    p.HasLayerBounds H S K c F R C b Cw lam κ U N e uA vB z f g :=
+  .ofLocalBounds (.mk layers wordA_le wordB_le diff_le measurable) soft mixed
+
+variable (self : p.HasLayerBounds H S K c F R C b Cw lam κ U N e uA vB z f g)
+
+include self in
+/-- Exponential rests and costs assumed here (expected from Supplement `prop:two-run-stopping`). -/
+theorem layers : p.HasLayerCosts H S K c F f g := self.exponents
+
+-- Keep the qualified projection names for the fields now inherited from `HasLocalBounds`.
+namespace Projections
+
+/-- A's word bound, assumed here (expected from [WL] `lem:term-bound`). -/
+abbrev wordA_le := self.toHasLocalBounds.wordA_le
+
+/-- B's word bound, assumed here (expected from [WL] `lem:term-bound`). -/
+abbrev wordB_le := self.toHasLocalBounds.wordB_le
+
+/-- Comparison assumed on the overlap (expected from Supplement `prop:dressed-loops-two-runs`). -/
+abbrev diff_le := self.toHasLocalBounds.diff_le
+
+/-- A.e. strong measurability assumed for the excess of [WL] `eq:three-piece`. -/
+abbrev measurable := self.toHasLocalBounds.measurable
+
+end Projections
+
+export Projections (wordA_le wordB_le diff_le measurable)
+
+end PairPresentation.HasLayerBounds
+
+attribute [deprecated "Use `HasLocalBounds.exponents` with `ComponentHistory.HasLayerCosts`."
+  (since := "2027-01-02")] PairPresentation.HasLayerCosts
 
 /-- Local comparison data assumed on a matching of [WL] `lem:matched-decomposition`.
 For each young key, including the trivial key, we assume both weighted map laws and
@@ -185,7 +232,7 @@ theorem eventually_hasStoppedComparison_of_layers
       M.HasLayerComparison H J S K c F R D C b Cw lam κ U N e →
       M.HasStoppedComparison H S K c C V b Cw lam (stoppingShellRate κ U N e) := by
   classical
-  filter_upwards [S.eventually_pair_estimate_of_layers_constSwap j (Cw := Cw) hc hF hD hb hC hR]
+  filter_upwards [S.eventually_pair_estimate_of_localBounds j (Cw := Cw) hc hF hD hb hC hR]
     with K hpair
   have hl : K - S.intervalLength K + S.intervalLength K = K := by
     have := S.eight_mul_intervalLength_le K
@@ -213,8 +260,8 @@ theorem eventually_hasStoppedComparison_of_layers
   obtain ⟨Ω, m, μ, a, d, f, g, bounds⟩ := hp i hi
   -- The shell and the layer estimate concern the same physical presentation.
   let p := PairPresentation.ofWeightedPushforward a d
-  refine ⟨p, hpair H p _ hK hl hi f g z lam (σ i) V hlam hV hz bounds.layers
-    bounds.wordA_le bounds.wordB_le bounds.diff_le bounds.measurable ?_⟩
+  refine ⟨p, hpair H p _ hK hl hi f g z lam (σ i) V hlam hV hz
+    bounds.toHasLocalBounds ?_⟩
   by_cases hi' : i = A.trivialTerm
   · simpa only [σ, ite_eq_left hi'] using (bounds.soft hi').integral_le hκ
   · simpa only [σ, ite_eq_right hi'] using (bounds.mixed hi').integral_le
