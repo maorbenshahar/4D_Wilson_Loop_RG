@@ -16,6 +16,8 @@ pairs and the unmatched terms.
 For a bijection between subsets, `norm_tsum_sub_tsum_le_of_equiv` cancels the paired terms
 when they agree. An exponential moment bounds each remaining tail as in the proof of
 [WL] `eq:vacuum-factor-pair`.
+
+Mathlib candidates, for `Mathlib/Analysis/Normed/Group/InfiniteSum.lean`.
 -/
 
 @[expose] public section

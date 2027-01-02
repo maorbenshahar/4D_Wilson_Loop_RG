@@ -15,8 +15,6 @@ norm `N` of `eq:pair-norm`, for two arbitrary families of complex numbers with s
 
 ## Main statements
 
-* `norm_tsum_sub_tsum_le_of_equiv`: two weighted sums which agree on matched indices differ by
-  at most `e^{-R} (B + B')` if the unmatched nonzero terms have cost at least `R`.
 * `pairNorm_exp_neg_le_of_matched_sums`: `eq:vacuum-factor-pair` for matched families, with both
   of its inequalities.
 

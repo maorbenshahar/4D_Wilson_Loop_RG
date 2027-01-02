@@ -10,7 +10,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 * `DressedLoopForm.HasRootBoundInputs` collects the geometry and production estimates
   for Kotecký–Preiss on the reference gas.
 * `DressedLoopForm.HasProductionBounds` also assumes summable insertion and cross weights
-  on the support of every term, and no attached groups on a term without large fields.
+  on the support of the fixed term `t`, and no attached groups if `t` has no large fields.
 
 ## Main statements
 
@@ -67,8 +67,9 @@ abbrev SummableCrossWeight (c : DressedLoopConstants Λ) (a : ℂ) (hG : G.LieIn
   ∀ j : ℕ, Summable ((F.crossGroups j).indicator (F.crossWeight c a hG x))
 
 /-- Inputs to [WL] `eq:exact-factorisation`. In addition to the inputs to `lem:root-bound`,
-we assume summability of insertion and cross weights on the support of every term, and
-absence of attached groups on terms without large fields (`def:dressed-loop`(ii)). -/
+we assume summability of insertion and cross weights at each field `x` with `t.integrand x ≠ 0`.
+If the fixed term `t` has no large fields, we also assume that `F` has no attached groups
+(`def:dressed-loop`(ii)). -/
 structure HasProductionBounds (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : ℂ)
     (hG : G.LieInput) : Prop extends F.HasRootBoundInputs c b where
   /-- There are no attached groups without large fields ([WL] `def:dressed-loop`(ii)). -/

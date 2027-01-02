@@ -34,9 +34,6 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
-@[deprecated (since := "2027-01-01")]
-private alias sum_Ico_eq_sum_rays := Finset.sum_Ico_int_eq_sum_rays
-
 /-- [WL] `eq:corner-tail-sum` with a common lower bound `s` on the distances
 `q` and `p + 1` of the first omitted indices from the corner. -/
 theorem norm_tsum_sub_sum_Ico_le {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
