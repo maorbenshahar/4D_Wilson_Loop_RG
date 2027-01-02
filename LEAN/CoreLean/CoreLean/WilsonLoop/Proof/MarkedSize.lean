@@ -11,6 +11,8 @@ import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 
 * `MarkedWord.TensorEstimates` collects the pointwise inputs from `lem:tensor-size`,
   `lem:tensor-members` and `lem:tensor-parity` at one evaluation point.
+* `MarkedWord.PairTensorEstimates` adds the common value and difference bounds for the two
+  tori in the proof of `prop:torus-consistency`(iii).
 * `MarkedWord.markedAmplitude` separates the single component without members.
 
 ## Main statements
@@ -283,6 +285,31 @@ structure TensorEstimates (K : FluctuationGeometry T ι J g.Idx)
         e * Real.exp (-(κ₁ - 3) * w.cubeCount s) ∧
       ‖oddPart (fun A ↦ PiTensorProduct.tprodL ℂ fun i : s ↦ D.marked i l A) A‖ ≤
         (r + e) * Real.exp (-(κ₁ - 3) * w.cubeCount s)
+
+open scoped NNReal in
+/-- Tensor inputs for the proof of [WL] `prop:torus-consistency`(iii). In addition to
+`TensorEstimates` on the first torus, we assume uniform bounds for both group tensors and
+their difference below the cutoff, with a joint budget as in `lem:tensor-size`,
+`lem:tensor-members` and `lem:pair-norm`(ii)–(iii). The difference bound is required on all
+of `𝓛`, even when `eq:pair-norm` compares only the lifted arguments. -/
+structure PairTensorEstimates (K : FluctuationGeometry T ι J g.Idx)
+    (D : FluctuationData T F P ι J E) (Y : (i : J) → P → (T → F) → E i)
+    (ν : Seminorm ℝ F) (𝓛 : Set P) (t κ₁ r r' e : ℝ) (B : U → ℝ)
+    (R : ℝ≥0) (a d : J → ℝ) : Prop extends w.TensorEstimates s K D ν 𝓛 t κ₁ r r' e B where
+  /-- Nonnegative common bounds for the two values. -/
+  value_nonneg : ∀ i, 0 ≤ a i
+  /-- Nonnegative bounds for the differences. -/
+  diff_nonneg : ∀ i, 0 ≤ d i
+  /-- All three estimates use the same parameters and the marked bonds of the group. -/
+  bounds : ∀ i ∈ s, ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ D.markedBonds i, ν (A b) < t) →
+    ‖D.marked i l A‖ ≤ a i ∧ ‖Y i l A‖ ≤ a i ∧ ‖D.marked i l A - Y i l A‖ ≤ d i
+  /-- The group bound controls the sum of the value and the weighted difference bounds. -/
+  budget : ∀ i ∈ s, a i + R * d i ≤ (if w.members i = ∅ then r else r') ^ #(w.parts i) *
+    Real.exp (-(κ₁ - 3) * #(w.cubes i)) * ∏ u ∈ w.members i, B u
+  /-- We assume the zero choice for every group without members, even in a mixed word.
+  This choice is expected from equality of the local functions without insertion arguments
+  in the proof of [WL] `prop:torus-consistency`(iii). -/
+  diff_eq_zero : ∀ i ∈ s, w.members i = ∅ → d i = 0
 
 variable {w s} {κ₁ r r' e t : ℝ} {B : U → ℝ}
 
