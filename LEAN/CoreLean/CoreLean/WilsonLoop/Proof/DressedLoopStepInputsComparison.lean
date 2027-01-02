@@ -76,6 +76,7 @@ import CoreLean.WilsonLoop.Proof.TrivialPairRates
 import CoreLean.WilsonLoop.Proof.TrivialTestedMeasure
 import CoreLean.WilsonLoop.Proof.TwistedBonds
 import CoreLean.WilsonLoop.Proof.YoungRegionCharges
+import CoreLean.WilsonLoop.Proof.YoungLayerMesh
 import CoreLean.WilsonLoop.Proof.YoungTestCost
 import CoreLean.WilsonLoop.Proof.TrivialValueBounds
 import CoreLean.WilsonLoop.Proof.YoungCollection
@@ -298,6 +299,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- Whole relic regions and two layers around the cubes of Zᵢ in `prop:two-run-stopping`.
   have _ := @Label.ConfinedRelics.inner_r_Z
   have _ := @StoppingTerms.ComponentHistory.boundary_volume_le
+  -- For the action difference in Supplement `prop:two-run-stopping`, apply the two bounds
+  -- of `eq:two-minima` once the matched minima and the average of run B are identified.
+  have _ := @StoppingTerms.ComponentHistory.abs_action_sub_le_of_young
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- In Supplement `eq:stopped-density`, pair the uncollected domains at each shared
