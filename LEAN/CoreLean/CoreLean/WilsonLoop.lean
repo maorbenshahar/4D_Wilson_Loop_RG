@@ -6322,6 +6322,7 @@ public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.RecoveryChainTori
 public import CoreLean.WilsonLoop.Proof.RecoveryFlatRatio
 public import CoreLean.WilsonLoop.Proof.RecoveryLogBounds
+public import CoreLean.WilsonLoop.Proof.RecoveryOfGases
 public import CoreLean.WilsonLoop.Proof.RecoveryRefinement
 public import CoreLean.WilsonLoop.Proof.RecoverySampleObservables
 public import CoreLean.WilsonLoop.Proof.RecoverySmallness
