@@ -24,6 +24,7 @@ import CoreLean.WilsonLoop.Proof.BoundaryCellRate
 import CoreLean.WilsonLoop.Proof.BranchRadius
 import CoreLean.WilsonLoop.Proof.BoundarySecondSum
 import CoreLean.WilsonLoop.Proof.SecondPatchSum
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCutCurvature
 import CoreLean.WilsonLoop.Proof.EndpointMaximum
 import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 import CoreLean.WilsonLoop.Proof.FreshComparison
@@ -317,6 +318,8 @@ theorem twoRunInputs_history_comparison : True := by
   -- plaquettes and on the bonds in the gauge of coordinate paths, and the second-order expansions.
   have _ := @GField.norm_curv_exteriorDiff_le
   have _ := @List.norm_sum_sub_one_le_of_prod_eq_one.{0}
+  -- That gauge, and the equation of the current in it.
+  have _ := @twoRunInputs_cut_curvature
   -- Supplement `eq:joint-mass`, `eq:attached-distance`: the larger product, the sum with one
   -- changed member and the distances of the tensors over the compatible families.
   have _ := @Finset.sum_max_prod_le.{0}
