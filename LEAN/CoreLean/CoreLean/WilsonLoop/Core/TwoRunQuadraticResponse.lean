@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunFields
   the discrepancy of the quadratic sources and the response to the difference of the data.
 * `TwoRunStep.HasCloseOperators.normA_quadratic_response_sub_le_of_small` recovers the ambient
   discrepancy in the source for small curvature.
+* `TwoRunStep.IsParameter.normA_force_value_le` is (T3) of run A on an ambient one-form.
 * `MultiscaleAverages.piProj_straightLiftT` commutes projection with the transpose lift locally.
   `TwoRunStep.IsParameter.retainedTripleCompress_firstFormLiftT_lieProjection` applies this
   identity on the test bonds of run A.
@@ -223,7 +224,7 @@ private theorem HasCloseOperators.normA_green_one_form_sub_le
 
 /-- Run A applied to an ambient one-form. The projection in the Green input costs `√N`
 in the value norm (Core `def:operator-triple`, (T3)). -/
-private theorem IsParameter.normA_force_value_le (hs : T.IsParameter Yc σ s)
+theorem IsParameter.normA_force_value_le (hs : T.IsParameter Yc σ s)
     (F : Form1 N (SequenceAverages.N0 T.A)) :
     T.normA (forceA F).val ≤
       (|ν.Bs| * Real.sqrt N) * landauValueNorm (S := T.A) (fun _ ↦ 1) (-3) F := by
