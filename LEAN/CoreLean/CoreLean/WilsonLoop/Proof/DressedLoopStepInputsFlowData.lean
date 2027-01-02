@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.FluctDifferenceFamily
 import CoreLean.WilsonLoop.Proof.HistoryFlowData
 
 /-!
@@ -20,6 +21,8 @@ the finite fluctuation estimate of `prop:coefficients`(i) and the properties of 
 collected coefficient in `prop:coefficients` are assumed here. The run still has to
 realise this coefficient and satisfy the step identities. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_flow_data : True := by
+  -- [WL] `eq:beta-split`, `prop:coefficients`(i). Keep the fluctuation bound on each torus.
+  have _ := @ZeroCouplingSetting.exists_isFamilyOf_fluct_difference
   have _ := @ZeroCouplingSetting.eventually_exists_flowData_of_fluctMoment_bound
   trivial
 
