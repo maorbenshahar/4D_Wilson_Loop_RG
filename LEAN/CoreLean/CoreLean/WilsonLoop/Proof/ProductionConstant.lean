@@ -48,8 +48,10 @@ def sizeBoundTotal (ν A B O : ℝ) : ℝ :=
 
 /-- Counting every polymer as a free root saves the last, nonnegative term in
 [WL] `eq:size-bound-new`. Taking `A = Eα + E'α` gives the bracket of `eq:collar-count`
-for groups modelled by `StepGroup`. The count with collar occurrences, exterior
-tensors and suprema over outer fields and the collar space remains open. -/
+for groups modelled by `StepGroup`, as `DressedLoopForm.IsDressed.exists_sizeBound_collar` proves.
+There the collar occurrences are among the links, for activities extended by zero and the reference
+data of the term without regions. Exterior tensors, suprema on the domain of each group and the
+bounds of the marked activities remain open. -/
 theorem le_sizeBoundTotal {ν A B O : ℝ} (hν : 0 ≤ ν) (hA : 0 ≤ A) (hBO : 0 ≤ B + O) :
     A + B + 2 * (A + B + O) / ν * O ≤ sizeBoundTotal ν A B O := by
   rw [sizeBoundTotal, div_mul_eq_mul_div (2 : ℝ) ν (A + B + O)]
