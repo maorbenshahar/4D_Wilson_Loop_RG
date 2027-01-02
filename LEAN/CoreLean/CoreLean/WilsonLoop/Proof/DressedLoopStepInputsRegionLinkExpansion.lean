@@ -15,9 +15,10 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 /-- [WL] `sec:new-region`, `eq:collar-occurrences`, `eq:link-expansion`, `prop:regrouping`. On a
 term with a new region the soft interactions are expanded once, at the reference data of the term
 without large-field regions; the links contain the collar occurrences. The numerical factor of an
-interior group is then that of the term without regions (`lem:interior-constituents`(iii)), and the
-sums over the terms and over the sets of compatible groups are those of `prop:regrouping`. For the
-groups at the collar in `prop:collar-groups`(i).
+interior group is then that of the term without regions (`lem:interior-constituents`(iii)). The
+sums over the terms and over the sets of compatible groups are equal, for a word which is zero at
+the marked polymers that do not occur on the term with the region. This is for
+`prop:collar-groups`(i), which also needs the exterior tensors: they are not represented here.
 
 Cited by `dressedLoopStepInputs_groups`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion : True := by

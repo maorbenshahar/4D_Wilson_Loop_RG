@@ -13,7 +13,8 @@ interactions of the gas on `P` are expanded around the reference data of the gas
 
 The activities of `P`, extended by zero to `Q`, have the same cluster weights, since the weight of
 a cluster is a number times the product of the activities of its members. Hence `Ψ` and `Q` are
-unchanged by the extension, and the expansions for one family of polymers apply on `Q`.
+unchanged by the extension, and the sums over the terms and over the groups for one family of
+polymers apply on `Q`.
 
 ## Main definitions
 
@@ -38,6 +39,13 @@ one expansion, at the reference data of `ℓ₀`. The factor of a link `(T, 𝒞
 `exp ((-1) ^ #T * (φ 𝒞 - φ₀ 𝒞)) - 1`, with `φ 𝒞 = 0` if a member of `𝒞` is not in `P`; the links
 with `#T = 1` contain the collar occurrences. The sum is the same, over a different set of groups,
 and these are the groups of `StepGroup`, without further data at a marked polymer.
+
+The bases and the terms are those of the gas on `Q`. For the term with the region, the word `w` has
+to be zero at a base with a marked polymer which does not occur on that term.
+
+The exterior tensors of `sec:new-region`, the tensors of the groups outside the region of
+integration, are not represented in `PreGroupingTerm` and `StepGroup`. The sums below are those of
+the term with the region without them.
 
 ## References
 
@@ -134,10 +142,8 @@ theorem hasSum_linkExpansion_of_subset (h : g.IsVacuumBounded κ H) (hPQ : P ⊆
     HasSum (fun 𝓛 : Finset {l // ClusterIncidence.IsLink Cubes.ClusterNotSim 𝔐 l} ↦
         (∏ M ∈ 𝔐, Complex.exp (-Psi Q H₀ M)) * Qm Q H₀ 𝔐 *
           ∏ l ∈ 𝓛, linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight Q H₀) l.1)
-      ((∏ M ∈ 𝔐, Complex.exp (-Psi P H M)) * Qm P H 𝔐) := by
-  simpa only [h.prod_exp_neg_psi_mul_qm_extendActivity hPQ hQ hκ,
-    Cubes.clusterWeight_extendActivity hPQ] using
-    (h.extendActivity (Q := Q)).hasSum_linkExpansion hQ hκ h₀ hκ₀ 𝔐
+      ((∏ M ∈ 𝔐, Complex.exp (-Psi P H M)) * Qm P H 𝔐) :=
+  h.hasSum_linkExpansion_pair (fun Z hZ ↦ hQ Z (hPQ hZ)) hκ hQ h₀ hκ₀ 𝔐
 
 end CubeGrid.IsVacuumBounded
 
@@ -204,6 +210,9 @@ the reference data `V₀` of the gas on `Q ⊇ P`. The contributions of the base
 `e^{-Ψ(M)}` and `Q(𝔐)` of the gas on `P`. Those of the valid terms have the numerical factors at
 the extension of `V` by zero and the exponentials `e^{-Ψ₀(M)}` of the gas on `Q`.
 
+The bases are those of the gas on `Q`. For the term with the region, `w` has to be zero at a base
+with a marked polymer which does not occur on that term. Exterior tensors are not represented.
+
 The bound `hmade` of the products `P(𝒢)` by a majorant with the cube estimate `eq:size-bound-new`
 is assumed here (expected from `prop:interior-groups`(iii) and `prop:collar-count`), and so is the
 bound `hw` of the word (expected from `lem:word-norm` at a real background). -/
@@ -228,7 +237,9 @@ theorem hasSum_preGrouping_of_subset {κ₁ κ₀ : ℝ}
 /-- **The sum over the sets of pairwise compatible groups on a term with a new region**
 ([WL] `prop:regrouping`, `eq:regrouped`, in `sec:new-region`): `hasSum_regrouping_of_sizeBound` for
 the activities of the gas on `P`, extended by zero, and the reference data of the gas on `Q ⊇ P`.
-Its sum is that of `hasSum_preGrouping_of_subset`, under the same assumptions `hmade` and `hw`. -/
+Its sum is that of `hasSum_preGrouping_of_subset`, under the same assumptions `hmade` and `hw`.
+The bases are those of the gas on `Q`. For the term with the region, `w` has to be zero at a base
+with a marked polymer which does not occur on that term. Exterior tensors are not represented. -/
 theorem hasSum_regrouping_of_subset [DecidableEq (TermConstituent γ t.label.ord_le hk)] :
     HasSum (fun 𝔉 : {𝔉 : Finset (Finset (TermConstituent γ t.label.ord_le hk)) //
           TermConstituent.IsGroupFamily F.Incompatible (fun W V ↦ ¬F.Incompatible W V)

@@ -32,9 +32,11 @@ public import CoreLean.WilsonLoop.Proof.TermFactors
 
 The old form is common to the two terms. Their vacuum polymers are the connected unions
 meeting `Λ` and all connected unions, respectively. `StepGroup` records links and vacuum
-occurrences. Collar occurrences and exterior tensors in [WL] `sec:new-region` force a
-group to meet the collar. The injection on the constituents recorded by `StepGroup`
-works even without the collar test. The comparison of factors uses that test.
+occurrences. The collar occurrences of [WL] `sec:new-region` are not a separate datum: for
+reference data of the flat term they are among the links (`Cubes.extendActivity`). Exterior
+tensors are not represented. Both force a group to meet the collar. The injection on the
+constituents recorded by `StepGroup` works even without the collar test. The comparison of
+factors uses that test.
 
 ## References
 
@@ -166,8 +168,9 @@ theorem toInsertionGroup_toFlat (A : StepGroup hk' F (Cubes.polymersMeeting U)) 
 def IsInterior (A : StepGroup hk' F P) (Λ : Finset (Site C.size)) (q : ℕ) : Prop :=
   Disjoint A.toInsertionGroup.domain (collarCubes (C.pi (k + 1) hk') Λᶜ (2 * q))
 
-/-- The collar test of [WL] `def:interior-groups` for groups without collar occurrences
-or exterior tensors. The remaining collar groups of `sec:new-region` are outside `StepGroup`. -/
+/-- The collar test of [WL] `def:interior-groups` for the groups of `StepGroup`. For reference data
+of the flat term the collar occurrences are among the links (`Cubes.extendActivity`). The groups of
+`sec:new-region` with exterior tensors are outside `StepGroup`. -/
 def IsAtCollar (A : StepGroup hk' F P) (Λ : Finset (Site C.size)) (q : ℕ) : Prop :=
   ¬A.IsInterior Λ q
 
@@ -205,9 +208,10 @@ theorem IsInterior.disjoint_polymer (hA : A.IsInterior Λ q) (hM : .inr M ∈ A.
     Disjoint M.polymer (collarCubes (C.pi (k + 1) hk') Λᶜ (2 * q)) :=
   (hA.disjoint_support hM).mono_left (M.polymer_subset_domain.trans subset_union_left)
 
-/-- Scalar factor of a group without collar occurrences or exterior tensors ([WL]
-`def:groups-of-step`, `sec:new-region`). There are no factors `z_𝒞` here. The factors `exp(-Ψ⁰)`
-belong to the marked tensors. -/
+/-- Scalar factor of a group without exterior tensors ([WL] `def:groups-of-step`,
+`sec:new-region`). There are no separate factors `z_𝒞`: for reference data `R` of the flat term the
+collar occurrences are among the links (`Cubes.extendActivity`). The factors `exp(-Ψ⁰)` belong to
+the marked tensors. -/
 def numericalFactor (A : StepGroup hk' F P) (H R : P → ℂ) : ℂ :=
   TermConstituent.numericalFactor F H R A.constituents
 
