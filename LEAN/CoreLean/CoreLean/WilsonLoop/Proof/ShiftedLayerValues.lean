@@ -115,7 +115,11 @@ Agreement on the determining bonds is assumed here (expected after completing th
 as in `eq:cut-equal`). The B minimum and the equal-data bounds at the chosen minimiser
 constants are assumed here (expected from `def:equal-data` and Core `thm:minimiser`).
 The threshold on `K.eM₁` precedes the choice of `K`, which then fixes the smallness
-threshold and the bound uniformly over labels and fields. -/
+threshold and the bound uniformly over labels and fields.
+
+Run B's domain sequence has separation `R = 27` and any block exponent `e'` equal to run
+A's `C.eM`. The equality is a hypothesis, so that the matched labels of two runs apply,
+whose exponents agree only propositionally (`CubeSystem.IsShift.eM_eq`). -/
 theorem Label.exists_norm_action_average_sub_le_of_layer_values
     {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -123,8 +127,8 @@ theorem Label.exists_norm_action_average_sub_le_of_layer_values
     ∃ m₀ : ℕ, ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG → m₀ ≤ K.eM₁ →
       ∃ c B : ℝ, 0 < c ∧ 0 < B ∧
       ∀ {C : CubeSystem} {n : ℕ} (d : Label C n) {S' : Scales}
-        {h : C.toScales.IsShift S'} {he' : C.eM ≤ S'.mT} {D' : DomainSeq S' C.eM he' 27},
-      d.toDomainSeq.IsShift h D' →
+        {h : C.toScales.IsShift S'} {e' : ℕ} {he' : e' ≤ S'.mT} {D' : DomainSeq S' e' he' 27},
+      e' = C.eM → d.toDomainSeq.IsShift h D' →
       ∀ {V : Data G C.toScales} {ε : ℝ}, K.EqualData hr d.toDomainSeq V ε → ε ≤ c →
       ∀ {V' : Data G S'} (U : GField G S'.size),
         (∀ j (hj : j ≤ C.k), ∀ b ∈ d.toDomainSeq.layerBonds j hj,
@@ -136,7 +140,8 @@ theorem Label.exists_norm_action_average_sub_le_of_layer_values
   refine ⟨m₀, fun K hK hm ↦ ?_⟩
   obtain ⟨c, B, hc, hB, hart⟩ := H K hK hm
   refine ⟨c, B, hc, hB, ?_⟩
-  intro C n d S' h he' D' hD V ε E hε V' U heq hmin
+  intro C n d S' h e' he' D' hee hD V ε E hε V' U heq hmin
+  subst hee
   have hshift := (hD.isMinimal_shift_and_average_mem heq hmin 1 1).1
   simpa only [SupportField.extend_restrict_univ, Label.layerMeshSum] using hart hD E hε 1 hshift
 
