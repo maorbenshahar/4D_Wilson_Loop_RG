@@ -6383,6 +6383,7 @@ public import CoreLean.WilsonLoop.Proof.StepWorldPolarisation
 public import CoreLean.WilsonLoop.Proof.StoppedActionData
 public import CoreLean.WilsonLoop.Proof.StoppedActionRate
 public import CoreLean.WilsonLoop.Proof.StoppedBoundaryVolume
+public import CoreLean.WilsonLoop.Proof.StoppedConstantCoupling
 public import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 public import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 public import CoreLean.WilsonLoop.Proof.StoppedDensityRate
