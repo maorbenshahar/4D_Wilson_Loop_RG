@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.SummedEndpointContinuity
 public import CoreLean.WilsonLoop.Proof.RecoveryFlatRatio
-import CoreLean.WilsonLoop.Proof.SingleLoopFlatValue
+public import CoreLean.WilsonLoop.Proof.SingleLoopFlatValue
 import CoreLean.WilsonLoop.Proof.FlatFieldBackground
 import CoreLean.WilsonLoop.Proof.RunOuterVariables
 
@@ -18,6 +18,8 @@ supported term. For a single loop we can then evaluate the form at the reference
 * `IsSummedEndpointFamily.conditionalWord_eq_mul_exp_constant` evaluates the word using
   the constant of a specified supported form, assuming its wrapping insertions vanish
   at the reference data.
+* `IsSummedEndpointFamily.exists_conditionalWord_eq_mul_exp_constant` obtains a flat
+  index for the evaluation when wrapping insertions vanish on all flat forms.
 * `wordRatio_eq_exp_of_summedEndpoints` evaluates the quotient at orders `j + 1` and `j`
   on the same refined loop. The exponent includes the difference of the two constants.
 
@@ -87,7 +89,7 @@ theorem IsSummedEndpointFamily.conditionalWord_eq_mul_exp_constant
     (hs : ∀ᶠ V in 𝓝 (1 : GField G (Z.setting.cubeSystem.cellNum n)),
       ((Z.density n hn).term i).integrand ((Z.density n hn).flatField hn
         (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) ≠ 0)
-    (hw : ∀ W, (F i).IsWrappingSpecies W → (F i).insertion W PairOn.trivial 0 = 0) :
+    (hw : (F i).WrappingVanishesAtReference) :
     Z.setting.conditionalWord Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
       (Z.setting.measurable_ensembleObservable hq E) n hn =
         κ₀ * Complex.exp (F i).constant := by
@@ -100,6 +102,23 @@ theorem IsSummedEndpointFamily.conditionalWord_eq_mul_exp_constant
     (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
     (fun _ ↦ Density.outerVariables_initialTerm _)
     (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn i.1 (Label.noLargeFields_iff_eq_top.2 i.2) _
+
+/-- A single loop has the value in [WL] `eq:flat-value` for some flat index, without a
+support hypothesis. Vanishing of wrapping insertions is assumed here on every flat form
+(expected from `eq:exact-factorisation`). As in `conditionalWord_eq_mul_exp_constant`, the
+summed family (expected from Supplement `prop:ensemble-operation`(ii)) and tested operation
+numbers are assumed. The proof uses the same open density representative. -/
+theorem IsSummedEndpointFamily.exists_conditionalWord_eq_mul_exp_constant
+    [Subsingleton (Fin E.loops.length)]
+    (h : Z.IsSummedEndpointFamily c hq E hG κ₀ n hn F W')
+    (ht : Z.setting.IsTestedOperationNumbers Z.runData)
+    (hw : ∀ i : (Z.density n hn).FlatIndex hn, (F i).WrappingVanishesAtReference) :
+    ∃ i : (Z.density n hn).FlatIndex hn,
+      Z.setting.conditionalWord Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
+        (Z.setting.measurable_ensembleObservable hq E) n hn =
+          κ₀ * Complex.exp (F i).constant := by
+  obtain ⟨i, hs⟩ := Z.exists_eventually_integrand_ne_zero_flatField hn
+  exact ⟨i, h.conditionalWord_eq_mul_exp_constant ht i hs (hw i)⟩
 
 end
 
@@ -133,7 +152,7 @@ theorem wordRatio_eq_exp_of_summedEndpoints [NeZero L]
         (∀ᶠ V in 𝓝 (1 : GField G (Z.setting.cubeSystem.cellNum n)),
           ((Z.density n hn).term i).integrand ((Z.density n hn).flatField hn
             (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) ≠ 0) ∧
-        (∀ W, (F i).IsWrappingSpecies W → (F i).insertion W PairOn.trivial 0 = 0) ∧
+        (F i).WrappingVanishesAtReference ∧
         (F i).constant = z n) :
     Z.run.wordRatio π j (Z.setting.cubeSystem.cellNum j)
       ((C.refine (L ^ (Z.setting.K - q - j))

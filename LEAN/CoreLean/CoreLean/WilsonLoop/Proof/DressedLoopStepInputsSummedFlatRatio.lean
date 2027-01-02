@@ -23,12 +23,15 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
 /-- Inputs to [WL] `thm:inductive-step` for the quotient before `eq:recover-step`.
 On a run with tested operation numbers, the conditional word of a single loop takes the
-value of `eq:flat-value` at a supported index. Two such evaluations give the step exponent
-plus the increment of the chosen constants in the exponential. The summed families before
+value of `eq:flat-value` at a supported index. If wrapping insertions vanish on all flat
+forms, the run supplies such an index. Two evaluations give the step exponent plus the
+increment of the chosen constants in the exponential. The summed families before
 recovery and vanishing of wrapping insertions on those forms are assumed here (expected
-from Supplement `prop:ensemble-operation`(ii) and [WL] `eq:exact-factorisation`). -/
+from Supplement `prop:ensemble-operation`(ii) and [WL] `eq:exact-factorisation`). The
+evaluations still use the open density representative for terms becoming flat. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_summed_flat_ratio : True := by
   have _ := @ChainRunSetting.IsSummedEndpointFamily.conditionalWord_eq_mul_exp_constant
+  have _ := @ChainRunSetting.IsSummedEndpointFamily.exists_conditionalWord_eq_mul_exp_constant
   have _ := @ChainRunSetting.wordRatio_eq_exp_of_summedEndpoints
   trivial
 
