@@ -135,7 +135,7 @@ end FullDressedLoopForm.IsFullyDressed
 
 /-- **The dressed value on a flat term of a run is continuous at the reference data** ([WL]
 `eq:dressed-loop`, `lem:flat-values`), at every order `n ≤ k`. The radii of the run are positive
-and its terms have no outer variables. Continuity of the background along the family of fields
+and its flat terms have no outer variables. Continuity of the background along the family of fields
 and its triviality at the point are assumed here. -/
 theorem ParameterConstants.ChainRunSetting.continuousAt_value_of_backgroundField_eq_one
     {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
@@ -156,6 +156,6 @@ theorem ParameterConstants.ChainRunSetting.continuousAt_value_of_backgroundField
   h.continuousAt_value_of_backgroundField_eq_one hflat
     (fun _ _ hj ↦ Z.setting.runBounds_stepRadius_pos Z.run.x c E (hj.trans hn)) hU hp
     (.of_forall fun y ↦ Z.runData.outerVariables_run_eq_zero _
-      (fun _ ↦ Density.outerVariables_initialTerm _) _ n hn i (x y)) κ₀
+      (fun _ ↦ Density.outerVariables_initialTerm _) _ n hn i hflat (x y)) κ₀
 
 end CoreLean.WilsonLoop

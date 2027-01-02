@@ -634,8 +634,9 @@ theorem isOverSlab_componentIntegral_historyDensity {n : ℕ} (hn : n + 1 ≤ S.
   hN.isOverSlab_componentIntegral hc hXo hℓ 𝔇.hL x₀ c₀ hRm
     (𝔇.stateLocal_freshForm (S.stateLocal_historyForm 𝔇 β x n _) hn (historyCoeff β x n) i)
     hB
-    (Density.hasAveragedData_term_mulFactor_stepOpt
-      (S.hasAveragedData_historyDensity 𝔇 β x n _) _ _ i)
+    (𝔇.hasAveragedData_term_fresh (hk := hn)
+      (f := S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn))
+      (S.hasAveragedData_historyDensity 𝔇 β x n _) (historyCoeff β x n) i)
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of

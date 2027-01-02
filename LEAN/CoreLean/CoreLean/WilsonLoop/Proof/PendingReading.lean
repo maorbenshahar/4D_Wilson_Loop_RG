@@ -6,7 +6,7 @@ import CoreLean.NearDataGeom
 import CoreLean.WilsonLoop.Proof.StepParent
 
 /-!
-# Pending variables of relic regions along a raw run
+# Pending variables of relic regions along a run
 
 ## Main definitions
 
@@ -28,7 +28,7 @@ a new relic and shows that its fluctuation coordinate vanishes.
 
 ## Implementation notes
 
-The raw operation `ROperationData.rCoreTerm` reads the old pending state at `basePoint`.
+The operation `ROperationData.rCoreTerm` reads the old pending state at `basePoint`.
 We keep a separate reading on the same field spaces, as for `RunData.outerReading`. For a
 second-class component we start with the fresh data and outer fields. An earlier operation
 may already have cut the outer fields inside a relic region. We restore those coordinates
@@ -467,7 +467,7 @@ theorem nextPending_of_notMem (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C
 
 variable {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (a : ℕ → ℝ)
 
-/-- The measurable pending family of [WL] `sec:old-regions` along the raw run. Start with
+/-- The measurable pending family of [WL] `sec:old-regions` along the run. Start with
 the trivial family. Each new region receives the fresh data and outer fields cut to it,
 with the outer coordinates through each absorbed relic's order on bonds meeting that relic
 taken from the previous family. Surviving regions keep their values. -/
@@ -482,7 +482,7 @@ def pendingReading : (n : ℕ) → (h : n ≤ C.k) →
         (Density.measurable_stepOptReading (𝔇.outerReading f₀ a n (Nat.le_of_succ_le h)).2 _)
         (pendingReading n (Nat.le_of_succ_le h)).2⟩
 
-/-- At a successor along the raw run, update with the fresh outer reading and the
+/-- At a successor along the run, update with the fresh outer reading and the
 previous pending family ([WL] `sec:old-regions`, Core `thm:r-operation`(v)). -/
 theorem pendingReading_succ (n : ℕ) (h : n + 1 ≤ C.k) (p : (𝔇.run f₀ a (n + 1) h).Index) (y) :
     (𝔇.pendingReading f₀ a (n + 1) h).1 p y =
