@@ -148,6 +148,7 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @exists_exp_weighted_row_le
   -- [WL] `eq:recursion-solution` for the couplings of the two runs: the backward sum follows from
   -- the comparison `eq:affine-two-runs` of their coefficients.
+  have _ := @ZeroCouplingSetting.WLConstruction.exists_abs_invSq_succ_sub_le_of_secondBounds
   have _ := @ZeroCouplingSetting.WLConstruction.exists_abs_invSq_succ_sub_le
   trivial
 
@@ -227,6 +228,10 @@ theorem twoRunInputs_history_comparison : True := by
   -- and above `l + 1` in run B before comparing the real parts of the actions.
   have _ := @DensityCouplings.neg_action_sub_counterterms
   -- The cutoffs and running couplings for cancellation in Supplement `eq:stopped-density`.
+  have _ := @Label.innerΛ_eq_univ_of_Z_eq_empty
+  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.cutoff_eq_one_of_Z_eq_empty
+  have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.couplingDefect_eq_zero
+  have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.inv_coupling_sq_eq_invSq
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.stopped_action_data
   -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
   -- including at the extra order of run B, given the logarithmic depth bound.

@@ -50,6 +50,7 @@ theorem twoRunInputs_gradient_defect : True := by
   have _ := @TwoRunStep.exists_pair_value_sub_le
   have _ := @TwoRunStep.exists_pair_current_sub_le
   have _ := @TwoRunStep.exists_weightedNormB_lift_single_le
+  have _ := @TwoRunStep.plaqThreshold_bounds
   have _ := @fderiv_retainedTripleSetQuadratic_lieProjection
   have _ := @TwoRunStep.exists_sum_norm_fderiv_quadratic_sub_le
   have _ := @TwoRunStep.exists_constraintTranspose_lineariseCubic_sub_le

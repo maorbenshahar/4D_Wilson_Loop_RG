@@ -184,13 +184,7 @@ theorem IsParameter.retainedTripleCompress_firstFormLiftT_lieProjection
   have hpow : T.A.L ≤ T.A.L ^ (T.n + 1) := Nat.le_self_pow T.n.succ_ne_zero _
   have hP := T.curvature
   rw [T.shift.curvature_eq] at hP
-  have hω₀ := div_nonneg T.α_nonneg (sq_nonneg ((T.A.L : ℝ) ^ (T.n + 1)))
-  have hω : 4096 * Real.sqrt N * (2 * (hS T.A : ℝ) + 1) ^ 2 *
-      (T.α / ((T.A.L : ℝ) ^ (T.n + 1)) ^ 2) ≤ 1 := by
-    have hL' : (2 * (hS T.A : ℝ) + 1) = T.A.L := by exact_mod_cast hL.symm
-    rw [hL', ← mul_div_assoc, div_le_one (by have := T.A.Lpos; positivity), mul_right_comm]
-    exact (mul_le_of_le_one_left (sq_nonneg _) hα).trans
-      (by exact_mod_cast Nat.pow_le_pow_left hpow 2)
+  obtain ⟨hω₀, hω⟩ := T.plaqThreshold_bounds hα
   rw [piF1_univ_apply]
   refine piProj_firstFormLiftT (h := hS T.A) (m := T.A.mT) (k := T.A.k)
     hG T.gauge y hω₀ hω (hP.mono ?_ le_rfl) F μ

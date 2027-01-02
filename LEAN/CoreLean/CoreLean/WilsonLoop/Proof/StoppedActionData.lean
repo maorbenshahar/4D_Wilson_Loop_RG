@@ -41,6 +41,14 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
+/-- In Supplement `prop:two-run-stopping`, if there are no large fields at order `l`,
+the inner region of Core `def:density`(i) is the full torus at every order `j ≤ l`. -/
+theorem Label.innerΛ_eq_univ_of_Z_eq_empty {C : CubeSystem} {n l j : ℕ}
+    {ℓ : Label C n} {hj : j ≤ C.k} (hZ : ℓ.Z l = ∅) (hjl : j ≤ l) :
+    ℓ.innerΛ j hj = univ := by
+  rw [Label.innerΛ, Label.Λ_eq_univ_of_Z_eq_empty hZ hjl, CubeGrid.shrinkSites,
+    inner_univ, Cubes.shrink_univ, CubeGrid.unionSites_univ]
+
 /-- In Supplement `prop:two-run-stopping`, the absence of large fields at order `l`
 makes every cutoff of orders `1, …, l` identically one by Core `def:density`(i).
 No condition on the large-field regions after `l` is needed. -/
@@ -53,27 +61,62 @@ theorem Label.AreCutoffs.eq_one_of_Z_eq_empty {C : CubeSystem} {n l : ℕ}
   have hjn := hjl.trans hl
   funext x
   apply (hφ (j + 1) (hjn.trans ℓ.ord_le) (Nat.succ_pos j) hjn).eq_one
-  rw [Label.innerΛ, Label.Λ_eq_univ_of_Z_eq_empty hZ hjl, CubeGrid.shrinkSites,
-    inner_univ, Cubes.shrink_univ, CubeGrid.unionSites_univ]
+  rw [Label.innerΛ_eq_univ_of_Z_eq_empty hZ hjl]
   exact mem_univ x
+
+/-- For any history density of order `n ≤ S.k` ([WL] `thm:densities`(ii)), each term
+with no large fields at order `l ≤ n` has unit cutoffs through `l`, as used in
+Supplement `prop:two-run-stopping`. -/
+theorem ParameterConstants.TubeSetting.IsHistoryDensities.cutoff_eq_one_of_Z_eq_empty
+    {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+    {PC : ParameterConstants L} {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
+    {𝒮 : DensitySpaces N S.cubeSystem} {K₉ ℓr : ℝ} {β₁ βc : ℕ → (ℕ → ℝ) → ℝ}
+    {x : ℕ → ℝ} {D : DensityCouplings N S.cubeSystem}
+    (h : S.IsHistoryDensities 𝔇 𝒮 K₉ ℓr β₁ βc x D) {n : ℕ} {hn : n ≤ S.k}
+    (i : (S.historyDensity 𝔇 (β₁ + βc) x n hn).Index) {l : ℕ} (hl : l ≤ n)
+    (hZ : ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.Z l = ∅) :
+    ∀ j ∈ range l, ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).action.cutoff (j + 1) = 1 :=
+  ((h.isDensity n hn).term i).cutoff.eq_one_of_Z_eq_empty hl hZ
 
 namespace ZeroCouplingSetting.WLConstruction
 
+variable
+  {N L : ℕ} [NeZero N] [NeZero L] {G : GaugeGroup N} [CompactSpace G.carrier]
+  {P : ZeroCouplingSetting G L} {T : TermConstants} {w : P.WLConstruction T}
+  {g : ℝ} {hg : 0 < g} {hle : g ≤ w.rg.constants.γ₀} {mT q K n : ℕ}
+  {hk : n + w.rg.stoppingIndex g q ≤ K} {K₀ : DensityConstructionConstants}
+  {𝔇 : RunData (w.levelTubeSetting hg hle K q mT n hk).cubeSystem G}
+  {𝒮 : DensitySpaces N (w.levelTubeSetting hg hle K q mT n hk).cubeSystem}
+  {D : DensityCouplings N (w.levelTubeSetting hg hle K q mT n hk).cubeSystem}
+
+/-- Along the flow with the coefficients of [WL] `eq:beta-definition`, the defect
+of Core `eq:coupling-defect` in [WL] `eq:history-factor` vanishes at every step. -/
+theorem IsRunDensities.couplingDefect_eq_zero
+    (h : w.IsRunDensities K₀ (w.levelTubeSetting hg hle K q mT n hk) 𝔇 𝒮
+      (w.rg.invSq K g) D) :
+    ∀ j < n, D.couplingDefect j = 0 := by
+  intro j hj
+  have hx := isHistory_levelTubeSetting (hg := hg) (hle := hle) (mT := mT) hk
+  rw [← h.isHistoryDensities.historyCoeff_eq_couplingDefect hx hj]
+  have hjK := hj.trans_le ((Nat.le_add_right n _).trans hk)
+  exact historyCoeff_flowCoeff_eq_zero (w := w) (hg := hg) (hle := hle) hjK
+
+/-- The inverse squares of the couplings of the run density agree with the flow
+through order `n`, including the last order in Supplement `eq:stopped-density`. -/
+theorem IsRunDensities.inv_coupling_sq_eq_invSq
+    (h : w.IsRunDensities K₀ (w.levelTubeSetting hg hle K q mT n hk) 𝔇 𝒮
+      (w.rg.invSq K g) D) :
+    ∀ j ≤ n, (D.coupling j ^ 2)⁻¹ = w.rg.invSq K g j := by
+  intro j hj
+  have hx := isHistory_levelTubeSetting (hg := hg) (hle := hle) (mT := mT) hk
+  rw [h.isHistoryDensities.coupling_eq, ← zpow_neg_two_eq_inv_sq]
+  exact ParameterConstants.TubeSetting.parameterSystem_coupling_zpow _ _ (hx.pos hj).le
+
 /-- The data for the action cancellation in Supplement `eq:stopped-density` at order
-`n ≤ K - j_q`. The run density hypothesis is assumed here (expected from [WL]
-`thm:densities`(ii), `lem:infinite-volume`(i)). With the given coefficients of
-`eq:beta-definition`, the flow makes each defect of Core `eq:coupling-defect` vanish
-by [WL] `eq:history-factor`.
-The inverse squares agree with the flow through `n`, and in each term the cutoffs are
-one through any order with empty large-field region. -/
+`n ≤ K - j_q`. Given the run densities of [WL] `thm:densities`(ii), `lem:infinite-volume`(i),
+the defects vanish, the inverse squares agree with the flow through `n`, and in each term
+the cutoffs are one through any order with empty large-field region. -/
 theorem IsRunDensities.stopped_action_data
-    {N L : ℕ} [NeZero N] [NeZero L] {G : GaugeGroup N} [CompactSpace G.carrier]
-    {P : ZeroCouplingSetting G L} {T : TermConstants} {w : P.WLConstruction T}
-    {g : ℝ} {hg : 0 < g} {hle : g ≤ w.rg.constants.γ₀} {mT q K n : ℕ}
-    {hk : n + w.rg.stoppingIndex g q ≤ K} {K₀ : DensityConstructionConstants}
-    {𝔇 : RunData (w.levelTubeSetting hg hle K q mT n hk).cubeSystem G}
-    {𝒮 : DensitySpaces N (w.levelTubeSetting hg hle K q mT n hk).cubeSystem}
-    {D : DensityCouplings N (w.levelTubeSetting hg hle K q mT n hk).cubeSystem}
     (h : w.IsRunDensities K₀ (w.levelTubeSetting hg hle K q mT n hk) 𝔇 𝒮
       (w.rg.invSq K g) D) :
     (∀ j < n, D.couplingDefect j = 0) ∧
@@ -83,20 +126,9 @@ theorem IsRunDensities.stopped_action_data
       ∀ l ≤ n, (((w.levelTubeSetting hg hle K q mT n hk).historyDensity 𝔇
         (w.flowCoeff hg hle K) (w.rg.invSq K g) n le_rfl).term i).label.Z l = ∅ →
         ∀ j ∈ range l, (((w.levelTubeSetting hg hle K q mT n hk).historyDensity 𝔇
-          (w.flowCoeff hg hle K) (w.rg.invSq K g) n le_rfl).term i).action.cutoff (j + 1) = 1 := by
-  have hx := isHistory_levelTubeSetting (hg := hg) (hle := hle) (mT := mT) hk
-  have hD := h.isHistoryDensities
-  refine ⟨?_, ?_, ?_⟩
-  · intro j hj
-    rw [← hD.historyCoeff_eq_couplingDefect hx hj]
-    have hjK := hj.trans_le ((Nat.le_add_right n _).trans hk)
-    exact historyCoeff_flowCoeff_eq_zero (w := w) (hg := hg) (hle := hle) hjK
-  · intro j hj
-    rw [hD.coupling_eq, ← zpow_neg_two_eq_inv_sq]
-    exact ParameterConstants.TubeSetting.parameterSystem_coupling_zpow _ _ (hx.pos hj).le
-  · rw [flowCoeff_eq_add]
-    intro i l hl hZ
-    exact ((hD.isDensity n le_rfl).term i).cutoff.eq_one_of_Z_eq_empty hl hZ
+          (w.flowCoeff hg hle K) (w.rg.invSq K g) n le_rfl).term i).action.cutoff (j + 1) = 1 :=
+  ⟨h.couplingDefect_eq_zero, h.inv_coupling_sq_eq_invSq,
+    fun i _ hl ↦ h.isHistoryDensities.cutoff_eq_one_of_Z_eq_empty (hn := le_rfl) i hl⟩
 
 end ZeroCouplingSetting.WLConstruction
 
