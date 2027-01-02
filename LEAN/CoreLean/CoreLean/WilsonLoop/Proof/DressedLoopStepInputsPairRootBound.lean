@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Cluster.PairRootBound
+import CoreLean.WilsonLoop.Proof.CommonPairMajorant
 import CoreLean.WilsonLoop.Proof.StepGroupRootCharge
 
 /-!
@@ -34,6 +35,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_pair_root_bound : True := by
   have _ := @HardCoreGas.rootBounded_pair_of_KP_of_isPartnerOn.{0, 0, 0}
   -- `eq:kp-condition` and the first bound of `eq:root-bound` for one majorant of both activities.
   have _ := @StepGroup.kp_and_hasSum_of_sizeBound.{0}
+  -- [WL] `eq:root-bound-pair`: one weight for the ordinary activity and all partners at a root.
+  have _ := @StepGroup.exists_common_pair_majorant.{0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
