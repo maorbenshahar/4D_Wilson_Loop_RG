@@ -2307,6 +2307,7 @@ public import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 public import CoreLean.WilsonLoop.Core.LieValuedAverages
 public import CoreLean.WilsonLoop.Core.LieValuedProduct
 public import CoreLean.WilsonLoop.Core.LiftAtSite
+public import CoreLean.WilsonLoop.Core.LiftCorrectionGauge
 public import CoreLean.WilsonLoop.Core.LiftCovariance
 public import CoreLean.WilsonLoop.Core.LiftEstimate
 public import CoreLean.WilsonLoop.Core.LiftGauge
