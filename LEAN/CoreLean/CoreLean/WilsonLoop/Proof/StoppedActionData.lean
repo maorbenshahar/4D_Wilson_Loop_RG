@@ -14,8 +14,15 @@ data for that cancellation in each run.
 
 ## Main statements
 
+* `Label.innerΛ_eq_univ_of_Z_eq_empty` gives the full torus as the inner region
+  at every order through `l` if there are no large fields at `l`.
 * `Label.AreCutoffs.eq_one_of_Z_eq_empty` gives unit cutoffs through any order `l`
   with no large fields, allowing large fields at later orders.
+* `IsHistoryDensities.cutoff_eq_one_of_Z_eq_empty` applies this cutoff identity
+  to each term of a history density.
+* `IsRunDensities.couplingDefect_eq_zero` gives vanishing defects at each step `j < n`.
+* `IsRunDensities.inv_coupling_sq_eq_invSq` identifies the inverse squares of the
+  couplings with the flow at each order `j ≤ n`.
 * `ZeroCouplingSetting.WLConstruction.IsRunDensities.stopped_action_data` gives the
   vanishing coupling defects, the running inverse squares and the cutoffs of each
   term of the density at any order up to the stopping step.
@@ -113,9 +120,10 @@ theorem IsRunDensities.inv_coupling_sq_eq_invSq
   exact ParameterConstants.TubeSetting.parameterSystem_coupling_zpow _ _ (hx.pos hj).le
 
 /-- The data for the action cancellation in Supplement `eq:stopped-density` at order
-`n ≤ K - j_q`. Given the run densities of [WL] `thm:densities`(ii), `lem:infinite-volume`(i),
-the defects vanish, the inverse squares agree with the flow through `n`, and in each term
-the cutoffs are one through any order with empty large-field region. -/
+`n ≤ K - j_q`. The run density hypothesis is assumed here (expected from [WL]
+`thm:densities`(ii), `lem:infinite-volume`(i)). The defects vanish, the inverse
+squares agree with the flow through `n`, and in each term the cutoffs are one
+through any order with empty large-field region. -/
 theorem IsRunDensities.stopped_action_data
     (h : w.IsRunDensities K₀ (w.levelTubeSetting hg hle K q mT n hk) 𝔇 𝒮
       (w.rg.invSq K g) D) :

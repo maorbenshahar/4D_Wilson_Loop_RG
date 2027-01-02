@@ -111,8 +111,8 @@ cube and radius bounds for `lem:two-run-linearising` at a single choice of const
 the remainder rows. The row estimates are uniform in both runs and precede the choice of
 the walk block size. The cube constant is also small for the averages of run B
 (`TwoRunNumbers.HasSmallCubes`), as the admissibility in `def:two-run-step`(ii) is used in
-`lem:moved-average` and `lem:two-run-linearising`. The selection at prescribed constants is
-`exists_twoRunNumbers`. -/
+`lem:moved-average` and `lem:two-run-linearising`. The proof rests on `exists_twoRunNumbers`,
+whose selection of the families at prescribed constants remains unproved. -/
 theorem exists_twoRunNumbers_isLinearising (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 28 ≤ L)
     (β : ℝ) (hβ : 0 < β) (hβ' : β < 1) :

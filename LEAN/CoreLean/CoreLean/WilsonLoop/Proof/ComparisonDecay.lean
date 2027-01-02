@@ -194,9 +194,14 @@ theorem eventually_logFactor_mul_succ_pow_le_comparisonRate {t : ℝ} (ht : 0 �
   simpa only [Icc_self, sum_singleton, Nat.cast_add, Nat.cast_one, add_assoc, one_add_one_eq_two]
     using hK (n + 1) (n + 1) (by omega)
 
-@[deprecated (since := "2027-01-01")]
-alias eventually_logFactor_mul_succ_pow_le_of_nonneg :=
-  eventually_logFactor_mul_succ_pow_le_comparisonRate
+/-- The geometric part of the next weight in Supplement `eq:comparison-scales` is
+eventually at most `w` for `K ≤ 4 n` and `n ≤ K`. -/
+@[deprecated eventually_logFactor_mul_succ_pow_le_comparisonRate +typeChanged
+  (since := "2027-01-01")]
+theorem eventually_logFactor_mul_succ_pow_le_of_nonneg {t : ℝ} (ht : 0 ≤ t) (ht' : t < 1) :
+    ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n ≤ K →
+      S.logFactor K * (n + 2) * t ^ (n + 1) ≤ S.comparisonRate K :=
+  (S.eventually_logFactor_mul_succ_pow_le_comparisonRate ht ht').mono fun _ hK n hn _ ↦ hK n hn
 
 /-- The geometric part `Λ (i + 1) t^i` of Supplement `eq:comparison-scales` sums to at
 most `w` from any order `n ≥ J - H - 1` of `lem:young-constants`, where `J = ⌊K/2⌋`.
