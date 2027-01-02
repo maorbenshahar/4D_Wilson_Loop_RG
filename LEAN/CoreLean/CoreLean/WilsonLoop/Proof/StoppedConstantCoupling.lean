@@ -138,6 +138,21 @@ theorem abs_haarBondConstant_sub_le {N : ℕ} {G : GaugeGroup N} [CompactSpace G
   have hg := sq_nonneg g
   exact abs_log_sub_log_le_mul_abs_one_div_sq_sub hA hB (c := g ^ 2) (by linarith) (by linarith)
 
+/-! ### Summing the cost per position -/
+
+/-- The volume estimate in the proof of Supplement `prop:two-run-stopping`. A cost at most
+`D mᵢ` at each order sums to at most `D A V` given the counts `mᵢ ≤ A volᵢ` and total volume
+at most `V`. -/
+theorem sum_le_of_le_mul_volume {ι : Type*} {s : Finset ι} {f m vol : ι → ℝ} {D A V : ℝ}
+    (hD : 0 ≤ D) (hA : 0 ≤ A) (hvol : ∀ i ∈ s, m i ≤ A * vol i)
+    (hV : ∑ i ∈ s, vol i ≤ V) (hf : ∀ i ∈ s, f i ≤ D * m i) :
+    ∑ i ∈ s, f i ≤ D * A * V := by
+  calc
+    _ ≤ ∑ i ∈ s, D * (A * vol i) := sum_le_sum fun i hi ↦
+      (hf i hi).trans (mul_le_mul_of_nonneg_left (hvol i hi) hD)
+    _ = D * A * ∑ i ∈ s, vol i := by rw [← mul_sum, ← mul_sum, mul_assoc]
+    _ ≤ _ := by gcongr
+
 /-! ### The normalisations of the gauge fixing -/
 
 section GaugeNormalisation
@@ -153,6 +168,17 @@ theorem gaugeNormalisation_of_nonpos (g : ℝ) {ε : ℝ} (hε : ε ≤ 0) :
   rw [gaugeNormalisation_eq_integral, hball]
   simp
 
+/-- The change of `log z` in Supplement `prop:two-run-stopping`, including nonpositive
+thresholds, for which both normalisations vanish. -/
+theorem abs_log_gaugeNormalisation_sub_le' (gA gB ε : ℝ) :
+    |Real.log (gaugeNormalisation G gB ε) - Real.log (gaugeNormalisation G gA ε)| ≤
+      ε ^ 2 / 2 * |1 / gB ^ 2 - 1 / gA ^ 2| := by
+  rcases le_or_gt ε 0 with hε | hε
+  · rw [gaugeNormalisation_of_nonpos G _ hε, gaugeNormalisation_of_nonpos G _ hε,
+      sub_self, abs_zero]
+    positivity
+  · exact abs_log_gaugeNormalisation_sub_le G gA gB ε hε
+
 /-- The differences of `log z(g, ε)` between two runs, summed with multiplicities `m_i ≤ A vol_i`:
 if each `ε_i² |g_B⁻² - g_A⁻²|` is at most `D`, the sum is at most `D A V`, for a total volume at
 most `V` (Supplement, the constants in the proof of `prop:two-run-stopping`). -/
@@ -162,17 +188,11 @@ theorem sum_mul_abs_log_gaugeNormalisation_sub_le {ι : Type*} {s : Finset ι}
     (h : ∀ i ∈ s, ε i ^ 2 * |1 / gB i ^ 2 - 1 / gA i ^ 2| ≤ D) :
     ∑ i ∈ s, m i * |Real.log (gaugeNormalisation G (gB i) (ε i)) -
       Real.log (gaugeNormalisation G (gA i) (ε i))| ≤ D * A * V := by
-  have hterm (i : ι) (hi : i ∈ s) : |Real.log (gaugeNormalisation G (gB i) (ε i)) -
-      Real.log (gaugeNormalisation G (gA i) (ε i))| ≤ D := by
-    rcases le_or_gt (ε i) 0 with hε | hε
-    · simpa [gaugeNormalisation_of_nonpos G _ hε] using hD
-    · refine (abs_log_gaugeNormalisation_sub_le G (gA i) (gB i) (ε i) hε).trans ?_
-      linarith [h i hi, mul_nonneg (sq_nonneg (ε i)) (abs_nonneg (1 / gB i ^ 2 - 1 / gA i ^ 2))]
-  calc _ ≤ ∑ i ∈ s, A * vol i * D :=
-        sum_le_sum fun i hi ↦ mul_le_mul (hvol i hi) (hterm i hi) (abs_nonneg _)
-          ((hm i hi).trans (hvol i hi))
-    _ = D * A * ∑ i ∈ s, vol i := by rw [← sum_mul, ← mul_sum]; ring
-    _ ≤ D * A * V := by gcongr
+  refine sum_le_of_le_mul_volume hD hA hvol hV fun i hi ↦ ?_
+  rw [mul_comm D]
+  apply mul_le_mul_of_nonneg_left _ (hm i hi)
+  refine (abs_log_gaugeNormalisation_sub_le' G (gA i) (gB i) (ε i)).trans (le_trans ?_ (h i hi))
+  exact mul_le_mul_of_nonneg_right (half_le_self (sq_nonneg _)) (abs_nonneg _)
 
 end GaugeNormalisation
 
