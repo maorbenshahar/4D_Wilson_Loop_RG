@@ -267,6 +267,22 @@ structure HasOneRunResidualBounds (hG : G.LieInput) (U : Config N (SequenceAvera
       s.formSpacing w * ‖D0 (aC S) (firstAverage (fun _ ↦ True) logM U)
         (s.coarseProjection hG U A) μ x‖ ≤ C * gaugeFormNorm s U β A δ₀ w
 
+variable {s} in
+/-- The bounds of one run in Supplement `prop:form-defect` persist under larger constants and
+smaller rates of the weighted norm. -/
+theorem HasOneRunResidualBounds.mono {hG : G.LieInput} {U : Config N (SequenceAverages.N0 s.fine)}
+    {D : Set Fine[s.fine]} {β δ₀ δ₁ C C' : ℝ} (h : s.HasOneRunResidualBounds hG U D β δ₀ C)
+    (hC₀ : 0 ≤ C) (hC : C ≤ C') (hδ : δ₁ ≤ δ₀) : s.HasOneRunResidualBounds hG U D β δ₁ C' := by
+  have key (A : Form1 N (SequenceAverages.N0 s.fine)) (w : detB s.fine.toDomSeq) :
+      C * gaugeFormNorm s U β A δ₀ w ≤ C' * gaugeFormNorm s U β A δ₁ w :=
+    mul_le_mul hC (gaugeFormNorm_anti s U β A hδ w) ((localFormNorm_nonneg _ _ _ _ _).trans
+      (s.localFormNorm_le_gaugeFormNorm U β δ₀ A w)) (hC₀.trans hC)
+  exact
+    { fine := fun A w x hx ↦ (h.fine A w x hx).trans (key A w)
+      coarse := fun A w x hx ↦ (h.coarse A w x hx).trans (key A w)
+      fineProjection := fun A w x hx μ ↦ (h.fineProjection A w x hx μ).trans (key A w)
+      coarseProjection := fun A w x hx μ ↦ (h.coarseProjection A w x hx μ).trans (key A w) }
+
 /-- The constant of `HasOneRunResidualBounds` from the constant `K` of the two sources and the
 constant `C` of the scalar operators. -/
 def residualConst (N L : ℕ) (K C δ₀ : ℝ) : ℝ :=
@@ -322,18 +338,25 @@ end Lattices.SeqDom.IsLocalShift
 
 namespace WilsonLoop
 
-/-- A field small near a domain has unitary links into each of its sites (Supplement
-`def:two-local-sequences`(iii)). -/
-theorem IsSmallNear.isU_sub_unit {V : Config N (SequenceAverages.N0 S)}
-    {Ω : Set (Tor (ellT S.L S.mT))} {α : ℝ} (h : IsSmallNear S G V Ω α) {x : Fine[S]}
-    (hx : x ∈ S.ef ⁻¹' Ω) (μ : Fin 4) : LatticePaths.IsU (V μ (x - unit _ μ)) := by
+/-- A field small near a domain has its links in the group on the bonds between sites within one
+step of the domain (Supplement `def:two-local-sequences`(iii)). -/
+theorem IsSmallNear.mem_carrier {V : Config N (SequenceAverages.N0 S)}
+    {Ω : Set (Tor (ellT S.L S.mT))} {α : ℝ} (h : IsSmallNear S G V Ω α) {x : Fine[S]} {μ : Fin 4}
+    (hx : x ∈ nearD S (S.ef ⁻¹' Ω)) (hx' : x + unit _ μ ∈ nearD S (S.ef ⁻¹' Ω)) :
+    V μ x ∈ G.carrier := by
   obtain ⟨j, Q, hs, -, hQ⟩ := h.small
   have hsp : 0 ≤ 2 * sp S.L S.k (j + 1) := by
     have := SeqDom.sp_pos (k := S.k) S.Lpos (j + 1)
     positivity
-  refine G.unitary _ (hs.mem_carrier (hQ _ (sub_unit_mem_nearD hx μ) _ (by rwa [dist_self])) ?_)
-  rw [sub_add_cancel]
-  exact hQ _ (mem_nearD_of_mem hx) _ (by rwa [dist_self])
+  exact hs.mem_carrier (hQ _ hx _ (by rwa [dist_self])) (hQ _ hx' _ (by rwa [dist_self]))
+
+/-- A field small near a domain has unitary links into each of its sites (Supplement
+`def:two-local-sequences`(iii)). -/
+theorem IsSmallNear.isU_sub_unit {V : Config N (SequenceAverages.N0 S)}
+    {Ω : Set (Tor (ellT S.L S.mT))} {α : ℝ} (h : IsSmallNear S G V Ω α) {x : Fine[S]}
+    (hx : x ∈ S.ef ⁻¹' Ω) (μ : Fin 4) : LatticePaths.IsU (V μ (x - unit _ μ)) :=
+  G.unitary _ (h.mem_carrier (sub_unit_mem_nearD hx μ)
+    (by rw [sub_add_cancel]; exact mem_nearD_of_mem hx))
 
 /-- **The gauge-fixing residual of each run** on the local cubes of Supplement `prop:form-defect`.
 The rate may be any number below the threshold, and the constant precedes the Hölder exponent. -/
@@ -368,17 +391,8 @@ theorem exists_hasOneRunResidualBounds [NeZero N] [CompactSpace G.carrier] (hG :
   have hL₁ : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hlog := log_nonneg hL₁
   refine SeqDom.IsLocalShift.HasDivergenceBounds.hasOneRunResidualBounds (K := K')
-    ⟨fun A w x hx ↦ (hdiv'.coarse A w x hx).trans ?_,
-      fun A w y hy x z hx hz γ hγ ↦ (hdiv'.oscillation A w y hy x z hx hz γ hγ).trans ?_⟩
-    (by linarith) hR (fun x hx μ ↦ hΩ.isU_sub_unit (hD ▸ hx) μ) hC.le hA hB (hE ▸ hΩA.wide) hDB
-    hWA hWB ⟨hδ.1, hδ.2.trans (min_le_left _ _)⟩ ?_ ?_ ?_
-  · gcongr
-    · exact localFormNorm_nonneg _ _ _ _ _
-    · linarith
-  · gcongr
-    · exact localFormNorm_nonneg _ _ _ _ _
-    · exact shellWeight_nonneg (zero_le_one.trans hL₁)
-    · linarith
+    (hdiv'.mono (by linarith)) (by linarith) hR (fun x hx μ ↦ hΩ.isU_sub_unit (hD ▸ hx) μ)
+    hC.le hA hB (hE ▸ hΩA.wide) hDB hWA hWB ⟨hδ.1, hδ.2.trans (min_le_left _ _)⟩ ?_ ?_ ?_
   · linarith [hδ.1, hδ.2.trans (min_le_right _ _)]
   · rw [hRM]
     change 3 * log S.L ≤ _
