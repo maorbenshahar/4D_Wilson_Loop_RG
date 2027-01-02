@@ -22,6 +22,9 @@ fixing (Core, `def:gauge-fixing`), summed over the positions of the orders.
 * `IsCouplingSlope.exists_sq_add_sq_mul_abs_le`: the bounds `|δ| ≤ C B w / ĝ_n` and
   `(ĝ_n² + ε_n²) |δ| ≤ C B w`.
 * `abs_haarBondConstant_sub_le`: the difference of the constant `dim 𝔤 log g + log σ₀` of a bond.
+* `sum_le_of_le_mul_volume` sums the costs per position against the volume bound.
+* `sum_mul_abs_log_gaugeNormalisation_sub_le` applies this estimate to the change of `log z`
+  for all real thresholds, using `abs_log_gaugeNormalisation_sub_le`.
 * `IsCouplingSlope.exists_sum_log_gaugeNormalisation_le`: the sum over the orders of the
   differences of `log z(g, ε)`, with multiplicities bounded by volumes.
 * `ComparisonScales.exists_eventually_sq_add_sq_mul_abs_le`,
@@ -31,10 +34,10 @@ fixing (Core, `def:gauge-fixing`), summed over the positions of the orders.
 ## Implementation notes
 
 Besides `log z(g, ε)`, the coupling enters the local constants only through `dim 𝔤 log g` per bond
-(`GaugeGroup.haarBondConstant`): in the step numbers of Core `eq:step-numbers`, and in the box
+(`haarBondConstant`): in the step numbers of Core `eq:step-numbers`, and in the box
 constants `c_X` of Core `eq:box-denominator` (`Label.Formation.boxConstant`).
-`abs_haarBondConstant_sub_le` bounds the difference of one bond. The sum of these differences over
-the bonds, the count of the positions by the volumes and the missing domains are not treated here.
+The module `StepNumberPair` uses `abs_haarBondConstant_sub_le` to sum over the bonds in the
+step numbers and in a single box. Geometric counts and missing domains remain separate.
 
 ## References
 
@@ -159,26 +162,6 @@ section GaugeNormalisation
 
 variable {N : ℕ} [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
 
-omit [NeZero N] in
-/-- `z(g, ε) = 0` for `ε ≤ 0`: the neighbourhood `{‖v - id‖ < ε}` is empty. -/
-theorem gaugeNormalisation_of_nonpos (g : ℝ) {ε : ℝ} (hε : ε ≤ 0) :
-    gaugeNormalisation G g ε = 0 := by
-  have hball : gaugeBall G ε = ∅ := Set.eq_empty_of_forall_notMem fun v hv ↦
-    (norm_nonneg _).not_gt ((mem_gaugeBall.1 hv).trans_le hε)
-  rw [gaugeNormalisation_eq_integral, hball]
-  simp
-
-/-- The change of `log z` in Supplement `prop:two-run-stopping`, including nonpositive
-thresholds, for which both normalisations vanish. -/
-theorem abs_log_gaugeNormalisation_sub_le' (gA gB ε : ℝ) :
-    |Real.log (gaugeNormalisation G gB ε) - Real.log (gaugeNormalisation G gA ε)| ≤
-      ε ^ 2 / 2 * |1 / gB ^ 2 - 1 / gA ^ 2| := by
-  rcases le_or_gt ε 0 with hε | hε
-  · rw [gaugeNormalisation_of_nonpos G _ hε, gaugeNormalisation_of_nonpos G _ hε,
-      sub_self, abs_zero]
-    positivity
-  · exact abs_log_gaugeNormalisation_sub_le G gA gB ε hε
-
 /-- The differences of `log z(g, ε)` between two runs, summed with multiplicities `m_i ≤ A vol_i`:
 if each `ε_i² |g_B⁻² - g_A⁻²|` is at most `D`, the sum is at most `D A V`, for a total volume at
 most `V` (Supplement, the constants in the proof of `prop:two-run-stopping`). -/
@@ -191,7 +174,7 @@ theorem sum_mul_abs_log_gaugeNormalisation_sub_le {ι : Type*} {s : Finset ι}
   refine sum_le_of_le_mul_volume hD hA hvol hV fun i hi ↦ ?_
   rw [mul_comm D]
   apply mul_le_mul_of_nonneg_left _ (hm i hi)
-  refine (abs_log_gaugeNormalisation_sub_le' G (gA i) (gB i) (ε i)).trans (le_trans ?_ (h i hi))
+  refine (abs_log_gaugeNormalisation_sub_le G (gA i) (gB i) (ε i)).trans (le_trans ?_ (h i hi))
   exact mul_le_mul_of_nonneg_right (half_le_self (sq_nonneg _)) (abs_nonneg _)
 
 end GaugeNormalisation

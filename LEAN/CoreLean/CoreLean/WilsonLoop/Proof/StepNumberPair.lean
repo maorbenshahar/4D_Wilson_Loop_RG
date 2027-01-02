@@ -57,7 +57,7 @@ theorem abs_stepConstantAt_sub_le_of_coupling [NeZero N] {gA gB gh ε : ℝ}
   rw [abs_mul, Nat.abs_cast, abs_mul _ (Real.log _ - _),
     abs_of_nonneg (a := _ * _) (by positivity)]
   have hbond := abs_haarBondConstant_sub_le hG hA hB hA' hB'
-  have hpoint := abs_log_gaugeNormalisation_sub_le' G gA gB ε
+  have hpoint := abs_log_gaugeNormalisation_sub_le G gA gB ε
   refine (add_le_add (mul_le_mul_of_nonneg_left hbond (by positivity))
     (mul_le_mul_of_nonneg_left hpoint (by positivity))).trans_eq ?_
   ring
