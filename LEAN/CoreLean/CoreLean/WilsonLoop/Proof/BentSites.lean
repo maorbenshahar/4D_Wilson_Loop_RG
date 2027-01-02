@@ -16,8 +16,11 @@ and follows `bentBond n v w b`. Taking `w = v` gives the line through the origin
 ## Main results
 
 * `max_natAbs_le_dinf_bentSite` separates the two arms up to half a period.
-* `nonneg_iff_of_dinfDiam_lt` puts the traversals starting in a short set on the same arm.
+* `bentSite_nonneg_iff_of_dinfDiam_lt` puts the traversals starting in a short set on the same arm.
 * `bentBond_eq_of_dinfDiam_lt` identifies their oriented bonds on the path and the line.
+* `bentSite_nonneg_iff_of_ne_of_dinfDiam_lt` and `bentBond_eq_of_ne_of_dinfDiam_lt` are the
+  versions for perpendicular arms. They bound only the index of the site in the short set.
+* `Blocks.cd_intCast_eq_of_two_mul_natAbs_le` computes the circle distance up to half a period.
 
 ## Implementation notes
 
@@ -31,6 +34,14 @@ The bond comparison in `lem:coefficients`(ii) uses only the starting site of eac
 -/
 
 @[expose] public section
+
+/-- The circle distance of an integer of absolute value at most half the period, inclusive.
+`cd_intCast_eq` is the case of `2 |t| ≤ N - 1`. -/
+theorem CoreLean.Blocks.cd_intCast_eq_of_two_mul_natAbs_le {N : ℕ} [NeZero N] {t : ℤ}
+    (h : 2 * t.natAbs ≤ N) : cd (t : ZMod N) = t.natAbs := by
+  obtain ⟨m, rfl | rfl⟩ := t.eq_nat_or_neg
+  · simpa using cd_natCast_le (by simpa using h)
+  · simpa using cd_negCast_le (by simpa using h)
 
 namespace CoreLean.WilsonLoop
 
@@ -100,11 +111,8 @@ variable {n : ℕ} [NeZero n] {v w : Fin 4 × Bool} {b b' : ℤ}
 
 private theorem cd_mul_orientVec (v : Fin 4 × Bool) {t : ℤ} (ht : 2 * t.natAbs ≤ n) :
     cd ((t * orientVec v v.1 : ℤ) : ZMod n) = t.natAbs := by
-  have h : cd (t : ZMod n) = t.natAbs := by
-    rcases le_total 0 t with h | h
-    · simpa only [Int.natAbs_of_nonneg h] using cd_natCast_le ht
-    · simpa only [Int.ofNat_natAbs_of_nonpos h, Int.cast_neg, cd_neg] using cd_natCast_le ht
-  rcases Loop.orientVec_apply_self v with hv | hv <;> simp [hv, cd_neg, h]
+  rcases Loop.orientVec_apply_self v with hv | hv <;>
+    simp [hv, cd_neg, cd_intCast_eq_of_two_mul_natAbs_le ht]
 
 /-- On the line of [WL] `sec:coefficients`, differences of at most half a period give the
 periodic distance. -/
@@ -117,17 +125,20 @@ theorem dinf_bentSite_self (v : Fin 4 × Bool) (hn : 2 * (b' - b).natAbs ≤ n) 
   · rw [hi, h]
   · simp [bentSite, orientVec_apply_ne v hi, cd_zero]
 
+/-- The coordinate along `ℓ_v` separates its site `b` from every site of a perpendicular line
+by `|b|`, for `|b|` at most half a period. -/
+private theorem cd_bentSite_sub_of_ne (hvw : v.1 ≠ w.1) (hn : 2 * b.natAbs ≤ n) (b' : ℤ) :
+    cd (bentSite n v v b v.1 - bentSite n w w b' v.1) = b.natAbs := by
+  simpa only [bentSite, ite_self, orientVec_apply_ne w hvw, mul_zero, Int.cast_zero, sub_zero]
+    using cd_mul_orientVec v hn
+
 /-- For perpendicular lines the distance is the larger distance to the origin, as in the
 coordinate argument of [WL] `lem:corner-isolation`. Each index may reach half a period. -/
 theorem dinf_bentSite_of_ne (hvw : v.1 ≠ w.1) (hn' : 2 * b'.natAbs ≤ n)
     (hn : 2 * b.natAbs ≤ n) :
     dinf (bentSite n v v b') (bentSite n w w b) = max b'.natAbs b.natAbs := by
-  have axis (u z : Fin 4 × Bool) (h : u.1 ≠ z.1) {s : ℤ} (hs : 2 * s.natAbs ≤ n) (t : ℤ) :
-      cd (bentSite n u u s u.1 - bentSite n z z t u.1) = s.natAbs := by
-    simpa only [bentSite, ite_self, orientVec_apply_ne z h, mul_zero, Int.cast_zero, sub_zero]
-      using cd_mul_orientVec u hs
-  have hv := axis v w hvw hn' b
-  have hw := axis w v hvw.symm hn b'
+  have hv := cd_bentSite_sub_of_ne hvw hn' b
+  have hw := cd_bentSite_sub_of_ne hvw.symm hn b'
   rw [cd_sub_comm] at hw
   refine le_antisymm (dinf_le_iff.mpr fun i ↦ ?_)
     (max_le (hv.ge.trans (cd_le_dinf _ _ _)) (hw.ge.trans (cd_le_dinf _ _ _)))
@@ -138,6 +149,18 @@ theorem dinf_bentSite_of_ne (hvw : v.1 ≠ w.1) (hn' : 2 * b'.natAbs ≤ n)
   · rw [hj, hw]
     exact le_max_right _ _
   simp [bentSite, orientVec_apply_ne v hi, orientVec_apply_ne w hj, cd_zero]
+
+/-- Across a corner with perpendicular arms, the distance dominates the distance of the site `b`
+to the origin if `|b|` is at most half a period ([WL] `lem:coefficients`(ii)). The index `b'` on
+the other arm is arbitrary. Its own distance needs a range: see `max_natAbs_le_dinf_bentSite`. -/
+theorem natAbs_le_dinf_bentSite_of_ne (hvw : v.1 ≠ w.1) (hn : 2 * b.natAbs ≤ n)
+    (h : ¬(0 ≤ b' ↔ 0 ≤ b)) :
+    b.natAbs ≤ dinf (bentSite n v w b) (bentSite n v w b') := by
+  rcases lt_or_ge b 0 with hb | hb
+  · rw [bentSite_of_nonpos hb.le, bentSite_of_nonneg (by omega : 0 ≤ b')]
+    exact (cd_bentSite_sub_of_ne hvw hn b').ge.trans (cd_le_dinf _ _ _)
+  · rw [bentSite_of_nonneg hb, bentSite_of_nonpos (by omega : b' ≤ 0)]
+    exact (cd_bentSite_sub_of_ne hvw.symm hn b').ge.trans (cd_le_dinf _ _ _)
 
 end
 
@@ -155,7 +178,7 @@ theorem max_natAbs_le_dinf_bentSite {n : ℕ} [NeZero n] {v w : Fin 4 × Bool}
 
 /-- In the indicated range a set at `b` of diameter less than `|b|` sees only the same arm
 of the bent path or line ([WL] `lem:coefficients`(ii)). -/
-theorem nonneg_iff_of_dinfDiam_lt {n : ℕ} [NeZero n] {v w : Fin 4 × Bool}
+theorem bentSite_nonneg_iff_of_dinfDiam_lt {n : ℕ} [NeZero n] {v w : Fin 4 × Bool}
     (hvw : v.1 ≠ w.1 ∨ v = w) {S : Finset (Site n)} {b b' : ℤ}
     (hb : bentSite n v w b ∈ S) (hb' : bentSite n v w b' ∈ S)
     (hS : dinfDiam S < b.natAbs) (hn : 2 * (b'.natAbs + b.natAbs) ≤ n) :
@@ -170,6 +193,20 @@ theorem nonneg_iff_of_dinfDiam_lt {n : ℕ} [NeZero n] {v w : Fin 4 × Bool}
     have hd := max_natAbs_le_dinf_bentSite hvw h' h hn
     exact hS.not_ge ((le_max_right _ _).trans (hd.trans (dinf_le_dinfDiam hb' hb)))
 
+@[deprecated (since := "2027-01-01")]
+alias nonneg_iff_of_dinfDiam_lt := bentSite_nonneg_iff_of_dinfDiam_lt
+
+/-- If the arms of the bent path are perpendicular, a set at `b` of diameter less than `|b|` sees
+only the arm of `b` ([WL] `lem:coefficients`(ii)). Here `|b|` is at most half a period, and `b'`
+is arbitrary. -/
+theorem bentSite_nonneg_iff_of_ne_of_dinfDiam_lt {n : ℕ} [NeZero n] {v w : Fin 4 × Bool}
+    (hvw : v.1 ≠ w.1) {S : Finset (Site n)} {b b' : ℤ}
+    (hb : bentSite n v w b ∈ S) (hb' : bentSite n v w b' ∈ S)
+    (hS : dinfDiam S < b.natAbs) (hn : 2 * b.natAbs ≤ n) :
+    0 ≤ b' ↔ 0 ≤ b := by
+  by_contra h
+  exact hS.not_ge ((natAbs_le_dinf_bentSite_of_ne hvw hn h).trans (dinf_le_dinfDiam hb hb'))
+
 /-- The bond comparison of [WL] `lem:coefficients`(ii) for `lem:locality`(i). In the indicated
 range, if traversal `b'` starts in the short set on either path, the oriented bonds agree.
 In particular this applies when both ends lie in the set. -/
@@ -182,15 +219,27 @@ theorem bentBond_eq_of_dinfDiam_lt {n : ℕ} [NeZero n] {v w : Fin 4 × Bool}
     bentBond n v w b' = if b < 0 then bentBond n v v b' else bentBond n w w b' := by
   have h : 0 ≤ b' ↔ 0 ≤ b := by
     rcases hb' with h | h
-    · exact nonneg_iff_of_dinfDiam_lt hvw hb h hS hn
+    · exact bentSite_nonneg_iff_of_dinfDiam_lt hvw hb h hS hn
     split at h
     · rename_i hneg
       rw [bentSite_of_nonpos hneg.le] at hb
-      exact nonneg_iff_of_dinfDiam_lt (.inr rfl) hb h hS hn
+      exact bentSite_nonneg_iff_of_dinfDiam_lt (.inr rfl) hb h hS hn
     · rename_i hpos
       rw [bentSite_of_nonneg (le_of_not_gt hpos)] at hb
-      exact nonneg_iff_of_dinfDiam_lt (.inr rfl) hb h hS hn
+      exact bentSite_nonneg_iff_of_dinfDiam_lt (.inr rfl) hb h hS hn
   rw [bentBond_eq_line n v w b']
   simp only [← not_le, h]
+
+/-- The bond comparison of [WL] `lem:coefficients`(ii) for perpendicular arms, with `|b|` at most
+half a period and `b'` arbitrary. Traversal `b'` is assumed to start in the short set on the bent
+path. Starting there on the comparison line is not enough without a range for `b'`, since the line
+closes up after one period: `bentBond_eq_of_dinfDiam_lt` covers that case. -/
+theorem bentBond_eq_of_ne_of_dinfDiam_lt {n : ℕ} [NeZero n] {v w : Fin 4 × Bool}
+    (hvw : v.1 ≠ w.1) {S : Finset (Site n)} {b b' : ℤ}
+    (hb : bentSite n v w b ∈ S) (hb' : bentSite n v w b' ∈ S)
+    (hS : dinfDiam S < b.natAbs) (hn : 2 * b.natAbs ≤ n) :
+    bentBond n v w b' = if b < 0 then bentBond n v v b' else bentBond n w w b' := by
+  rw [bentBond_eq_line n v w b']
+  simp only [← not_le, bentSite_nonneg_iff_of_ne_of_dinfDiam_lt hvw hb hb' hS hn]
 
 end CoreLean.WilsonLoop
