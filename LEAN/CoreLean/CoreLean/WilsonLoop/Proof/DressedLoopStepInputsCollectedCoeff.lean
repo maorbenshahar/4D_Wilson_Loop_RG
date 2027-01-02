@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.CollectedCoeffCover
 import CoreLean.WilsonLoop.Proof.CommonCoefficientCovers
+import CoreLean.WilsonLoop.Proof.FiniteMomentContinuity
 
 /-!
 # Inputs for the collected coefficients of the construction
@@ -34,6 +35,8 @@ of `prop:coefficients`. The second allows the limit and reference estimates of
 moments which read the coefficients already chosen for the earlier steps. The third is its
 case of moments which do not read them. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_collected_coeff : True := by
+  -- [WL] `prop:coefficients`(ii), continuity of the sum of the two moments on each cover.
+  have _ := @DensityConstants.continuous_add_familyCoeff.{0, 0}
   have _ := @exists_secondCoeff_of_cover
   have _ := @ParameterConstants.exists_isCollectedCoeff_of_steps_recursive
   have _ := @ParameterConstants.exists_isCollectedCoeff_of_steps
