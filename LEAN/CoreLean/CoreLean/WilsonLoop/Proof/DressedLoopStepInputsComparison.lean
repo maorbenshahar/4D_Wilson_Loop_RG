@@ -32,6 +32,7 @@ import CoreLean.WilsonLoop.Proof.MarkedPairRates
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.ShiftedCollection
+import CoreLean.WilsonLoop.Proof.StoppedActionData
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
 import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
@@ -180,6 +181,8 @@ theorem twoRunInputs_history_comparison : True := by
   -- In Supplement `prop:two-run-stopping`, cancel the counterterms above `l` in run A
   -- and above `l + 1` in run B before comparing the real parts of the actions.
   have _ := @DensityCouplings.neg_action_sub_counterterms
+  -- The cutoffs and running couplings for cancellation in Supplement `eq:stopped-density`.
+  have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.stopped_action_data
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- Match the collection orders and contracted domains in Supplement
