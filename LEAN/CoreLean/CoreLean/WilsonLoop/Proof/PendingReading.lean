@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.SeparatedLabels
 public import CoreLean.WilsonLoop.Proof.OuterReading
+import CoreLean.NearDataGeom
 
 /-!
 # Pending variables of relic regions along a raw run
@@ -8,12 +10,15 @@ public import CoreLean.WilsonLoop.Proof.OuterReading
 ## Main definitions
 
 * `PendingValue.cut` keeps the data and outer fields on bonds meeting a set of fine sites.
-* `pendingUpdate` assigns these values to new relic regions and carries forward the values
-  of surviving regions.
+* `PendingValue.mergeAbsorbed` restores outer fields from earlier relic regions.
+* `pendingUpdateWithRelics` combines this merge with `pendingUpdate` at the new label.
 * `RunData.pendingReading` reads the resulting family measurably on each term of the run.
 
 ## Main statements
 
+`RunData.pendingReading_succ` identifies the update at each successor.
+`RunData.nextPending_outer_of_absorbed` shows that the new region keeps the outer fields
+below each absorbed region's order on bonds meeting it.
 `RunData.pendingReading_of_notMem` gives the trivial value at each absent region. In particular,
 `RunData.pendingReading_eq_trivial` gives the constant family when the label has no relic regions.
 
@@ -21,10 +26,11 @@ public import CoreLean.WilsonLoop.Proof.OuterReading
 
 The raw operation `ROperationData.rCoreTerm` reads the old pending state at `basePoint`.
 We keep a separate reading on the same field spaces, as for `RunData.outerReading`. For a
-second-class component we store the fresh data and outer fields before cutting the outer
-fields to the new label. We use a common value space at every region. Recovering the box
-fluctuation `B'` and stage coordinates `B_j` and relating this reading to the choice-dependent
-`ROperationData.RPending` are separate questions.
+second-class component we start with the fresh data and outer fields. An earlier operation
+may already have cut the outer fields inside a relic region. We restore those coordinates
+from the old family before cutting to the new component. We use a common value space at
+every region. Recovering the box fluctuation `B'` and stage coordinates `B_j` and relating this
+reading to the choice-dependent `ROperationData.RPending` are separate questions.
 
 ## References
 
@@ -58,6 +64,42 @@ instance PendingFamily.instMeasurableSingletonClass :
     Prod.instMeasurableSingletonClass (α := Data G C.toScales) (β := ScaleForms N C.size)
   inferInstance
 
+/-- A label formed by steps and operations has isolated relic regions
+(Core `def:label`, `lem:relic-reach`). -/
+theorem Label.Formation.isolatedRelics {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) :
+    ℓ.IsolatedRelics := by
+  induction f with
+  | zero => exact Label.isSpaced_zero.isolatedRelics
+  | step _ _ σ hLR ih => exact Label.step_isolatedRelics σ hLR ih
+  | operation _ ρ hLR ih => exact Label.rLabel_isolatedRelics ρ hLR ih
+
+/-- A bond at an outer index below both relic orders can meet at most one of the regions
+(Core `def:label`, [WL] `sec:old-regions`). -/
+theorem Label.IsolatedRelics.eq_of_outer_bond {n : ℕ} {ℓ : Label C n} (h : ℓ.IsolatedRelics)
+    {r q : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics) (hq : q ∈ ℓ.relics)
+    {i : ℕ} (hir : i < r.1) (hiq : i < q.1) {μ : Fin 4} {x : Site C.size}
+    (hx : x ∈ r.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ r.2)
+    (hy : x ∈ q.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ q.2) : r = q := by
+  wlog hle : q.1 ≤ r.1 generalizing r q
+  · exact (this hq hr hiq hir hy hx (le_of_not_ge hle)).symm
+  by_contra hne
+  have disj := Finset.disjoint_left.mp (ℓ.relic_disjoint r hr q hq hne)
+  have hMR : 0 < C.M * C.R r.1 := Nat.mul_pos (Nat.pow_pos C.L_pos) (Nat.pow_pos C.L_pos)
+  have hlen : C.L ^ (i - 1) ≤ C.M * C.R r.1 * C.L ^ r.1 :=
+    (Nat.pow_le_pow_right C.L_pos (by omega : i - 1 ≤ r.1)).trans (Nat.le_mul_of_pos_left _ hMR)
+  have far : ∀ a ∈ r.2, ∀ b ∈ q.2, C.L ^ (i - 1) < Blocks.dinf a b := by
+    intro a ha b hb
+    have hd := h r hr a ha b (Finset.mem_sdiff.mpr
+      ⟨ℓ.Z_mono hle (ℓ.relic_subset_Z hq hb), fun hb' ↦ disj hb' hb⟩)
+    have hpos : 0 < C.L ^ (i - 1) := Nat.pow_pos C.L_pos
+    omega
+  have hd := RetainedSmallField.dinf_add_nsmul_unit_le x (C.L ^ (i - 1)) μ
+  rcases hx with hx | hx <;> rcases hy with hy | hy
+  · exact disj hx hy
+  · exact (far _ hx _ hy).not_ge hd
+  · exact (far _ hx _ hy).not_ge (by rwa [Blocks.dinf_comm])
+  · exact disj hx hy
+
 namespace PendingValue
 
 /-- The value assigned outside the relic regions of [WL] `sec:old-regions`. -/
@@ -89,11 +131,63 @@ theorem measurable_cut (Y : Finset (Site C.size)) :
     refine Measurable.of_eval fun i ↦ Measurable.of_eval fun μ ↦ Measurable.of_eval fun x ↦ ?_
   all_goals split_ifs <;> fun_prop
 
+open Classical in
+/-- Before cutting to a second-class component `Y`, restore the outer fields below each
+absorbed region's order on bonds meeting that region (Core `thm:r-operation`(v),
+[WL] `sec:old-regions`). For formed labels the region is unique on each such bond. -/
+def mergeAbsorbed (prior : Finset (ℕ × Finset (Site C.size))) (Y : Finset (Site C.size))
+    (now : PendingValue G C) (old : PendingFamily G C) : PendingValue G C :=
+  (now.1, fun i μ x ↦
+    if h : ∃ q ∈ prior, q.2 ⊆ Y ∧ i < q.1 ∧ (x ∈ q.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ q.2)
+    then (old h.choose).2 i μ x else now.2 i μ x)
+
+/-- Merging outer fields leaves the fresh data unchanged (Core `thm:r-operation`(v)). -/
+@[simp]
+theorem mergeAbsorbed_data (prior : Finset (ℕ × Finset (Site C.size)))
+    (Y : Finset (Site C.size)) (now : PendingValue G C) (old : PendingFamily G C) :
+    (now.mergeAbsorbed prior Y old).1 = now.1 :=
+  rfl
+
+/-- The merge in Core `thm:r-operation`(v) selects the old region's outer value on each
+bond below its order meeting it. -/
+theorem mergeAbsorbed_outer_of_mem {n : ℕ} {ℓ : Label C n} (h : ℓ.IsolatedRelics)
+    (now : PendingValue G C) (old : PendingFamily G C) {Y : Finset (Site C.size)}
+    {q : ℕ × Finset (Site C.size)} (hq : q ∈ ℓ.relics) (hY : q.2 ⊆ Y)
+    {i : ℕ} (hi : i < q.1) {μ : Fin 4} {x : Site C.size}
+    (hx : x ∈ q.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ q.2) :
+    (now.mergeAbsorbed ℓ.relics Y old).2 i μ x = (old q).2 i μ x := by
+  dsimp only [mergeAbsorbed]
+  split
+  · rename_i he
+    obtain ⟨hr, -, hir, hrx⟩ := he.choose_spec
+    rw [h.eq_of_outer_bond hr hq hir hi hrx hx]
+  · rename_i he
+    exact (he ⟨q, hq, hY, hi, hx⟩).elim
+
+/-- The remaining outer coordinates come from the fresh term (Core `thm:r-operation`(v)). -/
+theorem mergeAbsorbed_outer_of_notMem (prior : Finset (ℕ × Finset (Site C.size)))
+    (Y : Finset (Site C.size)) (now : PendingValue G C) (old : PendingFamily G C)
+    {i : ℕ} {μ : Fin 4} {x : Site C.size}
+    (hx : ¬ ∃ q ∈ prior, q.2 ⊆ Y ∧ i < q.1 ∧ (x ∈ q.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ q.2)) :
+    (now.mergeAbsorbed prior Y old).2 i μ x = now.2 i μ x := by
+  simp only [mergeAbsorbed, dite_eq_right hx]
+
+/-- The choice of an absorbed region depends only on the geometry, so the merge of
+[WL] `sec:old-regions` is jointly measurable in the two readings. -/
+theorem measurable_mergeAbsorbed (prior : Finset (ℕ × Finset (Site C.size)))
+    (Y : Finset (Site C.size)) :
+    Measurable fun p : PendingValue G C × PendingFamily G C ↦
+      mergeAbsorbed prior Y p.1 p.2 := by
+  refine Measurable.prodMk measurable_fst.fst ?_
+  refine Measurable.of_eval fun i ↦ Measurable.of_eval fun μ ↦ Measurable.of_eval fun x ↦ ?_
+  split_ifs <;> fun_prop
+
 end PendingValue
 
 /-- Update at order `m` with the relic set `S` of the new label (Core `thm:r-operation`(v)).
-A region of this order receives the fresh fields cut to it. A surviving region of another
-order keeps its value. All other entries are trivial. -/
+A region of this order receives `now` cut to it. The caller `pendingUpdateWithRelics` first
+restores the outer fields of absorbed relics in `now`. A surviving region of another order
+keeps its value. All other entries are trivial. -/
 def pendingUpdate (S : Finset (ℕ × Finset (Site C.size))) (m : ℕ) (now : PendingValue G C)
     (old : PendingFamily G C) : PendingFamily G C :=
   fun r ↦ if r ∈ S then if r.1 = m then now.cut r.2 else old r else .trivial
@@ -137,6 +231,20 @@ theorem measurable_pendingUpdate (S : Finset (ℕ × Finset (Site C.size))) (m :
   · simp only [pendingUpdate_of_notMem _ _ _ hr]
     exact measurable_const
 
+/-- Apply the update of Core `thm:r-operation`(v) with the absorbed outer fields restored
+separately for each new region, using the relics of the label before the operation. -/
+def pendingUpdateWithRelics (prior S : Finset (ℕ × Finset (Site C.size))) (m : ℕ)
+    (now : PendingValue G C) (old : PendingFamily G C) : PendingFamily G C :=
+  fun r ↦ pendingUpdate S m (now.mergeAbsorbed prior r.2 old) old r
+
+/-- Restoring absorbed fields preserves measurability of the update (Core `thm:r-operation`(v)). -/
+theorem measurable_pendingUpdateWithRelics (prior S : Finset (ℕ × Finset (Site C.size))) (m : ℕ) :
+    Measurable fun p : PendingValue G C × PendingFamily G C ↦
+      pendingUpdateWithRelics prior S m p.1 p.2 := by
+  refine Measurable.of_eval fun r ↦ ?_
+  exact (measurable_pi_apply r).comp ((measurable_pendingUpdate S m).comp
+    ((PendingValue.measurable_mergeAbsorbed prior r.2).prodMk measurable_snd))
+
 variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} {ϱ : Density C G n}
 
 section Step
@@ -168,13 +276,16 @@ variable (𝔇 : RunData C G)
 
 /-- The pending family after one step and operation (Core `def:r-operation`,
 `thm:r-operation`(v)). At the base point of the operation read the data of the fresh term,
-its outer fields `B` and the previous family transported through the step. -/
+its outer fields `B` and the previous family transported through the step. For each new
+region restore the outer fields below the orders of the relics it contains on bonds
+meeting them, then cut to the new region. -/
 def nextPending (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ)
     (B : ∀ p, ((𝔇.fresh f hk a).term p).Field → ScaleForms N C.size)
     (A : ∀ i, (ϱ.term i).Field → PendingFamily G C) (p : (𝔇.next f hk 𝔥 a).Index)
     (y : ((𝔇.next f hk 𝔥 a).term p).Field) : PendingFamily G C :=
   let x := (𝔇.nextData f hk 𝔥 a p.1).basePoint y
-  pendingUpdate ((𝔇.next f hk 𝔥 a).term p).label.relics (n + 1)
+  pendingUpdateWithRelics ((𝔇.fresh f hk a).term p.1.1).label.relics
+    ((𝔇.next f hk 𝔥 a).term p).label.relics (n + 1)
     (((𝔇.fresh f hk a).term p.1.1).data x, B p.1.1 x)
     (Density.stepOptPending A (𝔇.stepData f hk) p.1.1 x)
 
@@ -188,7 +299,49 @@ theorem measurable_nextPending (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < 
   have hb := (𝔇.nextData f hk 𝔥 a p.1).measurable_basePoint 𝔇.hL p.2.2.choice
   have hold := Density.measurable_stepOptPending hA (𝔇.stepData f hk) p.1.1
   have hnow := ((𝔇.fresh f hk a).term p.1.1).measurable_data.prodMk (hB p.1.1)
-  exact (measurable_pendingUpdate _ _).comp ((hnow.prodMk hold).comp hb)
+  exact (measurable_pendingUpdateWithRelics _ _ _).comp ((hnow.prodMk hold).comp hb)
+
+/-- At a new region of Core `thm:r-operation`(v), cut the fresh data and the outer reading
+with the absorbed outer fields restored to the region. -/
+theorem nextPending_of_mem_eq (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
+    (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) (B A) (p : (𝔇.next f hk 𝔥 a).Index)
+    {r : ℕ × Finset (Site C.size)} (hr : r ∈ ((𝔇.next f hk 𝔥 a).term p).label.relics)
+    (hm : r.1 = n + 1) (y) :
+    𝔇.nextPending f hk 𝔥 a B A p y r =
+      (PendingValue.mergeAbsorbed ((𝔇.fresh f hk a).term p.1.1).label.relics r.2
+        (((𝔇.fresh f hk a).term p.1.1).data ((𝔇.nextData f hk 𝔥 a p.1).basePoint y),
+          B p.1.1 ((𝔇.nextData f hk 𝔥 a p.1).basePoint y))
+        (Density.stepOptPending A (𝔇.stepData f hk) p.1.1
+          ((𝔇.nextData f hk 𝔥 a p.1).basePoint y))).cut r.2 :=
+  pendingUpdate_of_mem_eq _ _ hr hm
+
+/-- At a surviving region of Core `thm:r-operation`(v), read the old family through the
+step at the operation's base point. -/
+theorem nextPending_of_mem_ne (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
+    (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) (B A) (p : (𝔇.next f hk 𝔥 a).Index)
+    {r : ℕ × Finset (Site C.size)} (hr : r ∈ ((𝔇.next f hk 𝔥 a).term p).label.relics)
+    (hm : r.1 ≠ n + 1) (y) :
+    𝔇.nextPending f hk 𝔥 a B A p y r =
+      Density.stepOptPending A (𝔇.stepData f hk) p.1.1
+        ((𝔇.nextData f hk 𝔥 a p.1).basePoint y) r :=
+  pendingUpdate_of_mem_ne _ _ hr hm
+
+/-- A new relic region keeps every outer coordinate of an absorbed relic below the
+absorbed order on bonds meeting that relic (Core `thm:r-operation`(v), [WL] `sec:old-regions`). -/
+theorem nextPending_outer_of_absorbed (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
+    (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) (B A) (p : (𝔇.next f hk 𝔥 a).Index)
+    {Y : Finset (Site C.size)} (hr : (n + 1, Y) ∈ ((𝔇.next f hk 𝔥 a).term p).label.relics)
+    {q : ℕ × Finset (Site C.size)} (hq : q ∈ ((𝔇.fresh f hk a).term p.1.1).label.relics)
+    (hY : q.2 ⊆ Y) {i : ℕ} (hi : i < q.1) {μ : Fin 4} {x : Site C.size}
+    (hx : x ∈ q.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ q.2) (y) :
+    (𝔇.nextPending f hk 𝔥 a B A p y (n + 1, Y)).2 i μ x =
+      (Density.stepOptPending A (𝔇.stepData f hk) p.1.1
+        ((𝔇.nextData f hk 𝔥 a p.1).basePoint y) q).2 i μ x := by
+  have hxY : x ∈ Y ∨ x + C.L ^ (i - 1) • unit _ μ ∈ Y :=
+    hx.imp (fun h ↦ hY h) (fun h ↦ hY h)
+  rw [𝔇.nextPending_of_mem_eq f hk 𝔥 a B A p hr rfl y, PendingValue.cut_outer_of_mem _ hxY]
+  exact PendingValue.mergeAbsorbed_outer_of_mem
+    ((𝔇.fresh f hk a).term p.1.1).formation.isolatedRelics _ _ hq hY hi hx
 
 /-- Outside the new label's relic set the update gives the trivial value
 ([WL] `sec:old-regions`). -/
@@ -201,8 +354,9 @@ theorem nextPending_of_notMem (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C
 variable {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (a : ℕ → ℝ)
 
 /-- The measurable pending family of [WL] `sec:old-regions` along the raw run. Start with
-the trivial family. At each successor use the fresh outer reading before the operation,
-so the new region receives the fields of the steps in it. -/
+the trivial family. Each new region receives the fresh data and outer fields cut to it,
+with the outer coordinates below each absorbed relic's order on bonds meeting that relic
+taken from the previous family. Surviving regions keep their values. -/
 def pendingReading : (n : ℕ) → (h : n ≤ C.k) →
     {A : ∀ i, ((𝔇.run f₀ a n h).term i).Field → PendingFamily G C // ∀ i, Measurable (A i)}
   | 0, _ => ⟨fun _ _ _ ↦ .trivial, fun _ ↦ measurable_const⟩
@@ -214,13 +368,25 @@ def pendingReading : (n : ℕ) → (h : n ≤ C.k) →
         (Density.measurable_stepOptReading (𝔇.outerReading f₀ a n (Nat.le_of_succ_le h)).2 _)
         (pendingReading n (Nat.le_of_succ_le h)).2⟩
 
+/-- At a successor along the raw run, update with the fresh outer reading and the
+previous pending family ([WL] `sec:old-regions`, Core `thm:r-operation`(v)). -/
+theorem pendingReading_succ (n : ℕ) (h : n + 1 ≤ C.k) (p : (𝔇.run f₀ a (n + 1) h).Index) (y) :
+    (𝔇.pendingReading f₀ a (n + 1) h).1 p y =
+      𝔇.nextPending (𝔇.runForm f₀ a n (Nat.le_of_succ_le h)) h
+        (𝔇.runMarks f₀ a n (Nat.le_of_succ_le h)) (a n)
+        (𝔇.freshReading _ h (a n) (𝔇.outerReading f₀ a n (Nat.le_of_succ_le h)).1)
+        (𝔇.pendingReading f₀ a n (Nat.le_of_succ_le h)).1 p y :=
+  rfl
+
 /-- The reading is trivial at each region absent from the label ([WL] `sec:old-regions`). -/
 theorem pendingReading_of_notMem (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run f₀ a n h).Index)
     {r : ℕ × Finset (Site C.size)} (hr : r ∉ ((𝔇.run f₀ a n h).term i).label.relics) (y) :
     (𝔇.pendingReading f₀ a n h).1 i y r = .trivial := by
   cases n with
   | zero => rfl
-  | succ n => exact 𝔇.nextPending_of_notMem _ h _ _ _ _ i hr y
+  | succ n =>
+    rw [𝔇.pendingReading_succ]
+    exact 𝔇.nextPending_of_notMem _ h _ _ _ _ i hr y
 
 /-- A term without relic regions has the constant trivial family ([WL] `sec:old-regions`). -/
 theorem pendingReading_eq_trivial (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run f₀ a n h).Index)
