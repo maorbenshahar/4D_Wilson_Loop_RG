@@ -61,6 +61,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySampleObservables
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySmallness
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySymmetry
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWordSymmetry
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
@@ -876,6 +877,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_loop_lift_comparison
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_level
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_symmetry
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_word_symmetry
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vacuum_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vertex_totals
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_geometry
