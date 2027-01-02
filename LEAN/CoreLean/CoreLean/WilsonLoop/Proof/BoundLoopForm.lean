@@ -19,6 +19,8 @@ public import CoreLean.WilsonLoop.Proof.LargeFieldTermBound
 
 * `FullDressedLoopForm.IsFullyDressed.isBoundDressed` embeds the full class by leaving
   every group unbound.
+* `BoundLoopForm.IsBoundFormOf.isEndpointFormOf` recovers the endpoint form on a term
+  without large fields whose field space is nonempty.
 * `BoundLoopForm.IsBoundFormOf.norm_le` gives the term estimate on the support from
   a bound on the regular sum and the condition on the local terms.
 
@@ -27,14 +29,16 @@ public import CoreLean.WilsonLoop.Proof.LargeFieldTermBound
 The pending values form one family indexed by all relic regions. Only the regions
 recorded for a group may affect its insertion and domain. The outer argument is the
 single family of forms of `DressedLoopForm`. We test the common size and summability
-conditions on each fibre of the pending map meeting the support, with uniform constants.
-We require holomorphy in the pair at fixed outer fields on the specified domain.
+conditions on every fibre over an attained pending value, with uniform constants.
+For pending values attained on the support, the joint domain contains the production
+space and the same made size bounds the frozen production supremum plus the subtraction.
+We require holomorphy in the pair at fixed outer fields on this domain.
 Measurability of the pending map is separate from measurability of insertions.
 
 ## References
 
-* [WL] `def:dressed-loop`, `eq:covariance-law`, `sec:old-regions`, `sec:collar-groups`,
-  `lem:anchor-extension`, `sec:assembly`, `lem:term-bound`.
+* [WL] `def:dressed-loop`, `eq:production-space`, `eq:covariance-law`, `sec:old-regions`,
+  `sec:collar-groups`, `lem:anchor-extension`, `sec:assembly`, `lem:term-bound`.
 * Supplement `prop:operation-groups`(v).
 -/
 
@@ -93,27 +97,24 @@ theorem DressedLoopForm.not_isDressed_of_insertion_ne {F : DressedLoopForm t γ 
 
 end Covariance
 
-/-- For the trace factor `tr(q p⁻¹)` with fixed pending value `p`, invariance under left
-translation forces the translating matrix to have trace `N`. This tests the unrestricted
-law at an anchor in [WL] `sec:old-regions`. -/
-theorem trace_eq_of_law {p g : (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (h : ∀ q : (Matrix (Fin N) (Fin N) ℂ)ˣ,
-      Matrix.trace ((g * q * p⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) =
-        Matrix.trace ((q * p⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)) :
-    Matrix.trace (g : Matrix (Fin N) (Fin N) ℂ) = N := by
-  have hp := h p
-  rw [mul_assoc, mul_inv_cancel, mul_one] at hp
-  simpa using hp
-
 /-! ### Restricting the support to a measurable set -/
 
 /-- Restrict the integrand to a measurable set of fields, in particular a fibre of the
 pending variables of [WL] `sec:old-regions`. The state and label stay fixed. -/
+@[simps! label]
 def CoreTerm.restrictTo (t : CoreTerm C G k) (s : Set t.Field) (hs : MeasurableSet s) :
     CoreTerm C G k :=
   { t with
     integrand := s.indicator t.integrand
     measurable_integrand := t.measurable_integrand.indicator hs }
+
+@[simp]
+theorem CoreTerm.backgroundField_restrictTo (s : Set t.Field) (hs : MeasurableSet s) :
+    (t.restrictTo s hs).backgroundField = t.backgroundField := rfl
+
+@[simp]
+theorem CoreTerm.outerVariables_restrictTo (s : Set t.Field) (hs : MeasurableSet s) :
+    (t.restrictTo s hs).outerVariables = t.outerVariables := rfl
 
 /-- On the restricted term the support is the original support intersected with `s`
 ([WL] `sec:old-regions`). -/
@@ -280,10 +281,10 @@ structure IsBoundDressed (pend : t.Field → RelicRegion C → R) (hp : Measurab
     (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds) (a : ℂ) (hG : G.LieInput) :
     Prop where
   /-- The groups are bound to relic regions of the label, and bound groups are attached. -/
-  relicsOf_subset : ∀ W ∈ F.groups, F.relicsOf W ⊆ t.label.relics
+  relicsOf_subset : ∀ W, F.relicsOf W ⊆ t.label.relics
   mem_attached : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty → W ∈ F.attached
-  /-- The clauses on sizes and sums, at the pending variables of each field of the support. -/
-  core : ∀ x, t.integrand x ≠ 0 →
+  /-- The clauses on sizes and sums, on every fibre of the pending map indexed by a field. -/
+  core : ∀ x,
     ((F.frozen (pend x)).onTerm (t.restrictTo (pend ⁻¹' {pend x})
       (hp (measurableSet_singleton _)))).IsFullyDressedCore π c bs a hG
   /-- Unbound groups retain the gauge invariant domains of `def:dressed-loop`. -/
@@ -313,6 +314,13 @@ structure IsBoundDressed (pend : t.Field → RelicRegion C → R) (hp : Measurab
   mem_boundDomain : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty → ∀ x, t.integrand x ≠ 0 →
     (PairOn.ofCurrent a hG _ (t.backgroundConfig x), t.outerVariables x) ∈
       F.boundDomain (pend x) W
+  /-- The full production space of [WL] `eq:production-space` at fixed pending values. -/
+  productionSpace_subset_boundDomain : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty →
+    ∀ x, t.integrand x ≠ 0 → F.productionSpace c bs W ⊆ F.boundDomain (pend x) W
+  /-- The size in [WL] `def:dressed-loop`(vii) is uniform in these pending values. -/
+  boundProductionSup_add_le : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty →
+    ∀ x, t.integrand x ≠ 0 →
+      (F.frozen (pend x)).productionSup c bs W + ‖F.subtracted W‖ₑ ≤ F.madeSize W
   smul_mem_boundDomain : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty → ∀ x, t.integrand x ≠ 0 →
     ∀ v ∈ F.admissible W, ∀ q ∈ F.boundDomain (pend x) W,
       (GaugeTransform.map G.carrier.subtype v • q.1,
@@ -328,6 +336,35 @@ structure IsBoundDressed (pend : t.Field → RelicRegion C → R) (hp : Measurab
   holomorphicOn_boundInsertion : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty → ∀ x,
     t.integrand x ≠ 0 → ∀ o, PairOn.HolomorphicOn G {q | (q, o) ∈ F.boundDomain (pend x) W}
       fun q ↦ F.boundInsertion (pend x) W q o
+
+namespace IsBoundDressed
+
+variable {F : BoundLoopForm t γ (d := d) R} {pend : t.Field → RelicRegion C → R}
+  {hp : Measurable pend} {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
+  {a : ℂ} {hG : G.LieInput} {W : TermGroup C γ t.label.ord_le} {x : t.Field}
+
+/-- Pair holomorphy on each neighbourhood of [WL] `eq:production-space`, with the
+outer fields fixed and the pending values taken at a field of the support. -/
+theorem holomorphicOn_boundInsertion_productionNbhd (h : F.IsBoundDressed π pend hp c bs a hG)
+    (hW : W ∈ F.groups) (hb : (F.relicsOf W).Nonempty) (hx : t.integrand x ≠ 0)
+    {p} (hp' : p ∈ F.realConf (W.1 + 1)) :
+    PairOn.HolomorphicOn G (W.productionNbhd c bs p.1)
+      fun q ↦ F.boundInsertion (pend x) W q p.2 := by
+  refine (h.holomorphicOn_boundInsertion W hW hb x hx p.2).mono fun q hq ↦ ?_
+  exact h.productionSpace_subset_boundDomain W hW hb x hx
+    (FullDressedLoopForm.mem_productionSpace_of_mem_productionNbhd hp' hq)
+
+/-- Pointwise bound on [WL] `eq:production-space` for a bound group, uniform in pending
+values attained on the support. -/
+theorem enorm_boundInsertion_le_madeSize (h : F.IsBoundDressed π pend hp c bs a hG)
+    (hW : W ∈ F.groups) (hb : (F.relicsOf W).Nonempty) (hx : t.integrand x ≠ 0)
+    {p} (hp' : p ∈ F.productionSpace c bs W) :
+    ‖F.boundInsertion (pend x) W p.1 p.2‖ₑ ≤ F.madeSize W := by
+  have hle := (F.frozen (pend x)).enorm_insertion_le_productionSup c bs (W := W) (p := p) hp'
+  have hsize := h.boundProductionSup_add_le W hW hb x hx
+  simpa only [frozen, ite_eq_left hb] using hle.trans (le_self_add.trans hsize)
+
+end IsBoundDressed
 
 end BoundLoopForm
 
@@ -361,9 +398,9 @@ for every measurable pending map. -/
 theorem FullDressedLoopForm.IsFullyDressed.isBoundDressed (h : F.IsFullyDressed π c bs a hG)
     (pend : t.Field → RelicRegion C → R) (hp : Measurable pend) :
     (F.toBound R).IsBoundDressed π pend hp c bs a hG where
-  relicsOf_subset _ _ := Finset.empty_subset _
+  relicsOf_subset _ := Finset.empty_subset _
   mem_attached _ _ h := (Finset.not_nonempty_empty h).elim
-  core x _ := by
+  core x := by
     rw [FullDressedLoopForm.frozen_toBound]
     exact h.isFullyDressedCore.restrictTo _ _
   isGaugeInvariant_domain W hW _ := h.isGaugeInvariant_domain W hW
@@ -376,17 +413,101 @@ theorem FullDressedLoopForm.IsFullyDressed.isBoundDressed (h : F.IsFullyDressed 
   productionSup_add_le W hW _ := h.productionSup_add_le W hW
   boundInsertion_congr _ _ _ _ _ := ⟨rfl, rfl⟩
   mem_boundDomain _ _ h := (Finset.not_nonempty_empty h).elim
+  productionSpace_subset_boundDomain _ _ h := (Finset.not_nonempty_empty h).elim
+  boundProductionSup_add_le _ _ h := (Finset.not_nonempty_empty h).elim
   smul_mem_boundDomain _ _ h := (Finset.not_nonempty_empty h).elim
   boundInsertion_gauge _ _ h := (Finset.not_nonempty_empty h).elim
   holomorphicOn_boundInsertion _ _ h := (Finset.not_nonempty_empty h).elim
 
-/-- On a term without large fields, every group of the form is unbound
+/-- On a term without large fields, every group index is unbound
 ([WL] `sec:old-regions`). -/
 theorem BoundLoopForm.IsBoundDressed.relicsOf_eq_empty {F : BoundLoopForm t γ (d := d) R}
     {pend : t.Field → RelicRegion C → R} {hp : Measurable pend}
     (h : F.IsBoundDressed π pend hp c bs a hG) (hZ : t.label.NoLargeFields)
-    {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) : F.relicsOf W = ∅ :=
-  Finset.subset_empty.1 (hZ.relics_eq_empty ▸ h.relicsOf_subset W hW)
+    (W : TermGroup C γ t.label.ord_le) : F.relicsOf W = ∅ :=
+  Finset.subset_empty.1 (hZ.relics_eq_empty ▸ h.relicsOf_subset W)
+
+/-- On a term without large fields with nonempty field space, recover the full class
+of [WL] `def:dressed-loop`. Scalar clauses hold even if the integrand vanishes everywhere. -/
+theorem BoundLoopForm.IsBoundDressed.isFullyDressed [Nonempty t.Field]
+    {F : BoundLoopForm t γ (d := d) R} {pend : t.Field → RelicRegion C → R} {hp : Measurable pend}
+    (h : F.IsBoundDressed π pend hp c bs a hG) (hZ : t.label.NoLargeFields) :
+    F.toFullDressedLoopForm.IsFullyDressed π c bs a hG := by
+  have he := h.relicsOf_eq_empty hZ
+  have hc : ∀ x, (F.toFullDressedLoopForm.onTerm (t.restrictTo (pend ⁻¹' {pend x})
+      (hp (measurableSet_singleton _)))).IsFullyDressedCore π c bs a hG := fun x ↦ by
+    have := h.core x
+    rwa [F.frozen_of_forall_eq_empty he] at this
+  have hs : ∀ x, t.integrand x ≠ 0 → (t.restrictTo (pend ⁻¹' {pend x})
+      (hp (measurableSet_singleton _))).integrand x ≠ 0 := fun x hx ↦
+    CoreTerm.restrictTo_integrand_ne_zero_iff.mpr ⟨rfl, hx⟩
+  -- The scalar clauses hold on every fibre, including those disjoint from the support.
+  obtain ⟨x₀⟩ := ‹Nonempty t.Field›
+  have h₀ := hc x₀
+  -- The reference orbit is present on every fibre. Other points have a support witness.
+  have hreal : ∀ p ∈ t.realPoints, ∃ x, p ∈ (t.restrictTo (pend ⁻¹' {pend x})
+      (hp (measurableSet_singleton _))).realPoints := by
+    rintro p ⟨v, hv | ⟨x, hx, hv⟩⟩
+    · exact ⟨x₀, v, .inl hv⟩
+    · exact ⟨x, v, .inr ⟨x, hs x hx, hv⟩⟩
+  exact {
+    summable_familyTerm x hx := (hc x).summable_familyTerm x (hs x hx)
+    θ_nonneg := h₀.θ_nonneg
+    θ_le := h₀.θ_le
+    summable_clusterNumber := h₀.summable_clusterNumber
+    tsum_incompatible_le := h₀.tsum_incompatible_le
+    summable_insertionWeight x hx := (hc x).summable_insertionWeight x (hs x hx)
+    insertionWeight_le x hx := (hc x).insertionWeight_le x (hs x hx)
+    attached_eq_empty := h₀.attached_eq_empty
+    atoms_subset_attached := h₀.atoms_subset_attached
+    made_le_of_mem_atoms := h₀.made_le_of_mem_atoms
+    eq_of_mem_atoms := h₀.eq_of_mem_atoms
+    summable_attachedFamilyWeight x hx := (hc x).summable_attachedFamilyWeight x (hs x hx)
+    tsum_attachedFamilyWeight_le x hx := (hc x).tsum_attachedFamilyWeight_le x (hs x hx)
+    perInsertionCoeff_nonneg := h₀.perInsertionCoeff_nonneg
+    comparisonRegion_subset := h₀.comparisonRegion_subset
+    perInsertion_le x hx := (hc x).perInsertion_le x (hs x hx)
+    summable_tailCoeff := h₀.summable_tailCoeff
+    tsum_tailCoeff_le := h₀.tsum_tailCoeff_le
+    summable_wrappingWeight x hx := (hc x).summable_wrappingWeight x (hs x hx)
+    tsum_wrappingWeight_le x hx := (hc x).tsum_wrappingWeight_le x (hs x hx)
+    summable_crossWeight x hx := (hc x).summable_crossWeight x (hs x hx)
+    tsum_crossWeight_le x hx := (hc x).tsum_crossWeight_le x (hs x hx)
+    tsum_crossWeight_le_of_noLargeFields hZ x hx :=
+      (hc x).tsum_crossWeight_le_of_noLargeFields hZ x (hs x hx)
+    norm_constant_le := h₀.norm_constant_le
+    summable_localTerm := h₀.summable_localTerm
+    localTerm_eq_zero := h₀.localTerm_eq_zero
+    tsum_localTerm_le := h₀.tsum_localTerm_le
+    tsum_localTerm_le_rCubeCount := h₀.tsum_localTerm_le_rCubeCount
+    isConnected_domain := h₀.isConnected_domain
+    geomSize_le := h₀.geomSize_le
+    domains_meet := h₀.domains_meet
+    ofCurrent_mem_stepSpace x hx := (hc x).ofCurrent_mem_stepSpace x (hs x hx)
+    reference_mem_stepSpace := h₀.reference_mem_stepSpace
+    stepNbhdPoints_subset_stepSpace := fun p ⟨V, hV, hq⟩ ↦ by
+      obtain ⟨x, hm⟩ := hreal _ hV
+      exact (hc x).stepNbhdPoints_subset_stepSpace ⟨V, hm, hq⟩
+    tsum_stepNorm_le := h₀.tsum_stepNorm_le
+    tsum_productionWeight_le := h₀.tsum_productionWeight_le
+    tsum_productionWeight_cross_le := h₀.tsum_productionWeight_cross_le
+    tsum_productionWeight_wrapping_le := h₀.tsum_productionWeight_wrapping_le
+    realConf_anti := h₀.realConf_anti
+    realPoints_subset := fun p hpt ↦ by
+      obtain ⟨x, hm⟩ := hreal _ hpt
+      exact (hc x).realPoints_subset hm
+    tsum_madeWeight_le := h₀.tsum_madeWeight_le
+    tsum_madeWeight_cross_le := h₀.tsum_madeWeight_cross_le
+    tsum_madeWeight_wrapping_le := h₀.tsum_madeWeight_wrapping_le
+    insertion_trivial := h₀.insertion_trivial
+    isGaugeInvariant_domain W hW := h.isGaugeInvariant_domain W hW (he W)
+    ofCurrent_mem_domain W hW := h.ofCurrent_mem_domain W hW (he W)
+    trivial_mem_domain W hW := h.trivial_mem_domain W hW (he W)
+    insertion_gauge W hW := h.insertion_gauge W hW (he W)
+    smul_mem_realConf := h.smul_mem_realConf
+    productionSpace_subset_domain W hW := h.productionSpace_subset_domain W hW (he W)
+    holomorphicOn_insertion W hW := h.holomorphicOn_insertion W hW (he W)
+    productionSup_add_le W hW := h.productionSup_add_le W hW (he W) }
 
 end Unbound
 
@@ -415,6 +536,32 @@ theorem _root_.CoreLean.WilsonLoop.FullDressedLoopForm.IsEndpointFormOf.isBoundF
     ((F.toBound R).value_of_forall_eq_empty (fun _ ↦ rfl) pend a hG κ₀ x).symm
   hasProductionTheta := h.hasProductionTheta
 
+/-- On a term without large fields with nonempty field space, recover the endpoint
+form of [WL] `sec:assembly` with the same normalisation and value on the support. -/
+theorem IsBoundFormOf.isEndpointFormOf [Nonempty t.Field] {F : BoundLoopForm t γ (d := d) R}
+    {pend : t.Field → RelicRegion C → R} {hp : Measurable pend} {c : DressedLoopConstants Λ}
+    {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput} {κ₀ : ℂ} {W : t.Field → ℂ}
+    (h : F.IsBoundFormOf π pend hp c bs a hG κ₀ W) (hZ : t.label.NoLargeFields) :
+    F.toFullDressedLoopForm.IsEndpointFormOf π c bs a hG κ₀ W where
+  isFullyDressed := h.isBoundDressed.isFullyDressed hZ
+  value_eq x hx := (h.value_eq x hx).trans
+    (F.value_of_forall_eq_empty (h.isBoundDressed.relicsOf_eq_empty hZ) pend a hG κ₀ x)
+  hasProductionTheta := h.hasProductionTheta
+
+/-- The estimate of [WL] `eq:term-bound` needs only the core on the fibre through
+the given support point, assuming `eq:attached-condition` and a bound on the regular sum. -/
+theorem norm_value_le_of_core {F : BoundLoopForm t γ (d := d) R}
+    {pend : t.Field → RelicRegion C → R} {hp : Measurable pend} {c : DressedLoopConstants Λ}
+    {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput} {x : t.Field}
+    (h : ((F.frozen (pend x)).onTerm (t.restrictTo (pend ⁻¹' {pend x})
+      (hp (measurableSet_singleton _)))).IsFullyDressedCore π c bs a hG)
+    (hA : c.AttachedCondition C (bs k).localBound 1 k) (hx : t.integrand x ≠ 0) (κ₀ : ℂ)
+    {r : ℝ} (hr : ∑' W, (F.frozen (pend x)).regularWeight a hG x W ≤ r) :
+    ‖F.value π pend a hG κ₀ x‖ ≤ ‖κ₀‖ * Real.exp ((bs k).constBound + r) *
+      Real.exp ((c.Cfam + 1) * t.label.historyVolume Finset.univ) := by
+  refine h.toIsDressedCore.norm_value_le_of_tsum_regularWeight_le (x := x) ?_ κ₀ hr zero_le_one hA
+  exact CoreTerm.restrictTo_integrand_ne_zero_iff.mpr ⟨rfl, hx⟩
+
 /-- The estimate of [WL] `eq:term-bound` at a field of the support, assuming
 `eq:attached-condition` and a bound `r` on the regular sum there. -/
 theorem IsBoundFormOf.norm_le {F : BoundLoopForm t γ (d := d) R}
@@ -426,9 +573,7 @@ theorem IsBoundFormOf.norm_le {F : BoundLoopForm t γ (d := d) R}
     ‖W x‖ ≤ ‖κ₀‖ * Real.exp ((bs k).constBound + r) *
       Real.exp ((c.Cfam + 1) * t.label.historyVolume Finset.univ) := by
   rw [h.value_eq x hx]
-  have hc := (h.isBoundDressed.core x hx).toIsDressedCore
-  refine hc.norm_value_le_of_tsum_regularWeight_le (x := x) ?_ κ₀ hr zero_le_one hA
-  exact CoreTerm.restrictTo_integrand_ne_zero_iff.mpr ⟨rfl, hx⟩
+  exact norm_value_le_of_core (h.isBoundDressed.core x) hA hx κ₀ hr
 
 end BoundLoopForm
 
