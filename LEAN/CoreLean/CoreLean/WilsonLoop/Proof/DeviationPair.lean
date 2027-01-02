@@ -23,9 +23,10 @@ function becomes `S + ρ δ`, with `S` a bound of both functions and `δ` one of
 
 ## Implementation notes
 
-The insertions on the two tori are two functions on the same space, the disc or the pairs on the
-same set of sites. The identification by the embedding of the domain, [WL] `lem:action-two-tori`,
-is not proved here; it is needed to apply these statements.
+The insertions on the two tori are two functions on the same disc or on pairs on the same set of
+sites. We assume that the embedding identifies their arguments (expected from the proof of [WL]
+`prop:torus-consistency`(iii), where the localised field, transports and maps of arguments agree
+on the corresponding blocks).
 
 The tail bound `eq:new-tail` for pairs is not stated here. `StepGroup.tsum_newDeviationCoeff_le` and
 `StepGroup.tsum_newDeviationCoeff_le_of_subset` allow any sizes `S_𝒢 ≤ 3 e^{ν σ(𝒢)} B_𝒢`, for any
@@ -53,8 +54,8 @@ namespace CoreLean.WilsonLoop
 `‖y - y'‖ ≤ δ`. When the local size `x` is less than `R`, we assume here two functions which vanish
 at `0`, have at `1` the norms of `y`, `y'` and, for their difference, of `y - y'`, and are complex
 differentiable with the same three bounds at the points `z` with `|z| x < R` (expected from
-`lem:background-gauge`, `lem:new-insertions` and `lem:action-two-tori`). Then `S + ρ δ` takes the
-place of `S` in the bound of the norm `N` of the pair.
+`lem:background-gauge`, `lem:new-insertions` and the proof of `prop:torus-consistency`(iii)).
+Then `S + ρ δ` takes the place of `S` in the bound of the norm `N` of the pair.
 
 For the coefficients of this bound `eq:new-tail` is the case `S + ρ δ` of
 `StepGroup.tsum_newDeviationCoeff_le`, which allows any sizes `S_𝒢 ≤ 3 e^{ν σ(𝒢)} B_𝒢`; for

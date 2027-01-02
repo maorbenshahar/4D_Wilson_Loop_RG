@@ -5194,6 +5194,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.L
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ENNRealExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpDecay
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpScaleSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpScaleTail
