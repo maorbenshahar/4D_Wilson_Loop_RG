@@ -1,14 +1,16 @@
 module
 
 import CoreLean.WilsonLoop.Proof.RecoveryLogBounds
+import CoreLean.WilsonLoop.Proof.RecoveryOfGases
 
 /-!
-# Inputs of the recovery of the step factor: the principal logarithms
+# Inputs of the recovery of the step factor: the principal logarithms and the flat form
 
 ## Main statement
 
 * `exists_isFullyDressedLoop_newLoop_inputs_recovery_logs` groups the two conditions under which
-  the logarithms of the recovery are principal.
+  the logarithms of the recovery are principal, and the two hypotheses of the recovery on the grid
+  and along dilations.
 
 ## References
 
@@ -22,8 +24,10 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 /-- Inputs of [WL] `eq:recover-step`: the conditions `norm_circuitValue_lt` and `abs_im_lt` of
 `LoopFunctional.IsFlatFactorisation`, from bounds of the form of `eq:flat-remainder`,
 `eq:r-flat-remainder` and `lem:coefficients`(i), and the corner isolation and the chord–arc constant
-of the winding circuits.  The smallness of these bounds is a separate input
-(`exists_isFullyDressedLoop_newLoop_inputs_recovery_smallness`). -/
+of the winding circuits.  With them, `LoopFunctional.IsFlatOnGrid` and
+`LoopFunctional.IsFlatOnDilations` from exponential identities, the two flat remainders and the
+limit on each fixed square, which are assumed there.  The smallness of these bounds is a separate
+input (`exists_isFullyDressedLoop_newLoop_inputs_recovery_smallness`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_logs : True := by
   -- "Its isolation is one eighth of its length."
   have _ := @Loop.cornerIsolation_axis
@@ -35,6 +39,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_logs : True := by
   -- The exponent `d (S_μ + S_ν)` of the square ratios.
   have _ := @LoopFunctional.abs_im_axisSum_lt_of_bound
   have _ := @LoopFunctional.abs_im_axisSum_stepMass_lt_of_controlled.{0, 0, 0, 0, 0, 0}
+  -- The factorisation on the sampled squares and the circuits, and along dilations.
+  have _ := @LoopFunctional.isFlatOnGrid_of_gases.{0, 0, 0, 0, 0, 0}
+  have _ := @LoopFunctional.isFlatOnDilations_of_flatRemainder
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
