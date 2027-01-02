@@ -5957,6 +5957,7 @@ public import CoreLean.WilsonLoop.Proof.CommonFlatParent
 public import CoreLean.WilsonLoop.Proof.CommonFlatTerm
 public import CoreLean.WilsonLoop.Proof.CommonGroupProduct
 public import CoreLean.WilsonLoop.Proof.CommonPairMajorant
+public import CoreLean.WilsonLoop.Proof.CommonReferenceGases
 public import CoreLean.WilsonLoop.Proof.CommonTopStep
 public import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 public import CoreLean.WilsonLoop.Proof.ComparisonDecay
