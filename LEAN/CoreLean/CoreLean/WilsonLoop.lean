@@ -6627,6 +6627,7 @@ public import CoreLean.WilsonLoop.Proof.VacuumClusterSums
 public import CoreLean.WilsonLoop.Proof.VacuumPair
 public import CoreLean.WilsonLoop.Proof.WLConstruction
 public import CoreLean.WilsonLoop.Proof.WeightedAmplitudes
+public import CoreLean.WilsonLoop.Proof.WeightedCoverComparison
 public import CoreLean.WilsonLoop.Proof.WilsonConfigurationNumbers
 public import CoreLean.WilsonLoop.Proof.WilsonPartRuns
 public import CoreLean.WilsonLoop.Proof.WilsonReflection
