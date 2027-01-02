@@ -42,6 +42,7 @@ import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.ShiftedCollection
 import CoreLean.WilsonLoop.Proof.StoppedActionData
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
+import CoreLean.WilsonLoop.Proof.StoppedComparison
 import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 import CoreLean.WilsonLoop.Proof.StoppedBoundaryVolume
 import CoreLean.WilsonLoop.Proof.StoppedConstantCoupling
@@ -340,6 +341,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   have _ := @StoppingTerms.Matching.PreservesHistory.youngPairEstimateWith_of_marked
   have _ := @StoppingTerms.trivialPairEstimate_of_rates
+  -- In [WL] `sec:cauchy-proof` use one rate for the trivial pair and all other young
+  -- pairs of the rescaled runs, given the comparisons and the joint geometric bound.
+  have _ := @StoppingTerms.Matching.HasStoppedComparison.estimates
   have _ := @ZeroCouplingSetting.WLConstruction.trivialPairEstimate_historyTerms_iff
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_of_exists_matching
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_iff_exists_matching
