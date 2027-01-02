@@ -54,7 +54,7 @@ plaquettes of `U'` in the layers of the label and its smallness (expected from r
 (expected from Supplement `prop:two-minima` for young terms). -/
 theorem eventually_abs_matched_action_sub_le
     (S : ComparisonScales) {c t b : ℝ}
-    (hc : 0 < c) (ht : 0 ≤ t) (ht' : t < 1) (hb : 0 ≤ b) :
+    (hc : 0 < c) (ht : 0 ≤ t) (ht' : t < 1) (_hb : 0 ≤ b) :
     ∀ᶠ K : ℕ in atTop, ∀ {𝔠 : TubeClass} (R : Tube 𝔠) {x : ℕ → ℝ},
       R.t ≤ K → R.b' ≤ b → R.IsHistory K K x →
       ∀ l : ℕ, l + S.intervalLength K = K →
@@ -74,7 +74,7 @@ theorem eventually_abs_matched_action_sub_le
         |(-(y (l + 1) : ℂ) * action U'.toConfig).re - (-(x l : ℂ) * action U).re| ≤
           (1 + F) * C * ((A.cubeSystem.cellNum n : ℝ) ^ 4 + H.totalVolume i) *
             ((1 + S.intervalLength K) * S.comparisonRate K) := by
-  filter_upwards [S.eventually_abs_action_sub_le hc ht ht' hb] with K hK
+  filter_upwards [S.eventually_abs_action_sub_le hc ht ht'] with K hK
   intro 𝔠 R x hcut hslope hx l hl W W' L n N _ G A B M hshift H i U U' y ε F C hF hC
     hU' hs hεC hδ hdiff
   have hV : 0 ≤ (A.cubeSystem.cellNum n : ℝ) ^ 4 + H.totalVolume i :=
