@@ -92,6 +92,7 @@ the conjugate ones. -/
 theorem IsFlatOnGrid.conj (h : D.IsFlatOnGrid L d p a ζ E) :
     IsFlatOnGrid (fun n C ↦ conj (D n C)) L d p (fun v ↦ conj (a v)) (fun v w ↦ conj (ζ v w))
       (fun n C ↦ conj (E n C)) where
+  toIsFlatOnCircuits := h.toIsFlatOnCircuits.conj
   square μ ν hμν := by
     obtain ⟨e, he, hD⟩ := h.square μ ν hμν
     refine ⟨fun m ↦ conj (e m), ?_, ?_⟩
@@ -99,13 +100,11 @@ theorem IsFlatOnGrid.conj (h : D.IsFlatOnGrid L d p a ζ E) :
     filter_upwards [hD] with m hm
     simpa [squareValue_conj, ← Complex.exp_conj, axisSum, squareCorner, Function.comp_def] using
       (Complex.continuous_conj.tendsto _).comp hm
-  eq_exp_axis := h.isFlatOnCircuits.conj.eq_exp_axis
   abs_im_lt μ ν hμν := by
     have hc : (d : ℂ) * (axisSum (fun v ↦ conj (a v)) μ + axisSum (fun v ↦ conj (a v)) ν) =
         conj ((d : ℂ) * (axisSum a μ + axisSum a ν)) := by simp [axisSum]
     rw [hc, Complex.conj_im, abs_neg]
     exact h.abs_im_lt μ ν hμν
-  norm_circuitValue_lt := h.isFlatOnCircuits.conj.norm_circuitValue_lt
 
 /-- **The flat form along the dilations of the conjugate ratios.** -/
 theorem IsFlatOnDilations.conj [NeZero L] [NeZero p] {C : Loop p}
@@ -175,6 +174,7 @@ theorem IsFlatOnGrid.reversed (h : D.IsFlatOnGrid L d p a ζ E)
       (fun v w ↦ ζ (Loop.flip w) (Loop.flip v)) E.reversed) :
     D.reversed.IsFlatOnGrid L d p (fun v ↦ a (Loop.flip v))
       (fun v w ↦ ζ (Loop.flip w) (Loop.flip v)) E.reversed where
+  toIsFlatOnCircuits := h'
   square μ ν hμν := by
     obtain ⟨e, he, hD⟩ := h.square ν μ hμν.symm
     refine ⟨e, he, hD.mono fun m hm ↦ ?_⟩
@@ -182,9 +182,7 @@ theorem IsFlatOnGrid.reversed (h : D.IsFlatOnGrid L d p a ζ E)
     convert hm using 4
     simp only [axisSum, squareCorner, Loop.flip_mk, Bool.not_true, Bool.not_false]
     ring
-  eq_exp_axis := h'.eq_exp_axis
   abs_im_lt μ ν hμν := by simpa [axisSum, add_comm] using h.abs_im_lt μ ν hμν
-  norm_circuitValue_lt := h'.norm_circuitValue_lt
 
 /-- **The step factor recovered from the reversed ratios on `C` is that recovered from the ratios
 on `C⁻¹`** ([WL] `eq:recover-step`; for the third identity of `eq:reflection-normalisation`).
@@ -209,8 +207,8 @@ theorem IsFlatOnGrid.recoveredStepFactor_reverse [NeZero L] [NeZero p]
     flatExponent_reverse]
 
 /-- **The hypothesis on the reversed ratios can be met**: the reversed exact flat ratios are flat
-on the grid, hence on the circuits (`IsFlatOnGrid.isFlatOnCircuits`), with the coefficients `a(-v)`
-and `ζ(-w, -v)` and no remainder. -/
+on the grid, hence on the circuits (`IsFlatOnGrid.toIsFlatOnCircuits`), with the coefficients
+`a(-v)` and `ζ(-w, -v)` and no remainder. -/
 theorem isFlatOnGrid_reversed_flat [NeZero p] (hL : 2 ≤ L) (hd : 0 < d)
     (ha : ∀ μ ν : Fin 4, μ ≠ ν → |((d : ℂ) * (axisSum a μ + axisSum a ν)).im| < Real.pi) :
     (flat a ζ).reversed.IsFlatOnGrid L d p (fun v ↦ a (Loop.flip v))
