@@ -23,10 +23,11 @@ in its factor `𝒳_M` (Core `lem:marked-activity`), so [WL] `prop:marked-size` 
 * `IsActivitySetting.withMarked_prod`: the setting of the pair of the marked factors.
 * `norm_markedActivity_sub_le`: the difference of the two activities is bounded by the Core
   bound with the supremum of the difference of the two tensor products.
-* `MarkedWord.exists_norm_markedActivity_pair_le`: **[WL] `prop:marked-size` for two tori**,
-  with a common bound `α` of the two activities and `δ` of their difference, and
-  `α + R δ` at most the bound of `eq:marked-size`. `MarkedWord.pairNorm_markedActivity_le`
-  and `MarkedWord.lp_pairNorm_markedActivity_le` give it for `N` and `𝒩`.
+* `MarkedWord.PairTensorEstimates.exists_norm_markedActivity_pair_le` gives a common bound
+  `α` for both activities and a bound `δ` for their difference, with `α + R δ` at most the
+  bound of [WL] `eq:marked-size`. The methods `pairNorm_markedActivity_le` and
+  `lp_pairNorm_markedActivity_le` give the estimates for `N` and `𝒩`. Each result also
+  has a corollary taking the tensor hypotheses separately.
 
 ## Implementation notes
 
@@ -35,8 +36,13 @@ its projections (`activity_activityRestrict_compContinuousMultilinearMap` with `
 and the difference `fst - snd` is the activity of the difference of the two tensor products.
 With `‖Y_i‖, ‖Y'_i‖ ≤ a_i` and `‖Y_i - Y'_i‖ ≤ d_i` the telescoping bound and
 `Finset.prod_add_mul_sum_le_prod_add_mul` give `α + R δ ≤ q ∏ (a_i + R d_i)`: no factor `2`
-is lost. The two tori share the geometry, the operators and the data apart from the marked
-factors.
+is lost.
+
+We assume a common local model for the polymer and its lift. The two settings use the same
+grids, marked word, geometry, pairing, operators, cut-offs, potentials and marked bonds on
+one open parameter set. Only the marked values change. This identification is expected from
+the proof of [WL] `prop:torus-consistency`(iii), using Core `def:fluctuation-activities`,
+`lem:activity-term` and `prop:activity-locality` on the embedded support.
 
 ## References
 
@@ -99,16 +105,13 @@ theorem activity_activityRestrict_compContinuousMultilinearMap
 
 end IsActivityTermConstants
 
-/-- **The data of the second torus** in [WL] `prop:torus-consistency`(iii): the same cut-offs,
-potentials and marked bonds as `D`, with the marked factors `Y`. -/
-@[simps]
+/-- Replace just the marked values in the common local model assumed for the proof of
+[WL] `prop:torus-consistency`(iii). The marked bonds, cut-offs and potentials stay fixed. -/
+@[simps!]
 def FluctuationData.withMarked {T F P ι J : Type*} {E E' : J → Type*}
     (D : FluctuationData T F P ι J E) (Y : (i : J) → P → (T → F) → E' i) :
-    FluctuationData T F P ι J E' where
-  cutoff := D.cutoff
-  potential := D.potential
-  markedBonds := D.markedBonds
-  marked := Y
+    FluctuationData T F P ι J E' :=
+  D.withMarks D.markedBonds Y
 
 section Pair
 
@@ -158,10 +161,10 @@ theorem IsActivitySetting.withMarked_prod
       (h'.norm_marked_le l hl A e) }
 
 /-- **The difference of the marked activities of two tori** ([WL] `prop:torus-consistency`(iii),
-second step): the activity is linear in its factor `𝒳_M` (Core `lem:marked-activity`), so the
-difference of the two activities is the activity of the difference of the two tensor products,
-and Core `lem:marked-activity` bounds it with a bound `δ` of that difference below the threshold
-in the place of the supremum of the tensors. -/
+second step). In the assumed common local model the activity is linear in its factor `𝒳_M`
+(Core `lem:marked-activity`), so the difference of the two activities is the activity of the
+difference of the two tensor products. Core `lem:marked-activity` applies with a bound `δ`
+on this difference below the threshold. -/
 theorem norm_markedActivity_sub_le {M : Finset G.Idx}
     (hc : IsActivityTermConstants.{0} c γf CB cA CA)
     (h : IsActivitySetting K D (PiTensorProduct.tprodL ℂ) ν 𝓛 κ E₀ εV t κ₁ δI M₀ X cA CA)
@@ -224,36 +227,29 @@ namespace MarkedWord
 variable {U : Type*} [DecidableEq U] {w : MarkedWord g J U} {s : Finset J} {p : MarkedScales}
   {κ₁' r r' e : ℝ} {R : ℝ≥0} {B : U → ℝ} {a d : J → ℝ}
 
-/-- **[WL] `prop:marked-size` for two tori** (proof of [WL] `prop:torus-consistency`(iii),
-second step): the two marked activities have a common bound `α`, their difference a bound `δ`,
-and `α + R δ` is at most the bound of `eq:marked-size` with `a_i + R d_i` in the place of the
-group bound. The suprema over the evaluations `l ∈ 𝓛` are taken in `α` and `δ` separately, as
-`eq:pair-norm` requires.
+namespace PairTensorEstimates
 
-That the two tori have the same operators, cut-offs and potentials on `M` is expressed by
-sharing `K`, `O` and `D` apart from its marked factors; it is assumed here (expected from
-`lem:action-two-tori`). The bounds `ha` and `had` of the tensors of the pair are assumed here
-(expected from `lem:tensor-members` for two tori). That `d_i = 0` for a group without members
-(`hmem`) is the sentence of the source "the polymer has no member, and its activity is the same
-on the two tori". -/
-theorem exists_norm_markedActivity_pair_le {M : Finset G.Idx}
-    (hc : IsActivityTermConstants.{0} c γf CB p.cA CA)
-    (h : IsActivitySetting K D (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ p.εV p.t
-      (4 * p.κ) δI p.M X p.cA CA)
-    (h' : IsActivitySetting K (D.withMarked Y) (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ p.εV p.t
-      (4 * p.κ) δI p.M X' p.cA CA)
-    (hO : IsActivityOperatorsOn c K O M (4 * p.κ) 𝓛 γf (p.cA / p.M ^ 4) CB)
-    (hA : IsActivitySumSetting g G K p.κ (4 * p.κ))
-    (hp : p.DataConditions (G.side / g.side)) (hχ : D.IsEvenCutoffs)
-    (hM : IsInternallyMarked (K.markedCover g G) M)
-    (hs : s = marksIn (K.markedCover g G) M)
-    (hY : w.TensorEstimates s K D ν 𝓛 p.t κ₁' r r' e B)
-    (ha0 : ∀ i, 0 ≤ a i) (hd0 : ∀ i, 0 ≤ d i)
-    (ha : ∀ i ∈ s, ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ D.markedBonds i, ν (A b) < p.t) →
-      ‖D.marked i l A‖ ≤ a i ∧ ‖Y i l A‖ ≤ a i ∧ ‖D.marked i l A - Y i l A‖ ≤ d i)
-    (had : ∀ i ∈ s, a i + R * d i ≤ (if w.members i = ∅ then r else r') ^ #(w.parts i) *
-      Real.exp (-(κ₁' - 3) * #(w.cubes i)) * ∏ u ∈ w.members i, B u)
-    (hmem : ∀ i ∈ s, w.members i = ∅ → d i = 0) :
+variable {M : Finset G.Idx}
+  (hpair : w.PairTensorEstimates s K D Y ν 𝓛 p.t κ₁' r r' e B R a d)
+  (hc : IsActivityTermConstants.{0} c γf CB p.cA CA)
+  (h : IsActivitySetting K D (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ p.εV p.t
+    (4 * p.κ) δI p.M X p.cA CA)
+  (h' : IsActivitySetting K (D.withMarked Y) (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ p.εV p.t
+    (4 * p.κ) δI p.M X' p.cA CA)
+  (hO : IsActivityOperatorsOn c K O M (4 * p.κ) 𝓛 γf (p.cA / p.M ^ 4) CB)
+  (hA : IsActivitySumSetting g G K p.κ (4 * p.κ))
+  (hp : p.DataConditions (G.side / g.side)) (hχ : D.IsEvenCutoffs)
+  (hM : IsInternallyMarked (K.markedCover g G) M)
+  (hs : s = marksIn (K.markedCover g G) M)
+
+include hpair hc h h' hO hA hp hχ hM hs
+
+/-- **[WL] `prop:marked-size` for two tori** in the proof of `prop:torus-consistency`(iii).
+In the assumed common local model, the uniform group bounds in `PairTensorEstimates` give
+a common bound `α` for the two marked activities and a bound `δ` for their difference.
+Both bounds hold for every `l ∈ 𝓛`, and `α + R δ` satisfies `eq:marked-size` with the
+member bounds `B`. -/
+theorem exists_norm_markedActivity_pair_le :
     ∃ α δ : ℝ, 0 ≤ α ∧ 0 ≤ δ ∧
       (∀ l ∈ 𝓛, ‖D.markedActivity K c O l M‖ ≤ α ∧
         ‖(D.withMarked Y).markedActivity K c O l M‖ ≤ α ∧
@@ -261,6 +257,7 @@ theorem exists_norm_markedActivity_pair_le {M : Finset G.Idx}
       α + R * δ ≤ w.markedAmplitude s (p.singleAmplitude (G.side / g.side) r e) r r' *
         Real.exp (-(κ₁' - 3 - supportCost (G.side / g.side) p.κ) * w.cubeCount s) *
         Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u := by
+  obtain ⟨hY, ha0, hd0, ha, had, hmem⟩ := hpair
   classical
   subst s
   set s := marksIn (K.markedCover g G) M with hsdef
@@ -328,6 +325,72 @@ theorem exists_norm_markedActivity_pair_le {M : Finset G.Idx}
           -(κ₁' - 3) * w.cubeCount s + supportCost L p.κ * w.cubeCount s by ring, Real.exp_add]
       ring
 
+/-- The bound of [WL] `prop:marked-size` for the pointwise norm `N` of `lem:pair-norm`
+at one evaluation in the assumed common local model. -/
+theorem pairNorm_markedActivity_le (hl : l ∈ 𝓛) :
+    pairNorm ℂ R (D.markedActivity K c O l M, (D.withMarked Y).markedActivity K c O l M) ≤
+      w.markedAmplitude s (p.singleAmplitude (G.side / g.side) r e) r r' *
+        Real.exp (-(κ₁' - 3 - supportCost (G.side / g.side) p.κ) * w.cubeCount s) *
+        Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u := by
+  obtain ⟨α, δ, -, -, hb, hle⟩ :=
+    hpair.exists_norm_markedActivity_pair_le hc h h' hO hA hp hχ hM hs
+  obtain ⟨h₁, h₂, h₃⟩ := hb l hl
+  exact (pairNorm_le_add_mul (𝕜 := ℂ) R h₁ h₂ h₃).trans hle
+
+/-- The bound of [WL] `prop:marked-size` for `𝒩` of `eq:pair-norm` in the assumed common
+local model. Take the two suprema on their own domains and compare along `ε`, where
+`x' (ε z) = x z`. The input difference estimate holds on all of `𝓛`. -/
+theorem lp_pairNorm_markedActivity_le
+    {Z Z' : Type*} {ε : Z → Z'} {x : Z → P} {x' : Z' → P} (hx : ∀ z, x z ∈ 𝓛)
+    (hx' : ∀ z', x' z' ∈ 𝓛) (hxε : ∀ z, x' (ε z) = x z)
+    {f : lp (fun _ : Z ↦ PiTensorProduct ℂ fun i : marksIn (K.markedCover g G) M ↦ E i) ∞}
+    {f' : lp (fun _ : Z' ↦ PiTensorProduct ℂ fun i : marksIn (K.markedCover g G) M ↦ E i) ∞}
+    (hf : ∀ z, f z = D.markedActivity K c O (x z) M)
+    (hf' : ∀ z', f' z' = (D.withMarked Y).markedActivity K c O (x' z') M) :
+    lp.pairNorm ℂ R ε (f, f') ≤
+      w.markedAmplitude s (p.singleAmplitude (G.side / g.side) r e) r r' *
+        Real.exp (-(κ₁' - 3 - supportCost (G.side / g.side) p.κ) * w.cubeCount s) *
+        Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u := by
+  obtain ⟨α, δ, hα, hδ, hb, hle⟩ :=
+    hpair.exists_norm_markedActivity_pair_le hc h h' hO hA hp hχ hM hs
+  refine (lp.pairNorm_le_add_mul ℂ R hα hδ (fun z ↦ ?_) (fun z' ↦ ?_) fun z ↦ ?_).trans hle
+  · exact hf z ▸ (hb _ (hx z)).1
+  · exact hf' z' ▸ (hb _ (hx' z')).2.1
+  · rw [hf, hf', hxε]
+    exact (hb _ (hx z)).2.2
+
+end PairTensorEstimates
+
+/-- [WL] `prop:marked-size` as in `PairTensorEstimates.exists_norm_markedActivity_pair_le`,
+with the tensor hypotheses supplied separately. -/
+theorem exists_norm_markedActivity_pair_le {M : Finset G.Idx}
+    (hc : IsActivityTermConstants.{0} c γf CB p.cA CA)
+    (h : IsActivitySetting K D (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ p.εV p.t
+      (4 * p.κ) δI p.M X p.cA CA)
+    (h' : IsActivitySetting K (D.withMarked Y) (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ p.εV p.t
+      (4 * p.κ) δI p.M X' p.cA CA)
+    (hO : IsActivityOperatorsOn c K O M (4 * p.κ) 𝓛 γf (p.cA / p.M ^ 4) CB)
+    (hA : IsActivitySumSetting g G K p.κ (4 * p.κ))
+    (hp : p.DataConditions (G.side / g.side)) (hχ : D.IsEvenCutoffs)
+    (hM : IsInternallyMarked (K.markedCover g G) M)
+    (hs : s = marksIn (K.markedCover g G) M)
+    (hY : w.TensorEstimates s K D ν 𝓛 p.t κ₁' r r' e B)
+    (ha0 : ∀ i, 0 ≤ a i) (hd0 : ∀ i, 0 ≤ d i)
+    (ha : ∀ i ∈ s, ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ D.markedBonds i, ν (A b) < p.t) →
+      ‖D.marked i l A‖ ≤ a i ∧ ‖Y i l A‖ ≤ a i ∧ ‖D.marked i l A - Y i l A‖ ≤ d i)
+    (had : ∀ i ∈ s, a i + R * d i ≤ (if w.members i = ∅ then r else r') ^ #(w.parts i) *
+      Real.exp (-(κ₁' - 3) * #(w.cubes i)) * ∏ u ∈ w.members i, B u)
+    (hmem : ∀ i ∈ s, w.members i = ∅ → d i = 0) :
+    ∃ α δ : ℝ, 0 ≤ α ∧ 0 ≤ δ ∧
+      (∀ l ∈ 𝓛, ‖D.markedActivity K c O l M‖ ≤ α ∧
+        ‖(D.withMarked Y).markedActivity K c O l M‖ ≤ α ∧
+        ‖D.markedActivity K c O l M - (D.withMarked Y).markedActivity K c O l M‖ ≤ δ) ∧
+      α + R * δ ≤ w.markedAmplitude s (p.singleAmplitude (G.side / g.side) r e) r r' *
+        Real.exp (-(κ₁' - 3 - supportCost (G.side / g.side) p.κ) * w.cubeCount s) *
+        Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u :=
+  PairTensorEstimates.exists_norm_markedActivity_pair_le (.mk hY ha0 hd0 ha had hmem)
+    hc h h' hO hA hp hχ hM hs
+
 /-- **[WL] `prop:marked-size` for two tori in the norm `N`** of `lem:pair-norm` at one evaluation
 `l ∈ 𝓛`, under the hypotheses of `exists_norm_markedActivity_pair_le`. -/
 theorem pairNorm_markedActivity_le {M : Finset G.Idx}
@@ -351,11 +414,9 @@ theorem pairNorm_markedActivity_le {M : Finset G.Idx}
     pairNorm ℂ R (D.markedActivity K c O l M, (D.withMarked Y).markedActivity K c O l M) ≤
       w.markedAmplitude s (p.singleAmplitude (G.side / g.side) r e) r r' *
         Real.exp (-(κ₁' - 3 - supportCost (G.side / g.side) p.κ) * w.cubeCount s) *
-        Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u := by
-  obtain ⟨α, δ, -, -, hb, hle⟩ := exists_norm_markedActivity_pair_le hc h h' hO hA hp hχ hM hs hY
-    ha0 hd0 ha had hmem
-  obtain ⟨h₁, h₂, h₃⟩ := hb l hl
-  exact (pairNorm_le_add_mul (𝕜 := ℂ) R h₁ h₂ h₃).trans hle
+        Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u :=
+  PairTensorEstimates.pairNorm_markedActivity_le (.mk hY ha0 hd0 ha had hmem)
+    hc h h' hO hA hp hχ hM hs hl
 
 /-- **[WL] `prop:marked-size` for two tori in the norm `𝒩`** of `eq:pair-norm`: bounded families
 `f` and `f'` of the marked activities at the evaluations `x z` and `x' z'` of the two tori,
@@ -389,14 +450,9 @@ theorem lp_pairNorm_markedActivity_le {M : Finset G.Idx}
     lp.pairNorm ℂ R ε (f, f') ≤
       w.markedAmplitude s (p.singleAmplitude (G.side / g.side) r e) r r' *
         Real.exp (-(κ₁' - 3 - supportCost (G.side / g.side) p.κ) * w.cubeCount s) *
-        Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u := by
-  obtain ⟨α, δ, hα, hδ, hb, hle⟩ := exists_norm_markedActivity_pair_le hc h h' hO hA hp hχ hM hs hY
-    ha0 hd0 ha had hmem
-  refine (lp.pairNorm_le_add_mul ℂ R hα hδ (fun z ↦ ?_) (fun z' ↦ ?_) fun z ↦ ?_).trans hle
-  · exact hf z ▸ (hb _ (hx z)).1
-  · exact hf' z' ▸ (hb _ (hx' z')).2.1
-  · rw [hf, hf', hxε]
-    exact (hb _ (hx z)).2.2
+        Real.exp (-(p.κ / 360) * #M) * ∏ u ∈ w.touched s, B u :=
+  PairTensorEstimates.lp_pairNorm_markedActivity_le (.mk hY ha0 hd0 ha had hmem)
+    hc h h' hO hA hp hχ hM hs hx hx' hxε hf hf'
 
 end MarkedWord
 
