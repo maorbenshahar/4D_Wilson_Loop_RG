@@ -79,29 +79,39 @@ theorem norm_le_dataSites_sum (hD : WideDom S D) {f : Form0 N (SequenceAverages.
   rw [← hsum, map_sum, dataSites, Finset.sum_image (fun _ _ _ _ he ↦ GridMaps.ef_inj he)]
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum h)
 
-/-- Supplement `prop:data-operators`(iii). A transposed block average of a single
-datum is supported on that block and has norm at most that of the datum for
-unitary transports there. -/
+/-- A transposed block average of a single datum is supported on the block of that datum
+(Supplement `prop:data-operators`(iii)). -/
+theorem support_Qsd_single_subset (z : Fine[S]) (Z : Mat) :
+    Function.support (Qsd S V (Pi.single z Z)) ⊆ ↑(Blk S.toDomSeq (S.toDomSeq.sc z) z) := by
+  refine Function.support_subset_iff'.mpr fun x hx ↦ ?_
+  have hz : bc S.toDomSeq x ≠ z := by
+    rintro rfl
+    exact hx (mem_blk_bc S x)
+  rw [GridMaps.Qsd_apply, Pi.single_eq_of_ne hz, Ad, mul_zero, zero_mul]
+
+/-- A transposed block average of a single datum has norm at most that of the datum, for
+unitary transports to its block (Supplement `prop:data-operators`(iii)). -/
+theorem norm_Qsd_single_le {z : Fine[S]}
+    (hW : ∀ x ∈ Blk S.toDomSeq (S.toDomSeq.sc z) z,
+      (Wf S V z x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ) (Z : Mat) (x : Fine[S]) :
+    ‖Qsd S V (Pi.single z Z) x‖ ≤ ‖Z‖ := by
+  by_cases hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc z) z
+  · rw [GridMaps.Qsd_apply, ← SupportCont.opNorm_Ad_unitary (hW x hx)]
+    by_cases hz : bc S.toDomSeq x = z
+    · rw [hz, Pi.single_eq_same, ← Ad_mul, mul_inv_cancel, Ad_one]
+    · simp [Pi.single_eq_of_ne hz, Ad]
+  · rw [Function.notMem_support.mp (mt (@support_Qsd_single_subset _ _ _ V z Z x) hx), norm_zero]
+    exact norm_nonneg _
+
+/-- Support and norm of a transposed block average of a single datum (Supplement
+`prop:data-operators`(iii)). -/
+@[deprecated "use `support_Qsd_single_subset` and `norm_Qsd_single_le`" (since := "2027-01-02")]
 theorem Qsd_single_bound {z : Fine[S]}
     (hW : ∀ x ∈ Blk S.toDomSeq (S.toDomSeq.sc z) z,
       (Wf S V z x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ) (Z : Mat) :
     Function.support (Qsd S V (Pi.single z Z)) ⊆ ↑(Blk S.toDomSeq (S.toDomSeq.sc z) z) ∧
-      ∀ x, ‖Qsd S V (Pi.single z Z) x‖ ≤ ‖Z‖ := by
-  have off (x) (hx : bc S.toDomSeq x ≠ z) : Qsd S V (Pi.single z Z) x = 0 := by
-    rw [GridMaps.Qsd_apply, Pi.single_eq_of_ne hx]
-    simp [Ad]
-  constructor
-  · intro x hx
-    have he : bc S.toDomSeq x = z := by_contra fun h ↦ hx (off x h)
-    exact he ▸ mem_blk_bc S x
-  intro x
-  by_cases he : bc S.toDomSeq x = z
-  · have hx := mem_blk_bc S x
-    rw [he] at hx
-    rw [GridMaps.Qsd_apply, he, Pi.single_eq_same, ← SupportCont.opNorm_Ad_unitary (hW x hx),
-      ← Ad_mul, mul_inv_cancel, Ad_one]
-  rw [off x he, norm_zero]
-  exact norm_nonneg _
+      ∀ x, ‖Qsd S V (Pi.single z Z) x‖ ≤ ‖Z‖ :=
+  ⟨support_Qsd_single_subset z Z, norm_Qsd_single_le hW Z⟩
 
 /-- The data projection in Supplement `prop:data-operators` acts on a retained
 point input by projecting that datum onto the complexified Lie algebra. -/
@@ -305,7 +315,8 @@ theorem norm_blockSiteOp_single_le (h : HasScalarRunBounds s.fine hG U D r C)
   have hf : Function.support f ⊆ D := by
     intro x hx
     exact by_contra fun hn ↦ hx (GridMaps.Gp_supp s.fine hG _ _ U 1 D g hn)
-  obtain ⟨hg, hnorm⟩ := Qsd_single_bound (V := U) (z := z) (fun x _ ↦ hW z hz' x) (piProj hG Z)
+  have hg : Function.support g ⊆ _ := support_Qsd_single_subset z (piProj hG Z)
+  have hnorm (v) : ‖g v‖ ≤ _ := norm_Qsd_single_le (fun x _ ↦ hW z hz' x) (piProj hG Z) v
   -- The second propagator, followed by the data average and output projection.
   let T := (LinearMap.proj w) ∘ₗ blockSiteCorner hG s.fine D ∘ₗ Qd s.fine U ∘ₗ A
   change ‖T (A (Qsd s.fine U (blockSiteCorner hG s.fine D (Pi.single z Z))))‖ ≤ _
