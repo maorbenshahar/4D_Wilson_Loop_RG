@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.PendingReading
 import CoreLean.WilsonLoop.Proof.CollectedLoopLaw
 import CoreLean.WilsonLoop.Proof.SummedReadingShape
 import CoreLean.WilsonLoop.Proof.SummedRoute
+import CoreLean.WilsonLoop.Proof.SummedStep
 
 /-!
 # Inputs for the route of summed loops
@@ -90,6 +91,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @BoundLoopForm.IsBoundFormOf.isEndpointFormOf.{0, 0}
   have _ := @BoundLoopForm.value_onTerm_congr.{0, 0}
   have _ := @BoundLoopForm.IsBoundFormOf.norm_le.{0, 0}
+  -- [WL] `cor:dressed-every-step`. Iterate collection with forms reading the outer fields.
+  have _ := @TubeSetting.exists_summedReadingDressFor
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
