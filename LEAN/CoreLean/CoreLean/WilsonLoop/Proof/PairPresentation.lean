@@ -220,6 +220,23 @@ theorem Estimate.congr (h : p.Estimate D β d σ)
 
 end
 
+/-- The estimates of [WL] `sec:cauchy-proof` on a pair hold with any larger bounds. -/
+theorem Estimate.mono {D' β' d' σ' : ℝ} (h : p.Estimate D β d σ) (hD : D ≤ D') (hβ : β ≤ β')
+    (hd : d ≤ d') (hσ : σ ≤ σ') : p.Estimate D' β' d' σ' where
+  lf_comparison := by
+    filter_upwards [h.lf_comparison, p.testA_nonneg, p.testB_nonneg, p.restA_nonneg,
+      p.restB_nonneg] with x hx hA hB hA' hB'
+    exact hx.trans (mul_le_mul_of_nonneg_right hD
+      (add_nonneg (mul_nonneg hA hA') (mul_nonneg hB hB')))
+  β_nonneg := h.β_nonneg.trans hβ
+  norm_wordA_le := h.norm_wordA_le.mono fun _ hx h₀ ↦ (hx h₀).trans hβ
+  norm_wordB_le := h.norm_wordB_le.mono fun _ hx h₀ ↦ (hx h₀).trans hβ
+  d_nonneg := h.d_nonneg.trans hd
+  norm_wordB_sub_wordA_le :=
+    h.norm_wordB_sub_wordA_le.mono fun _ hx hA hB ↦ (hx hA hB).trans hd
+  integrable_excess := h.integrable_excess
+  integral_excess_le := h.integral_excess_le.trans hσ
+
 /-- The bound `σ` of the excesses is nonnegative. -/
 theorem Estimate.σ_nonneg (h : p.Estimate D β d σ) : 0 ≤ σ := by
   refine (integral_nonneg_of_ae ?_).trans h.integral_excess_le

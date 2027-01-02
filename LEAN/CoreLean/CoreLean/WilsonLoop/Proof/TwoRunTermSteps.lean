@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryCoarsening
 import CoreLean.WilsonLoop.Proof.HistoryLargeFieldWeight
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
+public import CoreLean.WilsonLoop.Proof.StoppedComparisonsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
 public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 import CoreLean.WilsonLoop.Proof.TwoRunMultiplierTests
@@ -90,6 +91,10 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
 * `exists_eventually_hasHistoryMatching_of_hasDensities`: [WL] `lem:matched-decomposition` for the
   terms with histories (Supplement `S-def:matched-terms`(iii)), by
   `ZeroCouplingSetting.WLConstruction.hasHistoryMatching`.
+* `exists_eventually_hasHistoryPairEstimates_of_hasDensities`: the estimates of the trivial and
+  young pairs at the rate of [WL] `eq:cauchy-sequence`, from the open
+  `exists_eventually_hasStoppedComparisons_of_hasDensities`
+  (`ZeroCouplingSetting.WLConstruction.HasStoppedComparisons.hasHistoryPairEstimates`).
 * `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
   `prop:stopping-shells`, from the four statements on histories
   (`HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds`).
@@ -99,10 +104,11 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
 
 Two statements remain open. Their proofs record the infrastructure built for them.
 
-* `exists_eventually_hasHistoryPairEstimates_of_hasDensities`: [WL] `thm:lf-comparison`,
+* `exists_eventually_hasStoppedComparisons_of_hasDensities`: [WL] `thm:lf-comparison`,
   `prop:stopping-shells`, Supplement `S-prop:dressed-loops-two-runs` on each pair which is young by
   descent, in common variables (any presentation; the physical one of Supplement
-  `S-lem:matched-terms` is the witness in [WL]).
+  `S-lem:matched-terms` is the witness in [WL]), with separate rates for the leading words and
+  the stopping shells.
 * `exists_eventually_hasHistoryTermBounds_of_hasDensities`: a stronger pointwise version of
   [WL] `eq:term-bound` on separate terms, unused in the pair bounds.
 
@@ -234,7 +240,7 @@ theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
 matched group in `lem:carried-differences` and for the frames on the uncovered bonds in
 `prop:dressed-loops-two-runs`.
 
-Cited by `exists_eventually_hasHistoryPairEstimates_of_hasDensities` only. Add here only inputs of
+Cited by `exists_eventually_hasStoppedComparisons_of_hasDensities` only. Add here only inputs of
 the pair estimates; inputs shared with the inductive step go into the `twoRunInputs_*` groups. -/
 theorem pairInputs_matched_groups : True := by
   have _ := @end_adjustment_eq.{0}
@@ -243,52 +249,48 @@ theorem pairInputs_matched_groups : True := by
   have _ := @familyLoopsWord_loop_pull_back.{0, 0, 0, 0}
   trivial
 
-/-- **[WL] `thm:lf-comparison`, `prop:stopping-shells` and Supplement
-`S-prop:dressed-loops-two-runs` on the pairs which are young by descent, for every construction
-with the densities of the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd
-`L ≥ L₀(Λ_*)` there is a threshold of the constants such that for all constants with the conditions
-of [WL] beyond it there is a coefficient `b ≥ 2` of the history factors (`b = C_w + 1` in [WL], with
-the constant `C_w ≥ 1` of `eq:attached-weight`) such that every construction of [WL] with these
-constants, a small bound `γ_♯`, a small `γ` and the densities of the Core has the estimates of the
-young pairs of its two runs
-(`ZeroCouplingSetting.WLConstruction.HasHistoryPairEstimates`): for every ensemble `𝒞` with
-admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` there are exponents of the comparison and constants
-`C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large, each run divided by a constant, the
-all-small-field pair of the labelled terms and every other pair of the terms with histories which is
-young at the depth `⌊H/2⌋`, for the matchings which keep the histories, have presentations in common
-variables (`StoppingTerms.PairPresentation`; any presentation will do, the witness in [WL] being the
-physical one of Supplement `S-lem:matched-terms`) with `eq:lf-comparison`, the bound of the words
-(`lem:term-bound`), the bound of their difference (`S-prop:dressed-loops-two-runs`) and the
-excesses of `eq:three-piece` (`thm:lf-comparison`; `prop:stopping-shells` with `lem:soft-shells`
-for `ℓ₀`), at the rate `C a_K` relative to the history factors `e^{b P}`.
+/-- **The estimates at the stopping step on the pairs which are young by descent, for every
+construction with the densities of the Core** ([WL] `thm:lf-comparison`, `lem:term-bound`,
+`prop:stopping-shells`, `eq:leading-word-difference`; Supplement `prop:two-run-stopping`,
+`prop:dressed-loops-two-runs`). This is open. For a simple group, every `Λ_* ≥ 2` and every odd
+`L ≥ L₀(Λ_*)`, beyond a threshold of the constants there is a coefficient `C_w ≥ 1` of the history
+volumes (`eq:attached-weight`) such that every construction with these constants, a small bound
+`γ_♯`, a small `γ`, the densities of the Core and the numbers `p` has the stopped comparisons of
+its two runs (`ZeroCouplingSetting.WLConstruction.HasStoppedComparisons`).
 
-The births and the history volumes are read by descent, through the relics of the second class, as
-in [WL] (the birth scale before `eq:young-old`).  More pairs are young by their labels, which
-forget the relics; [WL] has no estimate of the additional ones, and none is asserted here.  They are
-old pairs of `lem:old-component` (`exists_eventually_hasPairBounds_of_hasDensities`).
+For every ensemble with admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` the scales and all
+constants are fixed before the cutoff. For all large cutoffs and every matching of the terms
+with histories which keeps the histories, each run divided by a constant, it asks for
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`, for both runs.  The constant `b` may depend on them, as
-`C_w` does, and Core `lem:inner-mean` uses `K_m` in the range of `γ`.
+* the comparison of the densities and the two bounds of the words on every young pair, the
+  trivial one included, in some common variables;
+* the excess of the trivial pair at the rate `b^{(S)}_K`. In the proof of `prop:stopping-shells`
+  the shell of each run is bounded relative to the trivial mass of that run, before taking
+  quotients;
+* the sum of the other excesses with weight `e^{C_w P}`.
 
-[WL] bounds the geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K`
-(`eq:stopping-shells`) by `C ρ^K` (`Ensemble.leadingWordRate_add_stoppingShellRate_le`); with the
-constant of run B kept, the difference of the constant exponents, at most `C x^W_K` (Supplement
-`S-eq:loop-numbers`), enters the bound of the difference of the words
-(`Proof/TwoRunTermEstimates.lean`). -/
-theorem exists_eventually_hasHistoryPairEstimates_of_hasDensities (G : GaugeGroup N)
+The errors `λ_K` and `b^{(S)}_K` keep their own rates in the cutoff.
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities` compares them with one geometric
+sequence and is proved from this statement.
+
+A proof still needs the densities and the summed words as integrals over the physical variables of
+Supplement `lem:matched-terms`, and the shells of the stopping test and of the earlier tests, all
+with these constants. `HasDensities` does not state that the regular terms are independent of the
+torus (`thm:densities`(ii), `lem:infinite-volume`(ii)), which the comparison of regular terms uses
+(module docstring).
+
+The numbers `s` and `M₀` of the box and the coefficients `β^c` are not assumed to be the same for
+the two runs; [WL] `lem:shared-parameters` has one choice of them. -/
+theorem exists_eventually_hasStoppedComparisons_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦ ∃ b : ℝ, 2 ≤ b ∧
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
       P.ForallWLConstructionsBelow T C eMc O Hc
         (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
-        (·.HasHistoryPairEstimates Λstar b) := by
+        (·.HasStoppedComparisons Λstar Cw) := by
   have := hsimple.neZero
-  -- The geometric terms `λ_K` and `b^{(S)}_K` of [WL] eq:cauchy-sequence are at most `C ρ^K`.
-  have _ := @Ensemble.leadingWordRate_add_stoppingShellRate_le
   -- The shell of the stopping tests of `ℓ₀` in each run (prop:stopping-shells): a uniform
   -- difference `q` of the tests costs `q` times the sharp mass bound.
   have _ := @TrivialTermPresentation.abs_mass_sub_and_norm_numerator_sub_le.{0}
@@ -566,6 +568,59 @@ theorem exists_eventually_hasHistoryPairEstimates_of_hasDensities (G : GaugeGrou
   have _ := @IsWalkStep.isWalkGeometry
   sorry
 
+/-- **[WL] `thm:lf-comparison`, `prop:stopping-shells` and Supplement
+`S-prop:dressed-loops-two-runs` on the pairs which are young by descent, for every construction
+with the densities of the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd
+`L ≥ L₀(Λ_*)` there is a threshold of the constants such that for all constants with the conditions
+of [WL] beyond it there is a coefficient `b ≥ 2` of the history factors (`b = C_w + 1` in [WL], with
+the constant `C_w ≥ 1` of `eq:attached-weight`) such that every construction of [WL] with these
+constants, a small bound `γ_♯`, a small `γ` and the densities of the Core has the estimates of the
+young pairs of its two runs
+(`ZeroCouplingSetting.WLConstruction.HasHistoryPairEstimates`): for every ensemble `𝒞` with
+admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` there are exponents of the comparison and constants
+`C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large, each run divided by a constant, the
+all-small-field pair of the labelled terms and every other pair of the terms with histories which is
+young at the depth `⌊H/2⌋`, for the matchings which keep the histories, have presentations in common
+variables (`StoppingTerms.PairPresentation`; any presentation will do, the witness in [WL] being the
+physical one of Supplement `S-lem:matched-terms`) with `eq:lf-comparison`, the bound of the words
+(`lem:term-bound`), the bound of their difference (`S-prop:dressed-loops-two-runs`) and the
+excesses of `eq:three-piece` (`thm:lf-comparison`; `prop:stopping-shells` with `lem:soft-shells`
+for `ℓ₀`), at the rate `C a_K` relative to the history factors `e^{b P}`.
+
+The births and the history volumes are read by descent, through the relics of the second class, as
+in [WL] (the birth scale before `eq:young-old`).  More pairs are young by their labels, which
+forget the relics; [WL] has no estimate of the additional ones, and none is asserted here.  They are
+old pairs of `lem:old-component` (`exists_eventually_hasPairBounds_of_hasDensities`).
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`, for both runs.  The constant `b` may depend on them, as
+`C_w` does, and Core `lem:inner-mean` uses `K_m` in the range of `γ`.
+
+[WL] bounds the geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K`
+(`eq:stopping-shells`) by `C ρ^K` (`Ensemble.leadingWordRate_add_stoppingShellRate_le`); with the
+constant of run B kept, the difference of the constant exponents, at most `C x^W_K` (Supplement
+`S-eq:loop-numbers`), enters the bound of the difference of the words
+(`Proof/TwoRunTermEstimates.lean`). -/
+theorem exists_eventually_hasHistoryPairEstimates_of_hasDensities (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦ ∃ b : ℝ, 2 ≤ b ∧
+      P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
+        (·.HasHistoryPairEstimates Λstar b) := by
+  have := hsimple.neZero
+  have hL₁ : 1 < (L : ℝ) :=
+    lt_of_lt_of_le (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
+  refine (exists_eventually_hasStoppedComparisons_of_hasDensities G hsimple Λstar L hΛ hOdd
+    hL).mono fun _ _ _ _ _ _ _ _ _ ⟨Cw, hCw, h⟩ ↦ ⟨Cw + 1, by linarith, h.mono fun w _ hw ↦ ?_⟩
+  exact hw.hasHistoryPairEstimates hL₁ (zero_le_one.trans hCw)
+    (ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff.2
+      ⟨w.hasShiftedLabels Λstar, w.hasUnshiftedLabels Λstar⟩)
+    (w.hasHistoryMatching Λstar)
+
 /-- **[WL] `lem:matched-decomposition` for the terms with histories, for every construction with the
 densities of the Core** (Supplement `S-def:matched-terms`(iii), `S-lem:matched-terms`).  For a
 simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such
@@ -677,7 +732,8 @@ numerators include all contributions with the same label in the first indexing o
 
 Following [WL] `sec:cauchy-proof`, match terms by history inside each pair of labels
 (`exists_eventually_hasHistoryMatching_of_hasDensities`). The estimates on pairs young by
-descent rest on the open `exists_eventually_hasHistoryPairEstimates_of_hasDensities`
+descent (`exists_eventually_hasHistoryPairEstimates_of_hasDensities`) rest on the open
+`exists_eventually_hasStoppedComparisons_of_hasDensities`
 (`thm:lf-comparison`, `prop:stopping-shells`, Supplement `S-prop:dressed-loops-two-runs`).
 To remove old histories by `lem:old-component`, combine two estimates.
 

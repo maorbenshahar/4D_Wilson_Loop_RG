@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.Proof.StoppedDensityRate
 * `StoppingTerms.Matching.HasStoppedComparison.estimates` combines them at the rate of
   [WL] `eq:cauchy-sequence`, using a joint geometric bound on the leading word error
   and the stopping shell.
+* `StoppingTerms.Matching.HasStoppedComparison.mono` enlarges the constants.
 
 ## Implementation notes
 
@@ -65,7 +66,11 @@ inputs assumed here.
   and the bound on the weighted sum expected from [WL] `thm:lf-comparison`.
 
 The history volume is that of `H` in run A ([WL] `eq:history-quantities`). The
-presentation may be chosen separately for each young pair. -/
+presentation may be chosen separately for each young pair.
+
+At one cutoff the constants can be taken large enough for many pairs of runs. The content
+is that they can be fixed before the cutoff and the matching, as in
+`ZeroCouplingSetting.WLConstruction.HasStoppedComparisons`. -/
 def HasStoppedComparison (M : A.Matching B) (H : A.ComponentHistory)
     (S : ComparisonScales) (K : ℕ) (c C V b Cw lam r : ℝ) : Prop :=
   ∃ σ : A.expansion.Index → ℝ,
@@ -81,6 +86,35 @@ def HasStoppedComparison (M : A.Matching B) (H : A.ComponentHistory)
       (fun j ↦ H.historyWeight Cw j * σ j) i ≤
         C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K) *
           (A.totalMass + B.totalMass)
+
+/-- The comparison of [WL] `sec:cauchy-proof` at a fixed cutoff holds with a smaller decay
+rate `c'` and with larger constants and errors, so estimates with different constants can
+be combined. The coefficient `Cw` of the history volumes is kept. -/
+theorem HasStoppedComparison.mono
+    {M : A.Matching B} {H : A.ComponentHistory} {S : ComparisonScales} {K : ℕ}
+    {c c' C C' V V' b b' Cw lam lam' r r' : ℝ}
+    (h : M.HasStoppedComparison H S K c C V b Cw lam r)
+    (hC : 0 ≤ C) (hV : 0 ≤ V) (hlam : 0 ≤ lam) (hc : c' ≤ c) (hCC : C ≤ C') (hVV : V ≤ V')
+    (hb : b ≤ b') (hll : lam ≤ lam') (hr : r ≤ r') :
+    M.HasStoppedComparison H S K c' C' V' b' Cw lam' r' := by
+  obtain ⟨σ, hp, hσ, hs, ht⟩ := h
+  have hC' := hC.trans hCC
+  have hV' := hV.trans hVV
+  have hZ := add_nonneg A.totalMass_nonneg B.totalMass_nonneg
+  have hx := S.loopNumber_nonneg K
+  have hw := S.comparisonRate_nonneg K
+  have hexp : Real.exp (-(c * S.intervalLength K)) ≤ Real.exp (-(c' * S.intervalLength K)) := by
+    gcongr
+  have hrate : S.stoppedDensityRate c K ≤ S.stoppedDensityRate c' K := by
+    unfold ComparisonScales.stoppedDensityRate
+    gcongr
+  have hrate₀ := S.stoppedDensityRate_nonneg c K
+  refine ⟨σ, fun i hi ↦ ?_, hσ.trans (mul_le_mul_of_nonneg_right hr hZ), hs, ht.trans ?_⟩
+  · obtain ⟨p, he⟩ := hp i hi
+    have hP := H.totalVolume_nonneg i
+    have hW := (H.historyWeight_pos Cw i).le
+    exact ⟨p, he.mono (by gcongr) (by gcongr) (by gcongr) le_rfl⟩
+  · gcongr
 
 /-- The trivial pair and all other young pairs have the same rate in [WL]
 `sec:cauchy-proof`, with history coefficient `Cw + 1` for the nontrivial ones.
