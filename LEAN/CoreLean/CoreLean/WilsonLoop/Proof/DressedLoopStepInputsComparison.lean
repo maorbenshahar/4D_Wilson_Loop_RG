@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
 import CoreLean.WilsonLoop.Proof.PairMixedShells
 import CoreLean.WilsonLoop.Proof.PairSoftShells
+import CoreLean.WilsonLoop.Proof.SoftShellHaar
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
 import CoreLean.WilsonLoop.Proof.BoundaryFirstRate
@@ -408,6 +409,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- use the rescaled lower bound of `eq:trivial-term-lower` separately for each run.
   have _ := @CoreTerm.IsDensityTerm.toMeasure_le_of_noLargeFields
   have _ := @exists_sharp_majorant_of_tested_measure_le.{0}
+  -- For `prop:stopping-shells`, a fixed Haar ball gives one exponent before the cutoff
+  -- for both sharp majorants of the trivial pair, given the rescaled bounds above.
+  have _ := @StoppingTerms.exists_hasSoftShell_of_haar_ball
   have _ := @ComparisonScales.eventually_sum_test_cost_le.{0}
   -- For `thm:lf-comparison`, count the tests over the cubes of the history by descent and add
   -- those of the stopping order. The assignment of the tests to the cubes is a hypothesis.
