@@ -100,6 +100,9 @@ Cited by `twoRunInputs_stopped_word`. -/
 theorem twoRunInputs_comparison_weights : True := by
   -- Supplement `eq:coupling-backward` from the individual coefficient comparisons.
   have _ := @ZeroCouplingSetting.WLConstruction.abs_invSq_succ_sub_le_sum
+  -- Supplement `eq:affine-two-runs` for both families, from the comparison of the coefficients
+  -- `β^c` of the two runs, which no statement provides yet.
+  have _ := @ZeroCouplingSetting.WLConstruction.HasSecondCoeffComparison.abs_flowCoeff_succ_sub_le
   -- The numerical hypotheses of `uniform_comparison` from `eq:coupling-smallness`, at the
   -- reference couplings of a tube and at the rate `w`.
   have _ := @exists_comparisonWeight_strict_bound
