@@ -119,7 +119,7 @@ theorem nextRetainedMarks_eq_trivial_of_not_subset {ϱ : Density C G n}
     (hq : ¬ q.sites ⊆ ((𝔇.next f hk raw a).term j).label.Z (n + 1)) :
     𝔇.nextRetainedMarks f hk raw kept a j q = .trivial := by
   obtain ⟨i, r, ρ⟩ := j
-  rw [nextRetainedMarks_mk]
+  erw [nextRetainedMarks_mk]
   exact Density.retainedMark_eq_trivial_of_not_subset (r, ρ)
     (Density.markedOldComponents_subset i.1)
     (Density.stepOptIndex_eq_trivial_of_not_subset .historyMark hm a (𝔇.stepData f hk) i.1)

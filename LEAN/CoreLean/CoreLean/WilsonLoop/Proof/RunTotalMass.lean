@@ -167,8 +167,9 @@ theorem totalMass_next_of_eq_zero (ha : a = 0) {σ : ϱ.StepData 𝔇.c hk}
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s) :
     (𝔇.next f hk 𝔥 a).totalMass = ϱ.totalMass := by
   subst ha
-  have e : 𝔇.fresh f hk 0 = ϱ.step σ := by
-    rw [𝔇.fresh_of_stepData_eq_some hσ, Density.mulFactor_zero]
+  have e : (𝔇.fresh f hk 0).totalMass = (ϱ.step σ).totalMass := by
+    rw [𝔇.fresh_zero, hσ]
+    rfl
   rw [𝔇.totalMass_next hpos hD hS h, e, ← Density.toMeasure_apply_univ_eq_totalMass,
     ← Density.toMeasure_apply_univ_eq_totalMass]
   exact hhyp.toMeasure_step_apply_univ hpos

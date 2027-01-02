@@ -269,7 +269,7 @@ factor is one at every step and `ϱ^h_j` is the density of the construction"): t
 theorem fresh_historyDensity_of_isFlow (n : ℕ) (h : n + 1 ≤ S.k)
     (hx : x (n + 1) = x n - β n x) :
     𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h (historyCoeff β x n) =
-      (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).stepOpt
+      (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).stepOptWithFluct
         (𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h) := by
   rw [(historyCoeff_eq_zero_iff β x n).2 hx]
   exact 𝔇.fresh_zero _ h
@@ -398,11 +398,10 @@ theorem carriedLoop_succ (n : ℕ) (h : n + 1 ≤ S.k)
         (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le h)) (historyCoeff β x n) p y :=
   rfl
 
-/-- **The density on which the operation acts to give `N_{n+1}` is `F_{n+1} T N_n`** ([WL]
-`eq:numerator-integral`, `eq:carried-step`; `RunData.fresh_mulIntegrand`): the step of `N_n` made
-with the step data `σ` of `ϱ^h_n` (`Density.StepData.mulIntegrand`) and the factor `F_{n+1}` are
-`F_{n+1} T ϱ^h_n` with the factor which the step carries, for a bounded carried loop under the
-hypotheses with which the step carries a factor (`Density.StepData.FactorHyp`). -/
+/-- **The numerator before recording the outer field** ([WL] `eq:numerator-integral`,
+`eq:carried-step`, Core `lem:step-term`). With the step data of the history and a bounded
+carried loop, `F_{n+1} T N_n` equals the unrecorded step with the carried factor
+(`RunData.fresh_mulIntegrand`). Recording preserves its expansion. -/
 theorem mulFactor_step_numeratorDensity (n : ℕ) (h : n + 1 ≤ S.k)
     {σ : (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).StepData 𝔇.c h}
     (hσ : 𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h = some σ)
@@ -410,7 +409,8 @@ theorem mulFactor_step_numeratorDensity (n : ℕ) (h : n + 1 ≤ S.k)
     (hWb : ∀ i, ∃ B, ∀ y, ‖S.carriedLoop 𝔇 β x W hW n (Nat.le_of_succ_le h) i y‖ ≤ B) (a : ℝ) :
     ((S.numeratorDensity 𝔇 β x W hW n (Nat.le_of_succ_le h)).step
         (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n _))).mulFactor a =
-      (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h a).mulIntegrand
+      (((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).stepOpt
+        (𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h)).mulFactor a).mulIntegrand
         (Density.stepOptFactor (S.carriedLoop 𝔇 β x W hW n (Nat.le_of_succ_le h)) _)
         (Density.measurable_stepOptFactor _ _) :=
   𝔇.fresh_mulIntegrand hσ hσh (S.isPositive_historyDensity 𝔇 β x n _)
@@ -418,7 +418,7 @@ theorem mulFactor_step_numeratorDensity (n : ℕ) (h : n + 1 ≤ S.k)
 
 /-- **`N_{n+1} = 𝐑 F_{n+1} T N_n`** ([WL] `eq:numerator-integral`, `prop:step-identity`,
 `eq:carried-step`; Supplement `S-prop:ensemble-operation`): as complex measures, the numerator of
-the order `n + 1` is the image of `F_{n+1} T N_n` (`mulFactor_step_numeratorDensity`) under the
+the order `n + 1` is the image of `F_{n+1} T N_n` with its outer field recorded under the
 operation, made with the integrals over the old fields of the terms of `F_{n+1} T ϱ^h_n`
 (`RunData.nextMul`), if these are terms of a fresh density (`Density.IsIntegratedOutSetting`;
 `RunData.complexIntegral_nextMul`; `ϱ^h_n` is positive, `isPositive_historyDensity`). -/

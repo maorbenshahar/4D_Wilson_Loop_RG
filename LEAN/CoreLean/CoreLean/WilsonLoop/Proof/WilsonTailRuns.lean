@@ -136,8 +136,8 @@ theorem layerPlaquettesLE_of_isTestedOperationField {S : PC.TubeSetting}
   obtain ⟨i, rfl⟩ := ht
   exact layerPlaquettesLE_of_chainNewMember_fresh hR hop hP hx hn hnum ⟨i, rfl⟩ hy hρ
     hVn.eqOffTreatedBoxes hVn.operationTestsPass (CoreTerm.labelTest_newData_ne_zero hρ
-      (Density.hasAveragedData_term_mulFactor_stepOpt
-        (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) _ _ i)
+      (𝔇.hasAveragedData_term_fresh (f := S.historyForm 𝔇 β x n hn.le) (hk := hn)
+        (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) (historyCoeff β x n) i)
       (S.hasHistorySupport_fresh_historyDensity 𝔇 β x hR hop hx hn hnum i)
       ((Density.hasBoxTests_term_stepOpt _ _ i).mulFactor _) (left_ne_zero_of_mul hy')
       hVn.eqOffTreatedBoxes hVn.componentTest_ne_zero _) hU
@@ -190,8 +190,8 @@ theorem exists_hasWilsonTailTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   have hbox : ((S.historyFresh 𝔇 β x hn).term i).HasBoxTests 𝔇.c
       (𝔇.op (n + 1)).toOperationParams := (Density.hasBoxTests_term_stepOpt _ _ i).mulFactor _
   have havg : ((S.historyFresh 𝔇 β x hn).term i).HasAveragedData 𝔇.c.cubeTest.hr :=
-    Density.hasAveragedData_term_mulFactor_stepOpt
-      (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) _ _ i
+    𝔇.hasAveragedData_term_fresh (f := S.historyForm 𝔇 β x n hn.le) (hk := hn)
+      (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) (historyCoeff β x n) i
   have hε : 2 * (𝔇.op (n + 1)).aStar ≤ C₀ * (𝔇.op (n + 1)).aStar :=
     mul_le_mul_of_nonneg_right (by linarith) ha.le
   have hsmall := (hN.isChainDataNumbers (n + 1) hn hle hle le_rfl).isSmall
@@ -300,8 +300,8 @@ theorem HasWilsonPartTerms.exists_hasWilsonTailAtComponents_smul
   refine ⟨z, v, W₀, ε, ε', hε, hε', h _ ?_⟩
   obtain ⟨i, rfl⟩ := ht
   exact DensityTerm.ComponentForm.ROperationData.isTestedOperationField_smul rfl hρ hD
-    (Density.hasAveragedData_term_mulFactor_stepOpt
-      (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) _ _ i) hy hb
+    (𝔇.hasAveragedData_term_fresh (f := S.historyForm 𝔇 β x n hn.le) (hk := hn)
+      (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) (historyCoeff β x n) i) hy hb
 
 end Combined
 

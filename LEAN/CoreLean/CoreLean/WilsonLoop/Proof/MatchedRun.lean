@@ -13,11 +13,8 @@ Matching here compares a history with the summed run on the same torus. In [WL]
 `lem:matched-decomposition` the two runs match terms at shared scales on shifted tori.
 
 The recorded laws agree at order zero for an `IsWL` run. At positive orders the history
-still has `A' = 0` (`RunData.outerVariables_run_eq_zero`, `RunData.fluct_run_eq_zero`).
-At keys with untreated collar components this omission is expected to change the label
-masses relative to the Core (`def:step-operation`, `lem:step-term`). Unequal label masses
-preclude matching for finite masses. No proved result may assume matching at positive
-orders until the history records the outer variable `A'^out`.
+records the outer variable of Core `lem:step-term`. Equality of laws after summing the
+first-class choices remains to be proved.
 
 ## Main definitions
 
@@ -87,11 +84,8 @@ summing by label and retained marks (Core `thm:r-operation`(i), `eq:r-exponentia
 The conditions on `R` in [WL] `thm:densities` are separate, in `HistoryRun.IsWL`.
 
 For an `IsWL` run the law agrees at order zero (`HistoryRun.IsWL.sameRecordedLaw_zero`).
-At positive orders the history has `A' = 0` (`RunData.outerVariables_run_eq_zero`).
-At keys with untreated collar components the missing outer variable is expected to give
-different label masses from the Core's run (`lem:step-term`), ruling out matching.
-Do not assume this predicate in proofs at positive orders until the history records
-`A'^out`. -/
+At positive orders the integral identities of Core `thm:r-operation` for functions of
+the block field alone do not supply the step hypothesis of `isMatchedRun_of_step`. -/
 def IsMatchedRun (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
     (R : S.HistoryRun G) : Prop :=
   ∀ n (hn : n ≤ S.k), (S.markedHistory 𝔇 β x n hn).SameRecordedLaw (fun _ _ ↦ 1)

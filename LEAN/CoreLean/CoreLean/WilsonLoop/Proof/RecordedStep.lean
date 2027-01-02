@@ -1,7 +1,14 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
-public import CoreLean.WilsonLoop.Proof.OuterReading
+public import CoreLean.WilsonLoop.Core.AveragedData
+public import CoreLean.WilsonLoop.Core.CarriedFactor
+public import CoreLean.WilsonLoop.Core.ComponentLocality
+public import CoreLean.WilsonLoop.Core.ConstructionROperation
+public import CoreLean.WilsonLoop.Core.MarkedOldComponents
+public import CoreLean.WilsonLoop.Core.StepTermComponentForm
+public import CoreLean.WilsonLoop.Core.LabelValue
+public import CoreLean.WilsonLoop.Core.StepState
+public import CoreLean.WilsonLoop.Proof.DressedFormTransfer
 
 /-!
 # Recording the outer fields of a step — [WL] `def:construction`
@@ -21,7 +28,7 @@ recording. The operation that follows reads the record in the tests of the stage
 
 ## Implementation notes
 
-The step uses `CoreTerm.stepFluct` on the same fields as `RunData.fresh`. We keep the
+The step uses `CoreTerm.stepFluct` on the fields of `Density.stepOpt`. We keep the
 component forms of the raw terms. Their splitting groups the old fields and the new
 outer variables by component. The cut is made only after integrating out the first class.
 
@@ -34,17 +41,76 @@ outer variables by component. The cut is made only after integrating out the fir
 @[expose] public section
 
 open MeasureTheory
+open scoped ENNReal
 
 noncomputable section
 
 namespace CoreLean.WilsonLoop
+
+section Label
+
+variable {N : ℕ} {C : CubeSystem} {n : ℕ}
+
+/-- Cut the stored fields to the outer bonds of the label ([WL] `sec:collar-groups`).
+At index `1 ≤ i ≤ n` keep the bonds with at least one end outside `Λᵢ`. The step field
+itself is extended by zero off the bonds of the step by `CoreTerm.fluctForm`. -/
+def Label.outerFluct (ℓ : Label C n) (A : ScaleForms N C.size) : ScaleForms N C.size :=
+  fun i μ x ↦ if (1 ≤ i ∧ i ≤ n) ∧ ¬ (x ∈ ℓ.Λ i ∧ x + C.L ^ (i - 1) • unit _ μ ∈ ℓ.Λ i)
+    then A i μ x else 0
+
+/-- Cutting to the bonds of [WL] `sec:collar-groups` is measurable for a fixed label. -/
+theorem Label.measurable_outerFluct (ℓ : Label C n) :
+    Measurable (ℓ.outerFluct : ScaleForms N C.size → ScaleForms N C.size) := by
+  refine Measurable.of_eval fun i ↦ Measurable.of_eval fun μ ↦ Measurable.of_eval fun x ↦ ?_
+  unfold Label.outerFluct
+  split_ifs
+  · fun_prop
+  · exact measurable_const
+
+/-- On the label without large fields every bond is cut ([WL] `sec:collar-groups`). -/
+theorem Label.outerFluct_eq_zero (ℓ : Label C n) (h : ℓ = Label.top C n ℓ.ord_le)
+    (A : ScaleForms N C.size) : ℓ.outerFluct A = 0 := by
+  funext i μ x
+  refine ite_eq_right fun ⟨hi, hx⟩ ↦ hx ?_
+  rw [Label.eq_top_iff.1 h i hi.2]
+  exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
+
+end Label
+
+section Density
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
+variable {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.k}
+
+/-- On the new terms of Core `def:step-operation`, read the old coordinates at the base
+point and record the outer variable of the step at index `n + 1`. This is the update
+of `CoreTerm.stepFluct` with an arbitrary previous reading. -/
+def Density.stepOptReading (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size) :
+    (σ : Option (ϱ.StepData c hk)) → (p : (ϱ.stepOpt σ).Index) →
+      ((ϱ.stepOpt σ).term p).Field → ScaleForms N C.size
+  | none => fun p ↦ p.elim
+  | some σ => fun p (y : (ϱ.term p.1).stepTermField c (σ.componentForm p.1) (σ.setting p.1)
+        p.2.region p.2.R p.2.newΛ) ↦
+      Function.update (A p.1 ((ϱ.term p.1).stepTermBase c (σ.componentForm p.1) (σ.setting p.1)
+        p.2.region p.2.R p.2.newΛ y)) (n + 1) (CoreTerm.fluctForm hk _ (CoreTerm.stepTermAout y))
+
+/-- The update of the outer fields in Core `def:step-operation` preserves measurability. -/
+theorem Density.measurable_stepOptReading {A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size}
+    (hA : ∀ i, Measurable (A i)) (σ : Option (ϱ.StepData c hk)) :
+    ∀ p, Measurable (Density.stepOptReading A σ p) :=
+  Density.forall_stepOpt (p := fun σ p ↦ Measurable (Density.stepOptReading A σ p)) fun σ _ p ↦
+    (measurable_update' (a := n + 1) (X := fun _ ↦ Form1 N C.size)).comp
+      (((hA p.1).comp ((ϱ.term p.1).measurable_stepTermBase c (σ.componentForm p.1)
+        (σ.setting p.1) p.2.region p.2.R p.2.newΛ)).prodMk
+        ((CoreTerm.measurable_fluctForm hk _).comp CoreTerm.measurable_stepTermAout))
+
+end Density
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {n : ℕ}
 
 namespace Density
 
 /-- Record measurable fluctuation fields on the terms of Core `lem:step-term`. -/
-def withFluct (ϱ : Density C G n) (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size)
+abbrev withFluct (ϱ : Density C G n) (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size)
     (hA : ∀ i, Measurable (A i)) : Density C G n where
   Index := ϱ.Index
   term i := (ϱ.term i).withFluct (A i) (hA i)
@@ -111,6 +177,11 @@ theorem measurable_stepOptFluct (σ : Option (ϱ.StepData c hk)) :
     ∀ p, Measurable (ϱ.stepOptFluct σ p) :=
   forall_stepOpt (p := fun σ p ↦ Measurable (ϱ.stepOptFluct σ p)) fun _ _ _ ↦
     CoreTerm.measurable_stepFluct
+
+/-- The step of Core `lem:step-term` with its outer field, or the empty density when
+there are no step data. Packaging the update lets us substitute the optional data. -/
+abbrev stepOptWithFluct (ϱ : Density C G n) (σ : Option (ϱ.StepData c hk)) : Density C G (n + 1) :=
+  (ϱ.stepOpt σ).withFluct (ϱ.stepOptFluct σ) (measurable_stepOptFluct σ)
 
 section Reading
 
@@ -281,14 +352,88 @@ theorem DensityTerm.ComponentForm.ComponentLocal.outerFluct {t : CoreTerm C G n}
   simp only [Scales.latticeForm_apply hj, Label.outerFluct] at he ⊢
   rw [he]
 
+/-! ### The run of the operations -/
+
+variable (C G) in
+/-- **The data of a run of the construction on a cube system** (Core, `thm:inductive`; [WL]
+`def:construction`): the constants of the densities, the constants `δ̄_j` of
+`prop:history-regular`, the numbers `O` of `lem:old-tests` and the factor `K_m` of the second
+threshold `ϑ_n / K_m` of `def:step-regions`(vi) (with which the step data are chosen,
+`RunData.stepData`), and the condition `L ≥ 28` of the operation.  The data of the `𝐑`-operation
+of every order (depth, width, thresholds `δ'_j`, `β`, `M₀`, `a_⋆`) and the smallness `s` of the box
+measures are those of the constants (`DensityConstants.op`, `DensityConstants.boxSmallness`),
+which the histories read (`def:history`(iii)(c)); `RunData.op` and `RunData.s` name them.  For
+the run of a tube they are pinned by `ParameterConstants.TubeSetting.IsRunData`, and in the
+construction of [WL] the smallness `s`, the numbers `M₀` and the constant `β` of the operation by
+`RunData.HasCoreNumbers`. -/
+structure RunData where
+  /-- The constants of the densities. -/
+  c : DensityConstants C G
+  /-- The constants `δ̄_j` of `prop:history-regular`. -/
+  δ : ℕ → ℝ
+  /-- The numbers of `lem:old-tests`. -/
+  O : OldTestsConstants
+  /-- The factor `K_m` of the second threshold `ϑ_n / K_m` of `def:step-regions`(vi). -/
+  Km : ℝ≥0∞
+  /-- `L ≥ 28`, the condition of the operation on the blocking factor. -/
+  hL : 28 ≤ C.L
+
 namespace RunData
 
-variable (𝔇 : RunData C G) {ϱ : Density C G n}
+variable (𝔇 : RunData C G)
+
+/-- The data of the `𝐑`-operation of the order `j`: those of the constants. -/
+abbrev op (j : ℕ) : ROperationParams := 𝔇.c.op j
+
+/-- The smallness `s` of the critical sets of the box measures: that of the constants. -/
+abbrev s : ℝ := 𝔇.c.boxSmallness
+
+/-- **The step data of the construction for a density** (Core, `lem:step-term`; [WL]
+`def:construction`): step data with the numbers `O` and `K_m` of the run, the coupling `g_n`, the
+supports `Label.stepSupport`, `ε̂ = max {ε_n, δ̄_n}` and the component forms `f` of the terms
+(`Density.constructionStepData`), if there are any. -/
+def stepData {n : ℕ} {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
+    (hk : n < C.k) : Option (ϱ.StepData 𝔇.c hk) :=
+  ϱ.constructionStepData 𝔇.c hk 𝔇.O 𝔇.Km 𝔇.δ f
+
+/-- **The step data chosen by the run are of the construction**, with the numbers `O`, `K_m` and
+`δ̄` of the run. -/
+theorem isConstruction_of_mem_stepData {n : ℕ} {ϱ : Density C G n}
+    {f : ∀ i, (ϱ.term i).ComponentForm}
+    {hk : n < C.k}
+    {σ : ϱ.StepData 𝔇.c hk} (h : σ ∈ 𝔇.stepData f hk) :
+    σ.O = 𝔇.O ∧ σ.Km = 𝔇.Km ∧ σ.IsConstruction 𝔇.δ f :=
+  Density.isConstruction_of_mem_constructionStepData h
+
+/-- **The step data chosen by the run carry the given component forms** (Core `def:density`(iv);
+`Density.StepData.IsConstruction.componentForm_eq`). -/
+theorem componentForm_eq_of_mem_stepData {n : ℕ} {ϱ : Density C G n}
+    {f : ∀ i, (ϱ.term i).ComponentForm}
+    {hk : n < C.k} {σ : ϱ.StepData 𝔇.c hk} (h : σ ∈ 𝔇.stepData f hk) (i : ϱ.Index) :
+    σ.componentForm i = f i :=
+  (𝔇.isConstruction_of_mem_stepData h).2.2.componentForm_eq i
+
+variable {ϱ : Density C G n}
+
+/-- **The fresh density `F T ϱ`** of a step of the construction (Core, `thm:step-density`,
+`thm:r-operation`: "the fresh density of the construction"; [WL] `eq:history-factor`): the step `T`
+with the step data of the construction (`stepData`) and the factor `F` of the coefficient `a`
+(`Density.mulFactor`, which reads the cut-off function `φ_{n+1}` of the new label,
+`Density.historyFactor_term_step`). Record the outer fields before the operation. -/
+abbrev fresh {n : ℕ} {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
+    (hk : n < C.k) (a : ℝ) : Density C G (n + 1) :=
+  (ϱ.stepOptWithFluct (𝔇.stepData f hk)).mulFactor a
+
+/-- The outer fields on the fresh terms of the run, before Core `def:r-operation`. -/
+def freshReading (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ)
+    (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size) :
+    ∀ p, ((𝔇.fresh f hk a).term p).Field → ScaleForms N C.size :=
+  Density.stepOptReading A (𝔇.stepData f hk)
 
 /-- Fresh density of Core `lem:step-term` with its outer variable recorded before the tests. -/
 def recordedFresh (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ) :
     Density C G (n + 1) :=
-  (𝔇.fresh f hk a).withFluct (ϱ.stepOptFluct (𝔇.stepData f hk)) (Density.measurable_stepOptFluct _)
+  𝔇.fresh f hk a
 
 /-- The record available to Core `def:preparatory-tests`(iv) is the fresh reading
 with the old terms' own fluctuation fields. -/
@@ -300,63 +445,59 @@ theorem fluct_recordedFresh (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k
 
 /-- The expansion of Core `lem:step-term` is unchanged before the operation. -/
 theorem toDensityExpansion_recordedFresh (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
-    (a : ℝ) : (𝔇.recordedFresh f hk a).toDensityExpansion = (𝔇.fresh f hk a).toDensityExpansion :=
-  Density.toDensityExpansion_withFluct
+    (a : ℝ) : (𝔇.recordedFresh f hk a).toDensityExpansion =
+      ((ϱ.stepOpt (𝔇.stepData f hk)).mulFactor a).toDensityExpansion :=
+  rfl
 
 /-- Recording in Core `lem:step-term` preserves positivity of the fresh expansion. -/
 theorem isPositive_recordedFresh {f : ∀ i, (ϱ.term i).ComponentForm}
     (h : ϱ.toDensityExpansion.IsPositive) (hk : n < C.k) (a : ℝ) :
     (𝔇.recordedFresh f hk a).toDensityExpansion.IsPositive := by
   rw [toDensityExpansion_recordedFresh]
-  exact 𝔇.isPositive_fresh h hk a
+  refine Density.isPositive_mulFactor ?_ a
+  cases 𝔇.stepData f hk with
+  | none => exact fun p ↦ p.elim
+  | some σ => exact Density.isPositive_step σ h
 
 /-- With coefficient zero, [WL] `eq:history-factor` leaves just the recorded step. -/
 theorem recordedFresh_zero (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) :
     𝔇.recordedFresh f hk 0 = (ϱ.stepOpt (𝔇.stepData f hk)).withFluct
       (ϱ.stepOptFluct (𝔇.stepData f hk)) (Density.measurable_stepOptFluct _) :=
-  (Density.withFluct_mulFactor (ϱ := ϱ.stepOpt (𝔇.stepData f hk))
-    (A := ϱ.stepOptFluct (𝔇.stepData f hk)) (hA := Density.measurable_stepOptFluct _) 0).trans
-      (Density.mulFactor_zero _)
+  Density.mulFactor_zero (ϱ.stepOptWithFluct (𝔇.stepData f hk))
+
+/-- Recording the outer variable of Core `lem:step-term` preserves the averaged data
+of the step, including the field on the last layer. -/
+theorem hasAveragedData_term_fresh {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
+    (h : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr) (a : ℝ) (i : (𝔇.fresh f hk a).Index) :
+    ((𝔇.fresh f hk a).term i).HasAveragedData 𝔇.c.cubeTest.hr :=
+  (Density.hasAveragedData_term_mulFactor_stepOpt h a (𝔇.stepData f hk) i).withFluct
+    (Density.measurable_stepOptFluct (𝔇.stepData f hk) i)
 
 /-- The last stage reads the averaged data of Core `lem:step-term`. -/
 theorem hasStageField_recordedFresh {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
     (h : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr) (a : ℝ) (P : ROperationParams)
     (g : ℕ → ℝ) (i : (𝔇.recordedFresh f hk a).Index) :
     ((𝔇.recordedFresh f hk a).term i).HasStageField P (𝔇.c.stageNumbers g) :=
-  (𝔇.hasStageField_fresh (f := f) (hk := hk) h a P g i).withFluct
-    (Density.measurable_stepOptFluct (𝔇.stepData f hk) i)
+  (𝔇.hasAveragedData_term_fresh (f := f) (hk := hk) h a i).hasStageField P
 
 /-- The fresh tests of Core `lem:box-tests` still bound the integrand after recording. -/
 theorem hasFreshTests_recordedFresh {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
     (h : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp) (hw : ∀ i, (f i).HasBoundedWeight) (a : ℝ)
     {P : OperationParams} (i : (𝔇.recordedFresh f hk a).Index) :
     ((𝔇.recordedFresh f hk a).term i).HasFreshTests 𝔇.c P :=
-  (𝔇.hasFreshTests_fresh h hw a i).withFluct
+  ((Density.hasFreshTests_term_stepOpt h
+    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hw i) P i).mulFactor a).withFluct
     (Density.measurable_stepOptFluct (𝔇.stepData f hk) i)
-
-variable {𝔇} in
-/-- The fresh density satisfies the hypotheses for integrating out the first class in
-Core `thm:r-operation`(v) under the same assumptions as `isIntegratedOutSetting_fresh`. -/
-theorem isIntegratedOutSetting_recordedFresh {f : ∀ i, (ϱ.term i).ComponentForm}
-    {hk : n < C.k}
-    (hN : 𝔇.HasCoreNumbers)
-    (hS : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc)
-    (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp) (hw : ∀ i, (f i).HasBoundedWeight)
-    (hd : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
-    (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure) (a : ℝ)
-    (S : (𝔇.recordedFresh f hk a).ComponentSets) :
-    (𝔇.recordedFresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1)) S
-      (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c :=
-  (isIntegratedOutSetting_fresh hN hS hσ hw hd hint a S).withFluct
 
 /-- Component forms of Core `lem:step-term` with the original split. -/
 def recordedFreshForm (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ) :
     ∀ i, ((𝔇.recordedFresh f hk a).term i).ComponentForm :=
-  Density.formWithFluct (𝔇.freshForm f hk a)
+  Density.stepOptComponentForm a (𝔇.stepData f hk)
 
 /-- Marks of the fresh density for the choices in Core `thm:r-operation`. -/
 def recordedFreshMarks (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le)
-    (a : ℝ) : (𝔇.recordedFresh f hk a).TermMarks hk := 𝔇.freshMarks f hk 𝔥 a
+    (a : ℝ) : (𝔇.recordedFresh f hk a).TermMarks hk :=
+  Density.stepOptIndex .historyMark 𝔥 a (𝔇.stepData f hk)
 
 /-- Fibre locality survives recording the outer variable of Core `lem:step-term`. -/
 theorem stateLocal_recordedFreshForm {f : ∀ i, (ϱ.term i).ComponentForm}
@@ -397,7 +538,8 @@ def recordedOperation (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
     (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c 𝔇.c.𝔱
 
 /-- One step of [WL] `def:construction`, cutting to the new outer bonds after the
-operation of Core `thm:r-operation`(v). -/
+operation of Core `thm:r-operation`(v). The operation keeps precisely the fresh terms
+with construction data. For a history see `TubeSetting.hasROperationData_historyDensity`. -/
 def recordedNext (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
     (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) : Density C G (n + 1) :=
   (𝔇.recordedOperation f hk 𝔥 a).withFluct
@@ -466,9 +608,7 @@ theorem hasAveragedData_term_recordedNext {f : ∀ i, (ϱ.term i).ComponentForm}
     (p : (𝔇.recordedNext f hk 𝔥 a).Index) :
     ((𝔇.recordedNext f hk 𝔥 a).term p).HasAveragedData 𝔇.c.cubeTest.hr :=
   (Density.hasAveragedData_term_rCoreMeanOn (𝔇.recordedNextData f hk 𝔥 a) _ _ _ _ _ _
-    (fun i ↦ (Density.hasAveragedData_term_mulFactor_stepOpt h a
-      (𝔇.stepData f hk) i).withFluct
-        (Density.measurable_stepOptFluct (𝔇.stepData f hk) i)) p).withFluct
+    (𝔇.hasAveragedData_term_fresh (f := f) (hk := hk) h a) p).withFluct
       ((Label.measurable_outerFluct _).comp (CoreTerm.measurable_fluct _))
 
 /-- Fibre locality is preserved through Core `thm:r-operation`(v) and the cut. -/
