@@ -38,6 +38,8 @@ fields determine the data `V_j` of the label wherever a term has them.
 
 * `TermExpansion.sameKeyLaw_iff`: for finitely many terms, equality of laws is equality key by key.
 * `TermExpansion.SameKeyLaw.comp_obs`: a measurable map of the observables preserves equal laws.
+* `TermExpansion.SameKeyLaw.of_equiv`: a bijection of the terms keeping the keys, with
+  measure-preserving maps of the fields that carry the observables and loops, preserves the law.
 * `TermExpansion.isSummedLoop_iff_sameKeyLaw`: the relation with `TermExpansion.IsSummedLoop`.
 * `TermExpansion.SameKeyLaw.tsum_mass_eq`: the law of the loop `1` gives the masses selected by any
   key predicate.
@@ -171,6 +173,29 @@ theorem comp_obs {Ω' : Type*} [MeasurableSpace Ω'] (f : Ω → Ω') (hf : Meas
   intro j
   obtain ⟨hm, B, hB⟩ := hh j
   exact ⟨hm.comp hf, B, fun ω ↦ hB (f ω)⟩
+
+/-- **Reindexing preserves the law**: a bijection of the terms which keeps the keys, with maps of
+the fields which carry each weighted measure to that of the matching term and along which the
+observables and the loop pull back, gives equal laws. This is used for Core `thm:r-operation`
+when no component is treated. -/
+theorem of_equiv (e : 𝔈.Index ≃ 𝔈'.Index) (hk : ∀ i, k i = k' (e i))
+    (hobs : ∀ i, Measurable (obs' i)) (hW : ∀ i, Measurable (W' i))
+    (h : ∀ i, ∃ π : (𝔈.term i).Field → (𝔈'.term (e i)).Field,
+      MeasurePreserving π (𝔈.term i).weighted (𝔈'.term (e i)).weighted ∧
+      ∀ y, obs i y = obs' (e i) (π y) ∧ W i y = W' (e i) (π y)) :
+    𝔈.SameKeyLaw k obs W 𝔈' k' obs' W' := by
+  intro p g hg
+  refine Eq.trans ?_ (finsum_comp_equiv (e.subtypeEquiv (p := fun i ↦ p (k i))
+    (q := fun i ↦ p (k' i)) fun i ↦ by rw [hk]))
+  refine finsum_congr fun i ↦ ?_
+  obtain ⟨π, hπ, hπ'⟩ := h i.1
+  have hm : Measurable fun x ↦ g (k' (e i.1)) (obs' (e i.1) x) * W' (e i.1) x :=
+    ((hg _).1.comp (hobs _)).mul (hW _)
+  change _ = ∫ x, g (k' (e i.1)) (obs' (e i.1) x) * W' (e i.1) x ∂(𝔈'.term (e i.1)).weighted
+  rw [← hπ.map_eq, integral_map hπ.measurable.aemeasurable hm.aestronglyMeasurable]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
+  rw [hk]
+  exact congrArg₂ (g (k' (e i.1)) · * ·) (hπ' y).1 (hπ' y).2
 
 end SameKeyLaw
 

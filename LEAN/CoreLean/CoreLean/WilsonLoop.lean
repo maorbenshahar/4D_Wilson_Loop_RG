@@ -6290,6 +6290,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
 public import CoreLean.WilsonLoop.Proof.HistoryWeight
 public import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
+public import CoreLean.WilsonLoop.Proof.InactiveOperationLaw
 public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
