@@ -8,10 +8,14 @@ public import CoreLean.WilsonLoop.Proof.HistoryCoeffContinuity
 ## Main statements
 
 * `ParameterConstants.TubeSetting.exists_secondCoeff_of_cover` constructs a causal coefficient
-  of the second family at one order. It retains the limit of the given moments and their error
-  on every cover, and proves continuity and the polarisation bound on the shorter histories.
-* `ParameterConstants.exists_isCollectedCoeff_of_steps` chooses the coefficients together,
-  retaining a prescribed relation to the data of each step.
+  of the second family at one step `k + 1`, on the covers of a torus of any order `> k`. It
+  retains the limit of the given moments and their error on every cover, and proves continuity
+  and the polarisation bound on the shorter histories.
+* `ParameterConstants.exists_isCollectedCoeff_of_steps_recursive` chooses the coefficients of all
+  targets by recursion on the steps, retaining a prescribed relation of each coefficient to the
+  coefficients of the earlier steps. `ParameterConstants.exists_isCollectedCoeff_of_steps` is the
+  case of a relation which does not read them.
+* `IsCausalCoeff.exists_of_steps` is the recursion for one target.
 
 ## Implementation notes
 
@@ -19,9 +23,10 @@ The extension `E` of [WL] `prop:coefficients`(ii) gives a total function of the 
 On longer histories we identify its value with the real limit using the assumed vanishing
 difference of the moments. On finite tori only the sums need to be continuous.
 
-For [WL] `def:construction`, the moment data must come from compatible runs constructed
-by induction. Comparing different base tori also requires identifying the limits on common
-covers. Neither assertion follows from `ConstructionConstants.IsCollectedCoeff` alone.
+For [WL] `def:construction`, the moment data of a step must come from runs formed with the
+coefficients of the earlier steps. The recursive choice hands these coefficients to each step;
+the runs are still to be supplied. Comparing different base tori also requires identifying the
+limits on common covers. Neither follows from `ConstructionConstants.IsCollectedCoeff` alone.
 
 ## References
 
@@ -50,9 +55,10 @@ theorem Tube.extendHistory_congr {𝔠 : TubeClass} (T : Tube 𝔠) {K k : ℕ} 
   · rw [T.extendHistory_of_lt hi, T.extendHistory_of_lt hi, hx k le_rfl]
 
 /-- **The collected coefficient of a step on the covers of one torus** ([WL]
-`eq:beta-definition`, `prop:coefficients`). On `H_{k+1}` it is the limit of the moments
-`a' n` with the reference error at half the side of *each* cover. On `H_k` it is
-continuous and satisfies the bound of the proof of `prop:coefficients`(i).
+`eq:beta-definition`, `prop:coefficients`). The torus is that of a tube setting of any order
+`S.k > k`, so that its system of cubes has the scale `k + 1`. On `H_{k+1}` the coefficient is
+the limit of the moments `a' n` with the reference error at half the side of *each* cover. On
+`H_k` it is continuous and satisfies the bound of the proof of `prop:coefficients`(i).
 
 The following inputs are assumed here.
 
@@ -68,7 +74,7 @@ The following inputs are assumed here.
 -/
 theorem ParameterConstants.TubeSetting.exists_secondCoeff_of_cover
     {PC : ParameterConstants L} (S : PC.TubeSetting) (P : ZeroCouplingSetting G L)
-    {k : ℕ} (hk : S.k = k + 1) (T : TermConstants)
+    {k : ℕ} (hk : k < S.k) (T : TermConstants)
     (a a' : ℕ → (ℕ → ℝ) → ℂ) {K₉ E K₉' : ℝ}
     (hc : ContinuousOn (P.historyStepBeta (PC.tubeThreshold S.tube S.K) k)
       (S.tube.histories S.K k))
@@ -120,7 +126,7 @@ theorem ParameterConstants.TubeSetting.exists_secondCoeff_of_cover
         exact hprefix x x' hx
       · rfl
     have hβ'k : β' k = b := ite_eq_left rfl
-    have hsum := S.continuousOn_histories_of_norm_sub_le_refBound_cover hk
+    have hsum := S.continuousOn_histories_of_norm_sub_le_refBound_cover_of_lt hk
       ((P.isCausalCoeff_historyStepBeta (PC.tubeThreshold S.tube S.K)).add hβ') hs h
       (K₉' := K₉') (E' := T.Ec (S.tube.ref (S.K - (k + 1))))
       (Eventually.of_forall fun n y hy ↦ by
@@ -129,18 +135,99 @@ theorem ParameterConstants.TubeSetting.exists_secondCoeff_of_cover
     rw [hβ'k] at hsum
     exact (hsum.sub hc).congr fun _ _ ↦ (add_sub_cancel_left _ _).symm
   · intro x hx
-    have hy := S.tube.mapsTo_extendHistory (hk.symm.trans_le S.le_cutoff) hx
+    have hy := S.tube.mapsTo_extendHistory (hk.trans_le S.le_cutoff) hx
     have hb := le_of_tendsto (hm _ hy).1.norm (hp _ hy)
     rw [Complex.norm_real, Real.norm_eq_abs,
       hprefix _ x (fun _ hj ↦ S.tube.extendHistory_of_le hj)] at hb
     exact hb
 
-/-- **Choose the collected coefficients for the construction** ([WL] `def:construction`,
-`eq:beta-definition`). Existence at each admissible triple with the stated properties
-and relation `R` is assumed here (expected from [WL] `lem:infinite-volume` and
-`prop:coefficients` after the induction on the steps). In particular, `R` can record
-convergence and the estimates on every cover for moments fixed before the choice.
-The coefficient is causal even outside the admissible range. -/
+/-- **Recursive choice of a causal sequence of coefficients** ([WL] `def:construction`: the
+coefficients are defined step by step). If, for each `k < K` and each causal sequence `c` with
+the property `P j c (c j)` at the steps `j < k`, some function `b` of `(x₀, …, x_k)` has
+`P k c b`, then one causal sequence has the property at every step `k < K`. The property of step
+`k` reads only the terms `c j`, `j < k`, of the sequence (`hP`). -/
+theorem IsCausalCoeff.exists_of_steps {K : ℕ}
+    {P : ℕ → (ℕ → (ℕ → ℝ) → ℝ) → ((ℕ → ℝ) → ℝ) → Prop}
+    (hP : ∀ k c c' b, (∀ j < k, c j = c' j) → P k c b → P k c' b)
+    (h : ∀ k < K, ∀ c, IsCausalCoeff c → (∀ j < k, P j c (c j)) →
+      ∃ b : (ℕ → ℝ) → ℝ, (∀ x x', (∀ j ≤ k, x j = x' j) → b x = b x') ∧ P k c b) :
+    ∃ c, IsCausalCoeff c ∧ ∀ k < K, P k c (c k) := by
+  -- Extend a sequence which is good below `n` by one term at a time.
+  suffices H : ∀ n ≤ K, ∃ c, IsCausalCoeff c ∧ ∀ k < n, P k c (c k) from H K le_rfl
+  intro n
+  induction n with
+  | zero => exact fun _ ↦ ⟨0, fun _ _ _ _ ↦ rfl, fun _ hk ↦ absurd hk (Nat.not_lt_zero _)⟩
+  | succ n ih =>
+    intro hn
+    obtain ⟨c, hc, hcP⟩ := ih (Nat.le_of_succ_le hn)
+    obtain ⟨b, hb, hbP⟩ := h n hn c hc hcP
+    have hagree (k : ℕ) (hk : k ≤ n) : ∀ j < k, c j = Function.update c n b j :=
+      fun j hj ↦ (Function.update_of_ne (hj.trans_le hk).ne b c).symm
+    refine ⟨Function.update c n b, fun k x x' hx ↦ ?_, fun k hk ↦ ?_⟩
+    · obtain rfl | hkn := eq_or_ne k n
+      · simpa only [Function.update_self] using hb x x' hx
+      · simpa only [Function.update_of_ne hkn] using hc k x x' hx
+    · obtain hk | rfl := Nat.lt_succ_iff_lt_or_eq.1 hk
+      · rw [Function.update_of_ne hk.ne]
+        exact hP k _ _ _ (hagree k hk.le) (hcP k hk)
+      · rw [Function.update_self]
+        exact hP k _ _ _ (hagree k le_rfl) hbP
+
+/-- **Choose the collected coefficients by recursion on the steps** ([WL] `def:construction`,
+`eq:beta-definition`, `lem:infinite-volume`(iv)). In `R K g k c b`, the sequence `c` holds the
+coefficients of the target `(K, g)` and `b` is the candidate for the coefficient of step `k + 1`.
+So `R` can state the convergence and the estimates on every cover for moments which are formed
+with the coefficients already chosen.
+
+What a step reads: by `hR`, `R K g k` reads of `c` only the earlier coefficients `c j`, `j < k`;
+and `c j` and `b` read only the entries of the history up to `j` and up to `k`.
+
+Assumed here at each step, given earlier coefficients which are causal and have all the stated
+properties: a function `b` which is continuous on `H_k`, obeys the bound of
+`prop:coefficients`(i), and satisfies `R` (expected from [WL] `lem:infinite-volume` and
+`prop:coefficients`, whose proofs are inductions on the steps). The coefficients obtained are
+causal even outside the admissible range. -/
+theorem ParameterConstants.exists_isCollectedCoeff_of_steps_recursive {PC : ParameterConstants L}
+    (T : TermConstants)
+    (R : ℕ → ℝ → ℕ → (ℕ → (ℕ → ℝ) → ℝ) → ((ℕ → ℝ) → ℝ) → Prop)
+    (hR : ∀ K g k c c' b, (∀ j < k, c j = c' j) → R K g k c b → R K g k c' b)
+    (h : ∀ (K : ℕ) (g : ℝ) (hg : 0 < g) (hle : g ≤ PC.γ₀) (k : ℕ), k < K →
+      ∀ c : ℕ → (ℕ → ℝ) → ℝ, IsCausalCoeff c →
+        (∀ j < k, ContinuousOn (c j) ((tube hg hle).histories K j) ∧
+          (∀ x ∈ (tube hg hle).histories K j,
+            |c j x| ≤ T.C₉ * T.Cδ * T.Ec ((tube hg hle).ref (K - (j + 1)))) ∧
+          R K g j c (c j)) →
+      ∃ b : (ℕ → ℝ) → ℝ, (∀ x x', (∀ j ≤ k, x j = x' j) → b x = b x') ∧
+        ContinuousOn b ((tube hg hle).histories K k) ∧
+        (∀ x ∈ (tube hg hle).histories K k,
+          |b x| ≤ T.C₉ * T.Cδ * T.Ec ((tube hg hle).ref (K - (k + 1)))) ∧ R K g k c b) :
+    ∃ βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ, PC.IsCollectedCoeff T βc ∧
+      ∀ K g, 0 < g → g ≤ PC.γ₀ → ∀ k < K, R K g k (βc K g) (βc K g k) := by
+  have key (K : ℕ) (g : ℝ) : ∃ c : ℕ → (ℕ → ℝ) → ℝ, IsCausalCoeff c ∧
+      ∀ (hg : 0 < g) (hle : g ≤ PC.γ₀), ∀ k < K,
+        ContinuousOn (c k) ((tube hg hle).histories K k) ∧
+          (∀ x ∈ (tube hg hle).histories K k,
+            |c k x| ≤ T.C₉ * T.Cδ * T.Ec ((tube hg hle).ref (K - (k + 1)))) ∧
+          R K g k c (c k) := by
+    by_cases hv : 0 < g ∧ g ≤ PC.γ₀
+    · obtain ⟨c, hc, hcR⟩ := IsCausalCoeff.exists_of_steps
+        (P := fun k c b ↦ ContinuousOn b ((tube hv.1 hv.2).histories K k) ∧
+          (∀ x ∈ (tube hv.1 hv.2).histories K k,
+            |b x| ≤ T.C₉ * T.Cδ * T.Ec ((tube hv.1 hv.2).ref (K - (k + 1)))) ∧ R K g k c b)
+        (fun k c c' b hcc' hb ↦ ⟨hb.1, hb.2.1, hR K g k c c' b hcc' hb.2.2⟩) (h K g hv.1 hv.2)
+      exact ⟨c, hc, fun _ _ ↦ hcR⟩
+    · exact ⟨0, fun _ _ _ _ ↦ rfl, fun hg hle ↦ (hv ⟨hg, hle⟩).elim⟩
+  choose βc hcausal hβc using key
+  exact ⟨βc, ⟨hcausal, fun K g hg hle k hk ↦ (hβc K g hg hle k hk).1,
+    fun K g hg hle k hk ↦ (hβc K g hg hle k hk).2.1⟩,
+    fun K g hg hle k hk ↦ (hβc K g hg hle k hk).2.2⟩
+
+/-- **Choose the collected coefficients for data fixed in advance** ([WL] `def:construction`,
+`eq:beta-definition`): the case of `exists_isCollectedCoeff_of_steps_recursive` in which the
+relation `R` of a step does not read the coefficients of the earlier steps. Existence at each
+admissible triple with the stated properties and `R` is assumed here (expected from [WL]
+`lem:infinite-volume` and `prop:coefficients`). For moments formed with the earlier
+coefficients, as in [WL], use the recursive form. -/
 theorem ParameterConstants.exists_isCollectedCoeff_of_steps {PC : ParameterConstants L}
     (T : TermConstants) (R : ℕ → ℝ → ℕ → ((ℕ → ℝ) → ℝ) → Prop)
     (h : ∀ (K : ℕ) (g : ℝ) (hg : 0 < g) (hle : g ≤ PC.γ₀) (k : ℕ), k < K →
@@ -149,29 +236,8 @@ theorem ParameterConstants.exists_isCollectedCoeff_of_steps {PC : ParameterConst
         (∀ x ∈ (tube hg hle).histories K k,
           |b x| ≤ T.C₉ * T.Cδ * T.Ec ((tube hg hle).ref (K - (k + 1)))) ∧ R K g k b) :
     ∃ βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ, PC.IsCollectedCoeff T βc ∧
-      ∀ K g, 0 < g → g ≤ PC.γ₀ → ∀ k < K, R K g k (βc K g k) := by
-  classical
-  choose b hb hc ha hR using h
-  let βc (K : ℕ) (g : ℝ) (k : ℕ) : (ℕ → ℝ) → ℝ :=
-    if hv : 0 < g ∧ g ≤ PC.γ₀ ∧ k < K then b K g hv.1 hv.2.1 k hv.2.2 else 0
-  have hvalid (K : ℕ) (g : ℝ) (hg : 0 < g) (hle : g ≤ PC.γ₀) (k : ℕ) (hk : k < K) :
-      βc K g k = b K g hg hle k hk := dite_eq_left ⟨hg, hle, hk⟩
-  refine ⟨βc, ⟨?_, ?_, ?_⟩, ?_⟩
-  · intro K g k
-    by_cases hv : 0 < g ∧ g ≤ PC.γ₀ ∧ k < K
-    · rw [hvalid K g hv.1 hv.2.1 k hv.2.2]
-      exact hb K g hv.1 hv.2.1 k hv.2.2
-    · have hzero : βc K g k = 0 := dite_eq_right hv
-      rw [hzero]
-      exact fun _ _ _ ↦ rfl
-  · intro K g hg hle k hk
-    rw [hvalid K g hg hle k hk]
-    exact hc K g hg hle k hk
-  · intro K g hg hle k hk
-    rw [hvalid K g hg hle k hk]
-    exact ha K g hg hle k hk
-  · intro K g hg hle k hk
-    rw [hvalid K g hg hle k hk]
-    exact hR K g hg hle k hk
+      ∀ K g, 0 < g → g ≤ PC.γ₀ → ∀ k < K, R K g k (βc K g k) :=
+  exists_isCollectedCoeff_of_steps_recursive T (fun K g k _ b ↦ R K g k b)
+    (fun _ _ _ _ _ _ _ hb ↦ hb) fun K g hg hle k hk _ _ _ ↦ h K g hg hle k hk
 
 end CoreLean.WilsonLoop
