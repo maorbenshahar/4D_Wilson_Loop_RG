@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 public import CoreLean.WilsonLoop.Proof.SummedLoopVersion
 public import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
+import CoreLean.WilsonLoop.Proof.RegroupKeyMeasure
+import CoreLean.WilsonLoop.Proof.HistoryTermBound
 
 /-!
 # The conditional word on the physical variables of a history
@@ -17,6 +19,9 @@ run and the history keys of [WL] `eq:history-quantities`, Supplement `def:matche
 * `exists_weightedPushforward_historyStoppingTerms_of_observables` constructs a bounded
   conditional version for any measurable family of observables. Its normalisation gives
   the word in the presentation for every rescaling and every key.
+* `map_regroupInsertion_historyStoppingTerms` identifies the image with the scaled key measure.
+* `exists_weightedPushforward_historyStoppingTerms_of_termBound` transfers the history bound
+  to the normalised conditional word on the support of each key.
 
 ## Implementation notes
 
@@ -147,5 +152,81 @@ theorem exists_weightedPushforward_historyStoppingTerms_of_observables
   apply ae_of_all
   rintro ⟨⟨i, hi⟩, y⟩
   exact congrArg (fun j ↦ g j (obs i y) / κ) hi.symm
+
+/-- The image of a rescaled history term under the observables is the scaled measure of
+its key ([WL] `sec:cauchy-proof`). Identifying this measure with the physical density of
+`eq:three-piece` is a separate step. -/
+theorem map_regroupInsertion_historyStoppingTerms
+    {Ω : Type} [MeasurableSpace Ω] {obs : ∀ i, ((𝔈ₙ).term i).Field → Ω}
+    (hobs : ∀ i, Measurable (obs i)) (c : ℝ≥0) (hc : c ≠ 0) (k : (Tₕ).expansion.Index) :
+    (((Tₕ).smulMeasure c hc).expansion.term k).weighted.map ((𝔈ₙ).regroupInsertion Fₙ obs k) =
+      (c : ℝ≥0∞) • (𝔈ₙ).keyMeasure Fₙ obs k := by
+  have hμ : (((Tₕ).smulMeasure c hc).expansion.term k).weighted =
+      (c : ℝ≥0∞) • (((𝔈ₙ).regroup Fₙ).term k).weighted :=
+    ExpansionTerm.weighted_smulMeasure c _
+  exact (congrArg (Measure.map _) hμ).trans
+    (TermExpansion.map_regroupInsertion_smul_weighted_eq_smul_keyMeasure hobs _ k)
+
+local notation "Hₙ" => S.descentHistory 𝔇 β x W hW n hn κ hf hb D
+
+/-- The normalised conditional word satisfies the bound of [WL] `lem:term-bound` almost
+everywhere for each key and, in the presentation of `sec:cauchy-proof`, almost everywhere
+where this run's tested density is nonzero.
+
+The summed relation is assumed here (expected from Supplement `prop:ensemble-operation`(ii)),
+as is the bound on `V / κ` on each term's support (expected from [WL] `lem:term-bound`).
+For physical variables we assume measurable observables (Supplement `def:matched-terms`(ii))
+and the density identity for the scaled key measure (Supplement `lem:matched-terms`, [WL]
+`eq:three-piece`). The image formula alone does not prove that identity. The conditional
+version of `V / κ` is not identified here with the explicit ensemble quotient. -/
+theorem exists_weightedPushforward_historyStoppingTerms_of_termBound
+    {V : ∀ i, ((𝔈ₙ).term i).Field → ℂ}
+    (hs : (𝔈ₙ).IsSummedLoop Fₙ (fun _ _ ↦ ()) (S.carriedLoop 𝔇 β x W hW n hn) V)
+    {b Cw : ℝ} (hb₀ : 0 ≤ b)
+    (hterm : ∀ i y, ((𝔈ₙ).term i).integrand y ≠ 0 →
+      ‖V i y / κ‖ ≤ b * Real.exp (Cw * (S.descentRegions 𝔇 β x n hn i).historyVolume .univ))
+    {Ω : Type} [MeasurableSpace Ω] (obs : ∀ i, ((𝔈ₙ).term i).Field → Ω)
+    (hobs : ∀ i, Measurable (obs i)) :
+    ∃ w : (Tₕ).expansion.Index → Ω → ℂ, TermExpansion.IsKeyTest w ∧
+      (𝔈ₙ).IsSummedLoop Fₙ obs (fun i y ↦ V i y / κ) (fun i y ↦ w (Fₙ i) (obs i y)) ∧
+      (∀ k, ∀ᵐ z ∂(𝔈ₙ).keyMeasure Fₙ obs k, ‖w k z‖ ≤ b * (Hₙ).historyWeight Cw k) ∧
+      ∀ (c : ℝ≥0) (hc : c ≠ 0) (k : (Tₕ).expansion.Index)
+        (μ : Measure Ω) (test rest : Ω → ℝ),
+        0 ≤ᵐ[μ] test → 0 ≤ᵐ[μ] rest → AEMeasurable (fun z ↦ test z * rest z) μ →
+        (c : ℝ≥0∞) • (𝔈ₙ).keyMeasure Fₙ obs k =
+          μ.withDensity (fun z ↦ ENNReal.ofReal (test z * rest z)) →
+        ∃ p : ((Tₕ).smulMeasure c hc).WeightedPushforward k μ,
+          p.φ = (𝔈ₙ).regroupInsertion Fₙ obs k ∧ p.test = test ∧ p.rest = rest ∧
+          p.word = w k ∧
+          ∀ᵐ z ∂μ, p.test z * p.rest z ≠ 0 → ‖p.word z‖ ≤ b * (Hₙ).historyWeight Cw k := by
+  obtain ⟨B, hB⟩ := hs.exists_norm_le
+  obtain ⟨g, hg, hgb, hsum, hp⟩ :=
+    S.exists_weightedPushforward_historyStoppingTerms_of_observables 𝔇 β x W hW n hn κ hf hb D
+      hs (le_max_left 0 B) (fun i y ↦ (hB i y).trans (le_max_right _ _)) obs hobs
+  let w := fun k z ↦ g k z / κ
+  have hw : TermExpansion.IsKeyTest w := fun k ↦
+    ⟨(hg k).1.div_const κ, max 0 B / ‖κ‖, fun z ↦ by
+      simpa only [w, norm_div] using div_le_div_of_nonneg_right (hgb k z) (norm_nonneg κ)⟩
+  have hkey (k : (Tₕ).expansion.Index) :
+      ∀ᵐ z ∂(𝔈ₙ).keyMeasure Fₙ obs k, ‖w k z‖ ≤ b * (Hₙ).historyWeight Cw k := by
+    refine TermExpansion.IsSummedLoop.ae_norm_le_of_factorsThrough ((𝔈ₙ).mass_ne_top hf)
+      hobs (fun i ↦ (hs.measurable i).div_const κ) hw (hsum.div_const κ) k
+      (mul_nonneg hb₀ ((Hₙ).historyWeight_pos Cw k).le) ?_
+    intro i hi
+    refine ExpansionTerm.ae_weighted_of_integrand_ne_zero fun y hy ↦ ?_
+    exact (hterm i y hy).trans_eq (congrArg (b * ·)
+      (S.prod_exp_volume_descentHistory 𝔇 β x W hW κ hf hb D hi Cw).symm)
+  refine ⟨w, hw, hsum.div_const κ, hkey, ?_⟩
+  intro c hc k μ test rest ht hr hm hd
+  have hmap := S.map_regroupInsertion_historyStoppingTerms 𝔇 β x W hW n hn κ hf hb D hobs c hc k
+  obtain ⟨p, hφ, htest, hrest, hword⟩ := hp c hc k μ test rest ht hr hm (hmap.trans hd)
+  refine ⟨p, hφ, htest, hrest, hword, ?_⟩
+  have hdens : ∀ᵐ z ∂μ.withDensity fun z ↦ ENNReal.ofReal (test z * rest z),
+      ‖w k z‖ ≤ b * (Hₙ).historyWeight Cw k :=
+    hd ▸ Measure.smul_absolutelyContinuous.ae_le (hkey k)
+  rw [ae_withDensity_iff' hm.ennreal_ofReal] at hdens
+  rw [htest, hrest, hword]
+  filter_upwards [hdens, ht, hr] with z hz htz hrz hne
+  exact hz (by simpa using (mul_nonneg htz hrz).lt_of_ne' hne)
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
