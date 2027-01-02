@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCount
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCountPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarGroups
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarTotalsStopping
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
@@ -865,6 +866,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_count
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_count_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_groups
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_scalars
