@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 public import CoreLean.WilsonLoop.Proof.SummedTermBounds
 public import CoreLean.WilsonLoop.Proof.TwoRunHistoryEstimates
+import CoreLean.WilsonLoop.Proof.SummedRoute
 
 /-!
 # History numerators at the stopping step
