@@ -45,6 +45,7 @@ import CoreLean.WilsonLoop.Proof.MarkedPairRates
 import CoreLean.WilsonLoop.Proof.MatchedCollection
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
+import CoreLean.WilsonLoop.Proof.SecondEntryCurvature
 import CoreLean.WilsonLoop.Proof.ShiftedCollection
 import CoreLean.WilsonLoop.Proof.StoppedActionData
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
@@ -427,6 +428,10 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @List.norm_sum_sub_one_le_of_prod_eq_one.{0}
   -- That gauge, the equation of the current in it, and the flat Hölder estimate.
   have _ := @twoRunInputs_cut_curvature
+  -- Supplement `eq:cut-holder` in the old unit (`exists_holder_curv_of_secondEntryForms`).
+  -- Given the joined current, plaquettes and collar, refresh the strong B triple for
+  -- `eq:cut-equal` on the receiving patch after `eq:data-error`.
+  have _ := @exists_isOfSizeOn_curv_of_collar
   -- Supplement `eq:joint-mass`, `eq:attached-distance`: the larger product, the sum with one
   -- changed member and the distances of the tensors over the compatible families.
   have _ := @Finset.sum_max_prod_le.{0}
