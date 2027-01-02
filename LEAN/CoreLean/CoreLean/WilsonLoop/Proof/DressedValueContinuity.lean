@@ -9,9 +9,11 @@ import Mathlib.Analysis.Normed.Group.Tannery
 
 ## Main statements
 
-* `DressedLoopForm.continuousAt_value_of_dominated` passes continuity of the background and
-  insertions through the family series of [WL] `eq:dressed-loop` under any summable bound
-  which holds near the point.
+* `DressedLoopForm.continuousAt_value_of_continuousAt_familyTerm` passes continuity of each term
+  through the family series of [WL] `eq:dressed-loop` under any summable bound which holds
+  near the point.
+* `DressedLoopForm.continuousAt_value_of_dominated` is the case where the background and the
+  insertions of all groups are continuous.
 * `FullDressedLoopForm.IsFullyDressed.continuousAt_value` takes the bound from the
   sizes recorded at production in the strong class, on a term without large-field regions.
 
@@ -49,6 +51,21 @@ variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {k : ℕ} {t : CoreTerm C
   {a : ℂ} {hG : G.LieInput} {F : FullDressedLoopForm t γ (d := d)}
   {X : Type*} [TopologicalSpace X] {x : X → t.Field} {p : X}
 
+/-- The value of [WL] `eq:dressed-loop` is continuous at a point where each term of its family
+series is continuous, when one summable family bounds the terms at all nearby parameters. The
+bound and the continuity of the terms are assumed here. -/
+theorem DressedLoopForm.continuousAt_value_of_continuousAt_familyTerm
+    (F : DressedLoopForm t γ (d := d))
+    (hcont : ∀ s, ContinuousAt (fun y ↦ F.familyTerm π a hG (x y) s) p)
+    {B : Finset (TermGroup C γ t.label.ord_le) → ℝ} (hB : Summable B)
+    (hle : ∀ᶠ y in 𝓝 p, ∀ s, ‖F.familyTerm π a hG (x y) s‖ ≤ B s) (κ₀ : ℂ) :
+    ContinuousAt (fun y ↦ F.value π a hG κ₀ (x y)) p := by
+  have h : ContinuousAt (fun y ↦ ∑' s, F.familyTerm π a hG (x y) s) p :=
+    tendsto_tsum_of_dominated_convergence hB (fun s ↦ (hcont s).tendsto) hle
+  refine (h.const_mul (κ₀ * Complex.exp F.exponent)).congr ?_
+  filter_upwards [hle] with y hy
+  exact (F.value_eq_tsum a hG κ₀ (x y) (hB.of_norm_bounded hy)).symm
+
 /-- Continuity of the value of [WL] `eq:dressed-loop` at a point where the background and the
 insertions of all groups are continuous, when one summable family bounds the terms of the series
 at all nearby parameters. The bound is assumed here. On a term without large-field regions it is
@@ -58,13 +75,8 @@ theorem DressedLoopForm.continuousAt_value_of_dominated (F : DressedLoopForm t �
     (hY : ∀ W ∈ F.groups, ContinuousAt (fun y ↦ F.insertionAt a hG (x y) W) p)
     {B : Finset (TermGroup C γ t.label.ord_le) → ℝ} (hB : Summable B)
     (hle : ∀ᶠ y in 𝓝 p, ∀ s, ‖F.familyTerm π a hG (x y) s‖ ≤ B s) (κ₀ : ℂ) :
-    ContinuousAt (fun y ↦ F.value π a hG κ₀ (x y)) p := by
-  have hcont : ContinuousAt (fun y ↦ ∑' s, F.familyTerm π a hG (x y) s) p :=
-    tendsto_tsum_of_dominated_convergence hB
-      (fun s ↦ (F.continuousAt_familyTerm π hU hY s).tendsto) hle
-  refine (hcont.const_mul (κ₀ * Complex.exp F.exponent)).congr ?_
-  filter_upwards [hle] with y hy
-  exact (F.value_eq_tsum a hG κ₀ (x y) (hB.of_norm_bounded hy)).symm
+    ContinuousAt (fun y ↦ F.value π a hG κ₀ (x y)) p :=
+  F.continuousAt_value_of_continuousAt_familyTerm (F.continuousAt_familyTerm π hU hY) hB hle κ₀
 
 /-- Continuity of [WL] `eq:dressed-loop` on a term without large-field regions.
 For the application at the reference data of `lem:flat-values`, continuity of the
