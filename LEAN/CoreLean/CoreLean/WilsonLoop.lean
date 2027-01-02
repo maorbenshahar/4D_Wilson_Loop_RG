@@ -1307,6 +1307,7 @@ public import CoreLean.WilsonLoop.Core.DifferencesPlaneWave
 public import CoreLean.WilsonLoop.Core.DinfShellCount
 public import CoreLean.WilsonLoop.Core.DirichletOperatorInverse
 public import CoreLean.WilsonLoop.Core.DirichletTorus
+public import CoreLean.WilsonLoop.Core.DivergenceDefect
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 public import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
