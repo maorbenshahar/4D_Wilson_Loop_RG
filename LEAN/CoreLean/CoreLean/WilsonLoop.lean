@@ -6388,6 +6388,7 @@ public import CoreLean.WilsonLoop.Proof.MemberlessQuadruples
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
 public import CoreLean.WilsonLoop.Proof.MemberlessWindow
 public import CoreLean.WilsonLoop.Proof.MemberlessWindowSum
+public import CoreLean.WilsonLoop.Proof.MixedShellIntegrals
 public import CoreLean.WilsonLoop.Proof.MixedShellProducts
 public import CoreLean.WilsonLoop.Proof.MovedFamilyDomains
 public import CoreLean.WilsonLoop.Proof.MovedRealPairSpace
