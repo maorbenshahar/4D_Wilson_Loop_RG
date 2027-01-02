@@ -5913,6 +5913,7 @@ public import CoreLean.WilsonLoop.Proof.CollarCountPair
 public import CoreLean.WilsonLoop.Proof.CollarGroups
 public import CoreLean.WilsonLoop.Proof.CollarOccurrences
 public import CoreLean.WilsonLoop.Proof.CollarTotalsStopping
+public import CoreLean.WilsonLoop.Proof.CollectedCoeffCover
 public import CoreLean.WilsonLoop.Proof.CollectedLoopLaw
 public import CoreLean.WilsonLoop.Proof.CollectionVolume
 public import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
@@ -6019,6 +6020,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCount
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCountPair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarTotalsStopping
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollectedCoeff
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeightTotals
