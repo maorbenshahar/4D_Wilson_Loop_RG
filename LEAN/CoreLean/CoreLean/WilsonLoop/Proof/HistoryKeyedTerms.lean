@@ -16,8 +16,9 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 
 ## Main statements
 
-* `Density.historyKeys_counts_eq_zero_of_notMem` gives zero birth and volume outside the
-  components of a realised key's label.
+* For every key in `historyKeys`, including the adjoined all-small-field key,
+  `Density.historyKeys_counts_eq_zero_of_notMem` gives zero birth and volume outside the
+  components of its label.
 * `TubeSetting.historyCoarsening` recovers the mass and numerator of each labelled term by
   summing over its keys.
 
@@ -204,19 +205,19 @@ def StoppingTerms.ComponentHistory.ofRegions {W : ℂ} {L : ℕ} (T : StoppingTe
   volume ℓ X := (counts ℓ X).volume
   one_le_birth ℓ X := by
     obtain ⟨R, -, he⟩ := h ℓ
-    rw [he X]
+    rw [he X, RegionHistory.counts_birth]
     exact RegionHistory.one_le_birthScale X.sites_nonempty
   birth_le_birthScale ℓ X := by
     obtain ⟨R, hd, he⟩ := h ℓ
-    rw [he X]
+    rw [he X, RegionHistory.counts_birth, ← Label.birthScale_toRegionHistory]
     exact RegionHistory.birthScale_le_of_dominates hd X.sites_nonempty
   historyVolume_le_volume ℓ X := by
     obtain ⟨R, hd, he⟩ := h ℓ
-    rw [he X]
+    rw [he X, RegionHistory.counts_volume, ← Label.historyVolume_toRegionHistory]
     exact RegionHistory.historyVolume_le_of_dominates hd _
   sub_birth_le_volume ℓ X := by
     obtain ⟨R, -, he⟩ := h ℓ
-    rw [he X]
+    rw [he X, RegionHistory.counts_birth, RegionHistory.counts_volume]
     exact RegionHistory.sub_birthScale_le_historyVolume (CubeGrid.isUnion_unionSites _)
       X.sites_nonempty
 
