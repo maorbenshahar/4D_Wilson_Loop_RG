@@ -67,7 +67,7 @@ theorem ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds_of_s
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     P.ForallWLConstructionsBelow T C eMc O Hc
       (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p)

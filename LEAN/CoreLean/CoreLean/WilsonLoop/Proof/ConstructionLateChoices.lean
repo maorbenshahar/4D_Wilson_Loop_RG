@@ -77,8 +77,9 @@ structure LateBounds where
 
 /-- The constants `C` and the constant `a_⋆` of `p` satisfy the bounds `B` ([WL] `app:conditions`,
 stages 5 and 6). -/
-structure LateBounds.Admits {L : ℕ} (B : LateBounds) (C : PreCouplingConstants L)
-    (p : FixedNumbers) : Prop where
+structure LateBounds.Admits {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+    (B : LateBounds) (C : PreCouplingConstants L)
+    (p : FixedNumbers G L) : Prop where
   aStar_le : p.aStar ≤ B.aStar
   A₀_le : B.A₀ ≤ C.A₀
   A₁_le : B.A₁ ≤ C.A₁
@@ -96,7 +97,7 @@ the exponents are `ConstructionExponents.wl`, the allowance for the error in `pr
 ordering of the two radius constants is required. A prescribed ratio can be included in the relation
 of `HasLateChoices`. -/
 structure IsLateChoice (P : ZeroCouplingSetting G L) (Km : ℝ≥0) (s M₀ CW : ℝ) (eMc eM₂ : ℕ)
-    (Q : StepConstants) (C : PreCouplingConstants L) (p : FixedNumbers) : Prop where
+    (Q : StepConstants) (C : PreCouplingConstants L) (p : FixedNumbers G L) : Prop where
   Km_eq : p.Km = Km
   s_eq : p.s = s
   M₀_eq : p.M₀ = M₀
@@ -115,7 +116,7 @@ structure IsLateChoice (P : ZeroCouplingSetting G L) (Km : ℝ≥0) (s M₀ CW :
 namespace IsLateChoice
 
 variable {P : ZeroCouplingSetting G L} {Km : ℝ≥0} {s M₀ CW : ℝ} {eMc eM₂ : ℕ} {Q : StepConstants}
-  {C : PreCouplingConstants L} {p : FixedNumbers}
+  {C : PreCouplingConstants L} {p : FixedNumbers G L}
 
 /-- The exponents satisfy the inequalities of stage 0 of [WL] `app:constants`. -/
 theorem isStageZero (h : P.IsLateChoice Km s M₀ CW eMc eM₂ Q C p) :
@@ -145,8 +146,8 @@ The factors `c_θ`, `c_h` may depend on `C` (Core, proof of `thm:step-density`: 
 after `B₀`, `M`, `κ` and `A₀`), as in `exists_isHistoryFrames_tori`. -/
 def HasLateChoices (P : ZeroCouplingSetting G L) (Km : ℝ≥0) (s M₀ CW : ℝ)
     (eMc eM₂ : ℕ) (Q : StepConstants)
-    (R : PreCouplingConstants L → FixedNumbers → ℝ → ℝ → Prop) : Prop :=
-  ∀ B : LateBounds, ∃ (C : PreCouplingConstants L) (p : FixedNumbers) (cθ ch : ℝ),
+    (R : PreCouplingConstants L → FixedNumbers G L → ℝ → ℝ → Prop) : Prop :=
+  ∀ B : LateBounds, ∃ (C : PreCouplingConstants L) (p : FixedNumbers G L) (cθ ch : ℝ),
     0 < cθ ∧ 0 < ch ∧ P.IsLateChoice Km s M₀ CW eMc eM₂ Q C p ∧ B.Admits C p ∧ R C p cθ ch
 
 /-- **The numbers held fixed when choosing the thresholds and radii** of [WL]
@@ -185,7 +186,7 @@ values (`IsLateChoice`), a bound `a` on `a_⋆`, the explicit conditions `WLCons
 the threshold `Θ` of an estimate. -/
 structure IsAdmissibleChoice (P : ZeroCouplingSetting G L) (Θ : WLThresholds) (T : TermConstants)
     (K : DensityConstructionConstants) (Km : ℝ≥0) (s M₀ CW a : ℝ) (eMc eM₂ : ℕ)
-    (Q : StepConstants) (C : PreCouplingConstants L) (p : FixedNumbers) : Prop
+    (Q : StepConstants) (C : PreCouplingConstants L) (p : FixedNumbers G L) : Prop
     extends P.IsLateChoice Km s M₀ CW eMc eM₂ Q C p where
   aStar_le : p.aStar ≤ a
   conditions : WLConstantConditions T C eMc Q.O K
@@ -199,13 +200,13 @@ and the threshold `Θ`, with `R C p cθ ch` available for `def:construction`. Th
 the given `s` and `M₀`, whatever the threshold. -/
 theorem HasLateChoices.exists_admits {P : ZeroCouplingSetting G L} {Km : ℝ≥0}
     {s M₀ CW σ : ℝ} {K : DensityConstructionConstants} {T : TermConstants}
-    {eMc eM₂ : ℕ} {Q : StepConstants} {R : PreCouplingConstants L → FixedNumbers → ℝ → ℝ → Prop}
+    {eMc eM₂ : ℕ} {Q : StepConstants} {R : PreCouplingConstants L → FixedNumbers G L → ℝ → ℝ → Prop}
     (h : P.HasLateChoices Km s M₀ CW eMc eM₂ Q R)
     (hK : P.HasEarlyNumbers K T CW σ) (Θ : WLThresholds) (a : ℝ) (ha : 0 < a)
     (hmin : wlMinRate ≤ K.κ) (hκ : Θ.κ ≤ K.κ) (hm : Θ.m K.κ ≤ P.e)
     (hα : Θ.ᾱ (L ^ P.e) ≤ min T.ᾱ₀ T.ᾱ₁)
     (hsum : Real.exp (-2 * K.κ) * twoRunSum L (min T.ᾱ₀ T.ᾱ₁) ≤ 1 / 2) :
-    ∃ (C : PreCouplingConstants L) (p : FixedNumbers) (cθ ch : ℝ),
+    ∃ (C : PreCouplingConstants L) (p : FixedNumbers G L) (cθ ch : ℝ),
       P.IsAdmissibleChoice Θ T (K.withRadiusFactors cθ ch) Km s M₀ CW a eMc eM₂ Q C p ∧
       R C p cθ ch := by
   -- The late bounds can all be evaluated before choosing C and p.

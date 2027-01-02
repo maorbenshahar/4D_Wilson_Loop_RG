@@ -247,7 +247,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
 `app:constants`(b), choose one family with positive `C_ρ` at zero and one stopping bound
 for regrouping, at all steps with the prescribed densities and numbers `K_m`, `a_⋆`, `s`, `M₀` of
 the run (`RunData.HasFixedNumbers`), for `K_m` large. The threshold may depend on `K_m`, and the
-family on all four (`ForallFixedNumbersBeyond`). The construction keeps the endpoint choice on the
+family on all the fixed numbers (`ForallFixedNumbersBeyond`), including those of Core
+`thm:inductive`. The construction keeps the endpoint choice on the
 forms and their flat witnesses. Only on terms without large-field regions do we require the size
 comparison of `def:dressed-loop`(vii), both for the selected old forms and for the new endpoint
 form. Its persistence is expected from `lem:space-inclusion`(ii), as in `lem:cross-wrapping`(ii). On
@@ -378,7 +379,7 @@ theorem exists_isEnsembleFullyDressedAt_of_step [NeZero L]
     (C : PreCouplingConstants L)
     (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
       MonotoneOn c (Set.Ici 0) ∧
@@ -430,7 +431,7 @@ theorem exists_isEnsembleDressedAt_of_step [NeZero L]
     (C : PreCouplingConstants L)
     (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
       MonotoneOn c (Set.Ici 0) ∧

@@ -363,11 +363,11 @@ namespace ParameterConstants.TubeSetting
 variable {L : ℕ} [NeZero L] {Λ ν : ℝ}
 
 /-- [WL] `thm:inductive-step` at a fixed family. A single stopping bound works for all the
-runs with the densities `J` and the numbers `K_m`, `a_⋆` of `I` (`RunData.HasFixedNumbers`), at all
+runs with the densities `J` and the fixed numbers of `I` (`RunData.HasFixedNumbers`), at all
 their steps. -/
 def InductiveStepAt (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (c : ℝ → DressedRunConstants Λ C.A₁ C.p₀)
     (Φ : InductiveStepProperty C P eMc O Hc Λ) : Prop :=
   ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
@@ -383,7 +383,7 @@ numbers `p` of its run data, which [WL] `app:constants` fixes before the family.
 constantly false puts no restriction on the run. -/
 def NewLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     InductiveStepAt C P eMc O Hc Λ J I c fun D ↦ ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F
 
@@ -452,8 +452,8 @@ function of the term rate before the construction threshold. The block condition
 chosen localisation data and the word rate of the counts. Every run supplies `e + 2 ≤ C.m`.
 Positivity of `C_ρ` at zero gives a common positive lower bound for `prop:rooted-sums`.
 The factor `K_m` of the second threshold is large, as in `ForallFixedNumbersBeyond`. The
-construction threshold may depend on it, and the class on `K_m` and the constant `a_⋆` of the
-operations. The word rate depends on neither. -/
+construction threshold may depend on it, and the class on all the fixed numbers, including
+those of Core `thm:inductive`. The word rate depends on none of them. -/
 def HasInductiveStepChoices (G : GaugeGroup N) [CompactSpace G.carrier] (Λ ν : ℝ)
     (L : ℕ) [NeZero L] : Prop :=
   0 < ν ∧ ν ≤ 1 / (1.2 * 10 ^ 6 * Λ) ∧ ∃ f : ℝ → ℝ, ∃ K₀ : ℝ≥0, ∀ Km : ℝ≥0, K₀ ≤ Km →
@@ -462,9 +462,10 @@ def HasInductiveStepChoices (G : GaugeGroup N) [CompactSpace G.carrier] (Λ ν :
       1 ≤ f K.κ ∧ 2 ^ 10 * K.κ ≤ f K.κ ∧ CountConditions ν Λ L K.κ (f K.κ) ∧
       ∃ LP : LocalisationNumbers G P.r L, LP.Holds P.isLogRadius G.lieInput_of_compactSpace ∧
         (e + 2 ≤ C.m → (LP.data P.K e).IsBlockSize (f K.κ) (L ^ C.m)) ∧
-        ∀ p : FixedNumbers, p.Km = Km → ∃ T : InductiveThresholds Λ ν, 0 < T.amplitudeAt .rho 0 ∧
-          InductiveStepAt C P e O H Λ (· = K) (· = p) (inductiveFamily C T)
-            (RegroupingCases C P e O H Λ)
+        ∀ p : FixedNumbers G L, p.Km = Km →
+          ∃ T : InductiveThresholds Λ ν, 0 < T.amplitudeAt .rho 0 ∧
+            InductiveStepAt C P e O H Λ (· = K) (· = p) (inductiveFamily C T)
+              (RegroupingCases C P e O H Λ)
 
 /-- Complete the regrouped forms and their flat witnesses at the selected constants
 ([WL] `sec:assembly`, `prop:old-regions`). The regular part is unchanged by completion. -/

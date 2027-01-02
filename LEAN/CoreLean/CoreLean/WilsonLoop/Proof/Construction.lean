@@ -331,6 +331,7 @@ theorem exists_isWLConstruction_stoppingEstimates_of_window (G : GaugeGroup N)
   filter_upwards [hex Θ, hΘ] with P ⟨T, hex⟩ hest
   refine ⟨T, fun CW hCW hwin ↦ ?_⟩
   obtain ⟨K, p, hp, hK⟩ := hex CW hCW hwin
+  have hK := hK.mono fun _ h ↦ And.intro h.1 h.2.1
   -- the estimates with the summed loops, below the least of the bounds of `γ_♯`
   have h := hK.and_of_forall fun C hC eMc O Hc hc ↦ hest T C hC eMc O Hc K hc.1 hc.2 p hp
   exact h.existsWLConstruction.mono fun _ h ↦ ⟨h.2.1, h.2.2.hasTwoRunBounds⟩
