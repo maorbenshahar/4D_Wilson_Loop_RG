@@ -56,6 +56,7 @@ import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
 import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 import CoreLean.WilsonLoop.Core.ParameterRemainderRows
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
+import CoreLean.WilsonLoop.Core.PenaltyIndependence
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
 import CoreLean.WilsonLoop.Core.MovedFieldBounds
@@ -392,6 +393,7 @@ theorem twoRunInputs_scalar_defect_sources : True := by
   have _ := @exists_scalarDefect_sources_of_onLocalCubes
   have _ := @Lattices.SeqDom.IsLocalShift.averagingPart_eq
   have _ := @exists_hasDivergenceDefect
+  have _ := @exists_gaugeFixingPart_eq
   have _ := @exists_formDefect_sources
   have _ := @OnFormCubes.formDefect_mono_rate
   have _ := @exists_formDefect_sources_for_galerkin
