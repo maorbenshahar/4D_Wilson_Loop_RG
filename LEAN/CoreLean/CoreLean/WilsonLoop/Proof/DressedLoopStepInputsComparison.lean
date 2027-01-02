@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.BackwardCoupling
+import CoreLean.WilsonLoop.Proof.BirthComparison
 import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
@@ -90,6 +91,10 @@ theorem twoRunInputs_comparison_weights : True := by
   -- The fresh and post-operation birth maxima in Supplement `lem:young-constants`,
   -- assuming the first two bounds of `eq:two-run-density-operation`.
   have _ := @birthMaximum_succ_le
+  -- The late birth maxima, the increment of `z_i` and the recursion at each birth in Supplement
+  -- `lem:young-constants`, assuming also the bound of `F_i`, the initial polynomial at `b₁` and
+  -- the smallness of `s_i`.
+  have _ := @ComparisonScales.eventually_birth_bounds
   -- Both retained intervals of `def:close-densities` for the coverage in `lem:young-constants`.
   have _ := @exists_retained_endpoint_comparison
   -- The two powers per determining point through `l = K - H` in `eq:stopped-density`.
