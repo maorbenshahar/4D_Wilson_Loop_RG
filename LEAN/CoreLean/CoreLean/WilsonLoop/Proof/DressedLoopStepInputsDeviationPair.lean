@@ -15,8 +15,9 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
 /-- [WL] `prop:torus-consistency`(iii), the last step of its proof: `prop:new-deviation` and
 `prop:one-carried` in the norm `N` of `eq:pair-norm`, by `lem:pair-norm`(iii). The two insertions
-are read as functions on the same space of pairs; this identification (expected from
-`lem:action-two-tori`) and the bounds of both insertions and their difference are assumed here. For
+are read as functions on the same space of pairs; this identification (expected from the proof of
+`prop:torus-consistency`(iii)) and the bounds of both insertions and their difference are assumed
+here. For
 `eq:new-tail` use `StepGroup.tsum_newDeviationCoeff_le`, which allows any sizes
 `S_𝒢 ≤ 3 e^{ν σ(𝒢)} B_𝒢`; for `S + ρ δ` this is assumed (expected from `cor:production-bound` for
 the pairs). For `eq:sup-clause` with the pair norms as sizes, the production clause at the present

@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Proof.FlatFamilyMajorant
 import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
-# Continuity of the dressed loop on a term without large-field regions
+# Continuity of the value of a dressed loop
 
 ## Main statements
 

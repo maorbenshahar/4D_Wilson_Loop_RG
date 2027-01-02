@@ -1,23 +1,20 @@
 module
 
 public import CoreLean.WilsonLoop.Core.Scales
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpDecay
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.LayeredHolder
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Changing the data at the cut — decay over the layers and the Hölder quotient in the old unit
 
 In Supplement `eq:cut-variation` the change of the minimiser under a change of the data at the cut
-decays over the layers `j < h` by the factor `e^{-A (h - j - 2)₊}`, `A = 27 δ₂ M_c / 2`. For
-`A ≥ 4 log L` this is at most `L⁸ (a_j / a_h)^{2 + D}`, which turns the bounds of the derivative in
-the units `a_j` of the layers into bounds in the one unit `a_h`, also for its extension by zero
-through the cut.
+decays over the layers `j < h` by the factor `e^{-A (h - j - 2)₊}`, `A = 27 δ₂ M_c / 2`. By
+`Real.exp_neg_mul_sub_two_le_rpow`, for `A ≥ 4 log L` this is at most
+`L⁸ (a_j / a_h)^{2 + D}`. This turns the bounds of the derivative in the units `a_j` of the layers
+into bounds in the one unit `a_h`, also for its extension by zero through the cut.
 
 ## Main statements
 
-* `Real.exp_neg_mul_sub_two_le_rpow`: the decay against the power of the ratio of the spacings, the
-  second inequality of `eq:cut-variation`.
 * `Scales.sq_spacing_mul_norm_le_of_layer_decay`: the supremum of the derivative in the unit `a_h`.
 * `Scales.rpow_spacing_mul_norm_indicator_sub_le`: its Hölder quotients in the unit `a_h`.
 
@@ -35,33 +32,6 @@ Supplement `eq:cut-variation`; Core `def:minimal-sequence` for the condition on 
 public section
 
 namespace CoreLean.WilsonLoop
-
-/-- **The decay over the layers beats a power of the spacings** (the second inequality of Supplement
-`eq:cut-variation`, at `s = 2 + D`): for `A ≥ 4 log L` and `0 ≤ s ≤ 4`,
-`e^{-A (h - j - 2)₊} ≤ L⁸ (L^{j - h})^s`, for all layers `j` and `h`. -/
-theorem _root_.Real.exp_neg_mul_sub_two_le_rpow {L A s : ℝ} (hL : 1 ≤ L)
-    (hA : 4 * Real.log L ≤ A) (hs : 0 ≤ s) (hs' : s ≤ 4) (j h : ℕ) :
-    Real.exp (-(A * (h - j - 2 : ℕ))) ≤ L ^ 8 * (L ^ ((j : ℤ) - h)) ^ s := by
-  have hL₀ : 0 < L := one_pos.trans_le hL
-  have hlog : 0 ≤ Real.log L := Real.log_nonneg hL
-  have hrhs : L ^ 8 * (L ^ ((j : ℤ) - h)) ^ s =
-      Real.exp (Real.log L * (8 + ((j : ℝ) - h) * s)) := by
-    rw [← Real.rpow_intCast, ← Real.rpow_mul hL₀.le, ← Real.rpow_natCast,
-      ← Real.rpow_add hL₀, Real.rpow_def_of_pos hL₀]
-    push_cast
-    rfl
-  -- the exponents, in units of `log L`
-  have hexp : -(4 * ((h - j - 2 : ℕ) : ℝ)) ≤ 8 + ((j : ℝ) - h) * s := by
-    have hm : (h : ℝ) - j ≤ (h - j - 2 : ℕ) + 2 := by
-      have : (h : ℤ) - j ≤ (h - j - 2 : ℕ) + 2 := by omega
-      exact_mod_cast this
-    have hm₀ : (0 : ℝ) ≤ (h - j - 2 : ℕ) := Nat.cast_nonneg _
-    nlinarith [mul_le_mul_of_nonneg_right hm hs]
-  rw [hrhs, Real.exp_le_exp]
-  calc -(A * (h - j - 2 : ℕ)) ≤ -(4 * Real.log L * (h - j - 2 : ℕ)) :=
-        neg_le_neg (mul_le_mul_of_nonneg_right hA (Nat.cast_nonneg _))
-    _ = Real.log L * -(4 * ((h - j - 2 : ℕ) : ℝ)) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hexp hlog
 
 namespace Scales
 
@@ -118,7 +88,7 @@ pairs of `Y` closer than `c` times the spacing at one of the points. Let the poi
 (expected from Core `def:minimal-sequence`). If `A ≥ 4 log L`, the extension of `F` by zero
 satisfies the Hölder bound in the unit `a_h` for all pairs, with the constant `2 c^{-D} L⁸ K`.
 
-In the source `c` is the smaller of `1/4` and the constant of the distance to the surface. -/
+For the source take `c` to be the minimum of `1/4` and the surface separation constant. -/
 theorem rpow_spacing_mul_norm_indicator_sub_le [PseudoMetricSpace X] {F : X → E} {Y : Set X}
     {j : X → ℕ} {h : ℕ} {c : ℝ} (hA : 4 * Real.log S.L ≤ A) (hD : 0 ≤ D) (hD' : D ≤ 2)
     (hK : 0 ≤ K) (hc : 0 < c) (hc' : c ≤ 1)

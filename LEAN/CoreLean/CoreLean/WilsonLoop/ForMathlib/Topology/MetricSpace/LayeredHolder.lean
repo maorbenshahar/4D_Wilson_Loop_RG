@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Group.Indicator
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Tactic.Positivity
+public import Mathlib.Topology.MetricSpace.Holder
 
 /-!
 # Hölder bounds on a space with a variable scale
@@ -18,12 +19,12 @@ are at a distance of at least `c` times their scale from the complement of `S`.
 * `norm_sub_le_rpow_of_mul_max_le`: the bound of a difference by the two values.
 * `norm_indicator_sub_le_rpow`: the global Hölder bound of the extension by zero.
 * `norm_sub_le_rpow_of_local`: the global Hölder bound of a function on the whole space.
+* `holderWith_of_local_norm_sub_le` expresses the last bound using `HolderWith`.
 
 ## Implementation notes
 
-The bounds are stated with real constants and norms instead of `HolderWith`, because the scale
-enters the hypotheses through real powers. For a single scale and a loss in the exponent see
-`norm_sub_le_of_holder_below_scale`.
+The scale enters the hypotheses through real powers. For a single scale and a loss in the
+exponent see `norm_sub_le_of_holder_below_scale`.
 
 Mathlib candidate, for `Mathlib/Topology/MetricSpace/Holder.lean`.
 
@@ -99,3 +100,19 @@ theorem norm_sub_le_rpow_of_local {f : X → E} {r : X → ℝ} {a b c D : ℝ} 
   simpa only [Set.indicator_univ] using norm_indicator_sub_le_rpow (S := Set.univ) hD hc
     (fun x _ ↦ hr x) hb (fun x _ ↦ hf x) (fun x _ y _ ↦ hloc x y)
     (fun _ _ _ y hy ↦ absurd (Set.mem_univ y) hy) x y
+
+open scoped NNReal
+
+/-- The Hölder bound of Supplement `eq:cut-variation` as `HolderWith`. Let `‖f x‖ ≤ b * r x ^ D`
+at every point, and let `f` satisfy the bound `a * dist x y ^ D` for the pairs closer than `c` times
+the larger scale. Then `f` is Hölder of exponent `D` with constant `max a (2 * b * c ^ (-D))`. -/
+theorem holderWith_of_local_norm_sub_le {f : X → E} {r : X → ℝ} {a b c : ℝ} {D : ℝ≥0}
+    (hc : 0 < c) (hr : ∀ x, 0 ≤ r x) (hb : 0 ≤ b)
+    (hf : ∀ x, ‖f x‖ ≤ b * r x ^ (D : ℝ))
+    (hloc : ∀ x y, dist x y ≤ c * max (r x) (r y) → ‖f x - f y‖ ≤ a * dist x y ^ (D : ℝ)) :
+    HolderWith (max a (2 * b * c ^ (-(D : ℝ)))).toNNReal D f := by
+  intro x y
+  rw [edist_dist, dist_eq_norm, edist_dist, ENNReal.ofReal_rpow_of_nonneg dist_nonneg D.coe_nonneg]
+  have h := norm_sub_le_rpow_of_local D.coe_nonneg hc hr hb hf hloc x y
+  exact (ENNReal.ofReal_le_ofReal h).trans_eq
+    (ENNReal.ofReal_mul (le_max_of_le_right (by positivity)))
