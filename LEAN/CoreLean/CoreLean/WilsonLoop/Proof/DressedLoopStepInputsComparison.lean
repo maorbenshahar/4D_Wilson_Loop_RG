@@ -71,6 +71,7 @@ import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
 import CoreLean.WilsonLoop.Proof.TrivialTestedMeasure
 import CoreLean.WilsonLoop.Proof.TwistedBonds
+import CoreLean.WilsonLoop.Proof.YoungRegionCharges
 import CoreLean.WilsonLoop.Proof.YoungTestCost
 import CoreLean.WilsonLoop.Proof.TrivialValueBounds
 import CoreLean.WilsonLoop.Proof.YoungCollection
@@ -393,6 +394,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- A bound of the form `eq:term-bound` for the separate terms of the run.
   have _ := @ParameterConstants.TubeSetting.volume_descentHistory_of_historyKeyOf_eq
   have _ := @ParameterConstants.TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff
+  -- For [WL] `thm:lf-comparison`, sum the charges in each rescaled run once the marked
+  -- majorant, the payments on the physical keys and the mass comparison are available.
+  have _ := @StoppingTerms.ComponentHistory.summable_and_tsum_charges_of_region_payments
   -- The excesses of the young pairs, summed from charges in the two runs.
   have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le
   have _ := @StoppingTerms.ComponentHistory.summable_and_tsum_youngSet_historyWeight_mul_mass_le
