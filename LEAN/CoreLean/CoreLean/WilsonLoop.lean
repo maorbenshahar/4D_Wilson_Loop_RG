@@ -5931,6 +5931,7 @@ public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamily
 public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 public import CoreLean.WilsonLoop.Proof.CoreRunMass
 public import CoreLean.WilsonLoop.Proof.CoreRunStepExports
+public import CoreLean.WilsonLoop.Proof.CornerComparison
 public import CoreLean.WilsonLoop.Proof.CornerCount
 public import CoreLean.WilsonLoop.Proof.CornerIsolation
 public import CoreLean.WilsonLoop.Proof.CornerMatch
