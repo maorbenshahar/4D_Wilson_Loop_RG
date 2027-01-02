@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCutCurvature
+import CoreLean.WilsonLoop.Proof.EarlySecondFamily
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
 import CoreLean.WilsonLoop.Proof.PairMixedShells
@@ -267,6 +268,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
   -- including at the extra order of run B, given the logarithmic depth bound.
   have _ := @ComparisonScales.eventually_rDomains_eq_empty.{0}
+  -- Supplement `prop:two-run-stopping`: given the two scale bounds, take real parts
+  -- through `l` in A and `l + 1` in B for a constant cost per determining point.
+  have _ := @TermAction.norm_sum_second_add_r_through_le.{0}
   -- The action of the matched term of run B uses the same volume of run A
   -- in Supplement `eq:stopped-density`.
   have _ := @StoppingTerms.Matching.norm_action_apply_le
