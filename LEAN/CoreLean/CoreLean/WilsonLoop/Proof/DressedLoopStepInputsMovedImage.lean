@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.MovedImage
 import CoreLean.WilsonLoop.Core.MovedImagePair
 import CoreLean.WilsonLoop.Core.TensorPatchGauge
 import CoreLean.WilsonLoop.Core.TransportCorrectionDifference
+import CoreLean.WilsonLoop.Core.TransportPatchCover
 
 /-!
 # The moved image of a form — Supplement `lem:moved-image`, `lem:moved-readings`
@@ -33,6 +34,7 @@ theorem twoRunInputs_moved_image : True := by
   have _ := @exists_tensor_sub_transportCorrection
   -- "The patches and their gauge": the gauge in which the field is small near a cell.
   have _ := @exists_gauge_tensorPatch
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_cover_tensorPatch
   -- The first step of `lem:moved-readings`, the gauge transformation `σ` with
   -- `V₂ = (e^{ia₀𝐀ᶜ}V₁)^σ`, and the bound of `𝐀ᶜ - 𝐀ᴾ` in the step on the size of `𝔱_σ`.
   have _ := @MultiscaleAverages.exists_gauge_firstMovedField_of_expMul
