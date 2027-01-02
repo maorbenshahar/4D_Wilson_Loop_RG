@@ -141,7 +141,7 @@ theorem piProj_straightLiftT {h m k j : ℕ} (hG : G.LieInput) (hj : j < k)
     ntr_sub, ntr_mul_proj hG hmem, sub_self]
 
 /-- The local commutation identity in the coordinates of run A (Supplement `lem:form-lift`(iv)). -/
-private theorem piProj_firstFormLiftT {h m k : ℕ} (hG : G.LieInput)
+theorem piProj_firstFormLiftT {h m k : ℕ} (hG : G.LieInput)
     {U : Config N (nn h m (k + 1) 0)} (hU : IsGField G U) (y : Site (nn h m (k + 1) 1))
     {ω : ℝ} (hω₀ : 0 ≤ ω) (hω : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1)
     (hP : PlaqBoundHS U (boxR (up h m (k + 1) 0 y) (fun _ ↦ -(5 * ((2 * h + 1 : ℕ) : ℤ)))
