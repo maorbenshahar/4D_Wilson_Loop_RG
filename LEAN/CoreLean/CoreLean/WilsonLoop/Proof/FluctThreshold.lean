@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
+import CoreLean.WilsonLoop.Core.FluctuationConstants
 
 /-!
 # A uniform bound for the fluctuation constant of a level
@@ -14,7 +15,7 @@ The constant multiplying `εᶠ` must be uniform in the level, the torus and the
 * `exists_saturating_coupling` finds a positive coupling at which the Gaussian threshold
   condition holds with equality and determines the largest admissible denominator.
 * `IsLevelStep.exists_fluctStep_le` gives the step with the cut-off of the construction and
-  bounds its `C₁₁` by the constant `C` of `IsLevelStep` whenever `ϑ j < 1`.
+  bounds its `C₁₁` by the constant `C` of `IsLevelStep`.
 
 ## Implementation notes
 
@@ -31,6 +32,41 @@ Only the prescribed coupling has to come from an `IsStepRegime`.
 -/
 
 public section
+
+namespace CoreLean.WalkFamilies.FluctStep
+
+open Lattices RetainedSmallField RetainedUnit
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom}
+  {P₀ : DerivedConstants hG R₀.L} {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ}
+  {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums}
+  {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
+  {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
+
+/-- The constant `C₁₁` in Core `thm:fluctuation-integral` is at least one, by the
+last term in its defining maximum. -/
+theorem one_le_C₁₁ (X : FluctStep 𝔫 𝒢 𝒞) : 1 ≤ X.C₁₁ := by
+  have hκ : 0 ≤ κ := le_trans (by unfold kappaL; positivity) X.hκ
+  have hL : (1 : ℝ) ≤ 𝒢.S.L := by exact_mod_cast 𝒢.S.Lpos
+  have hM : (1 : ℝ) ≤ (𝒢.S.L : ℝ) ^ 𝒢.S.mM := one_le_pow₀ hL
+  refine le_max_of_le_right (le_max_of_le_right ?_)
+  exact one_le_mul_of_one_le_of_one_le
+    (one_le_mul_of_one_le_of_one_le (by norm_num)
+      (one_le_pow₀ (one_le_mul_of_one_le_of_one_le hL hM)))
+    (Real.one_le_exp (by positivity))
+
+/-- The first threshold condition of Core `thm:fluctuation-integral` forces the
+threshold below one, as needed to saturate the Gaussian condition. -/
+theorem εf_lt_one (X : FluctStep 𝔫 𝒢 𝒞) : 𝔫.εf < 1 := by
+  have hκ : 0 ≤ κ := le_trans (by unfold kappaL; positivity) X.hκ
+  calc
+    𝔫.εf ≤ X.C₁₁ * 𝔫.εf := le_mul_of_one_le_left X.εf_pos.le X.one_le_C₁₁
+    _ ≤ PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * κ)) := X.thr₁
+    _ ≤ PolymerGrid.c7 := mul_le_of_le_one_right PolymerGrid.c7_pos.le
+      (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)))
+    _ < 1 := PolymerGrid.c7_lt_one
+
+end CoreLean.WalkFamilies.FluctStep
 
 namespace CoreLean.WilsonLoop.ZeroCouplingSetting
 
@@ -63,14 +99,14 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 /-- The step of Core `thm:small-field-step` with the cut-off `stepCutoff ϑ j` and
 `C₁₁ ≤ C`, for the fluctuation estimate of [WL] `prop:coefficients`(i).
 
-Assume `IsLevelStep` at the setting and `0 < ϑ j ≤ γ` with `ϑ j < 1`. The numbers and
-potentials work on every torus, for every admissible datum and every coupling of the regime
+Assume `IsLevelStep` at the setting and `0 < ϑ j ≤ γ`. The numbers and potentials
+work on every torus, for every admissible datum and every coupling of the regime
 with full old families. The step has the prescribed radii and constant `E₀`, and satisfies
 `StepTheorem` when `D.ε₁ = 0`. -/
 theorem IsLevelStep.exists_fluctStep_le {P : ZeroCouplingSetting G L} {𝔰 : LevelStepNumbers G L}
     {hM : 𝔰.K.A.blockThreshold ≤ L ^ P.e} {α : RegularFamilyConstants} {cJ γJ cloc γ C : ℝ}
     (h : P.IsLevelStep 𝔰 hM α cJ γJ cloc γ C) {ϑ : ℕ → ℝ} {n j : ℕ} (hj : j ≤ n)
-    (hϑ : 0 < ϑ j) (hϑγ : ϑ j ≤ γ) (ht : ϑ j < 1) :
+    (hϑ : 0 < ϑ j) (hϑγ : ϑ j ≤ γ) :
     ∃ (𝔫 : FluctNums) (𝒱 : LAPots 𝔫 G.lieInput_of_compactSpace
       (refSeqDom L P.odd_L 𝔰.K.A.three_le_L) 𝔰.K.P₀ 𝔰.ν 𝔰.K.κ α.α₀ 𝔰.aV0 𝔰.aV1 𝔰.B₃ 𝔰.εBF cloc
       (n + 1) j P.e 𝔰.ρ α.α₀ α.α₁ α.E₀),
@@ -83,7 +119,6 @@ theorem IsLevelStep.exists_fluctStep_le {P : ZeroCouplingSetting G L} {𝔰 : Le
         ∃ X : FluctStep 𝔫 _ 𝒞, (∀ b, X.cut.χ b = stepCutoff ϑ j) ∧
           X.C₁₁ ≤ C ∧ X.SpaceRadii 𝔰.K.A.Br α.α₀ α.α₁ ∧
           (∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = α.E₀) ∧ (D.ε₁ = 0 → StepTheorem X 𝒱) := by
-  obtain ⟨g₀, hg₀, heq, hmax⟩ := exists_saturating_coupling hϑ ht h.C_pos
   obtain ⟨𝔫, 𝒱, hε, hr, hF, hγ, H⟩ := h.exists_potentials (ϑ j) hϑ hϑγ n j hj
   refine ⟨𝔫, 𝒱, hε, hr, hF, hγ, ?_⟩
   intro m D hD 𝒞 g hg hgj hfull
@@ -101,6 +136,8 @@ theorem IsLevelStep.exists_fluctStep_le {P : ZeroCouplingSetting G L} {𝔰 : Le
     rfl
   -- Change only the coupling. Both steps use the same numbers, so their C₁₁ agree by definition.
   have hC : X.C₁₁ ≤ C := by
+    have ht : ϑ j < 1 := hε ▸ X.εf_lt_one
+    obtain ⟨g₀, hg₀, heq, hmax⟩ := exists_saturating_coupling hϑ ht h.C_pos
     obtain ⟨Y, -⟩ := (H m D hD { 𝒞 with g := g₀, g_pos := hg₀ }).1 hfull X.cut heq.le
     apply hmax
     rw [← hε]

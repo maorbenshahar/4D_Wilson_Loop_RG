@@ -92,29 +92,15 @@ private theorem norm_newE_sub_zeroE_le {C : ℝ}
       (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hinv)
     _ ≤ _ := hEp hW q hq
 
-end Difference
-
 /-- The fluctuation family in [WL] `eq:beta-split` has the local regularity and bound used
-in `prop:coefficients`(i). The walk threshold is uniform in the step. We assume the torus
-step and its order-zero counterpart (Core `thm:small-field-step` and [WL]
-`lem:zero-coupling-family`) for the same `X`. The bound is on the pair spaces of the step. -/
-theorem exists_fluct_difference_terms (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
-    ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ {ν : SettingNumbers}
-      {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers}
-      {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums}
-      {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
-      {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
-      (V : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀),
-      (∀ i, (𝒞.T i).IsFull) → 𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb →
-      2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM →
-      𝒢.Λ = univ → X.SpaceRadii 𝒢.Q.Br α₀ α₁ → X.ZeroOrderStep → StepTheorem X V →
-      ∃ T : LocalRegularTerms 𝒢.Q (n + 1) α₀ α₁ (PolymerGrid.C7 * (X.C₁₁ * 𝔫.εf)) κ,
-        T.E = X.newE V 𝒢.Q.Br 𝒢.Q.one_le_Br - X.zeroE 𝒢.Q.Br 𝒢.Q.one_le_Br := by
-  obtain ⟨γ₀, hγ₀, H⟩ := fluctuation_space hG hGc hconn R₀ P₀ hP₀
-  refine ⟨γ₀, hγ₀, ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X V hfull hγ hϱ hM hΛ hR hzero hs
+in `prop:coefficients`(i). We assume the torus step and its order-zero counterpart
+(Core `thm:small-field-step` and [WL] `lem:zero-coupling-family`) for the same `X`.
+The estimate of Core `thm:fluctuation-integral`(iii) applies on every domain since
+the fluctuation region is the whole torus. -/
+theorem exists_fluct_difference_terms (hΛ : 𝒢.Λ = univ) (hzero : X.ZeroOrderStep)
+    (hs : StepTheorem X V) :
+    ∃ T : LocalRegularTerms 𝒢.Q (n + 1) α₀ α₁ (PolymerGrid.C7 * (X.C₁₁ * 𝔫.εf)) κ,
+      T.E = X.newE V 𝒢.Q.Br 𝒢.Q.one_le_Br - X.zeroE 𝒢.Q.Br 𝒢.Q.one_le_Br := by
   -- Subtract at the original radii, using the witness for the very same step.
   obtain ⟨T₀, hT₀⟩ := hzero.terms
   let T := hs.terms.toRegularTerms.toLocalRegularTerms.add T₀.neg
@@ -125,10 +111,9 @@ theorem exists_fluct_difference_terms (hG : G.LieInput) (hGc : IsClosed G.mats)
   refine ⟨{ T with bound := ?_ }, hT⟩
   intro Z hZ z hz q hq
   rw [hT]
-  refine norm_newE_sub_zeroE_le X V ?_ hZ (hΛ ▸ subset_univ _) hz hq
-  intro W hW p _
-  obtain ⟨-, -, -, -, hEp⟩ := H X V hfull hγ hϱ hM hW 𝒢.Q.one_le_Br le_rfl hR _ rfl
-    (X.Ep V hW) (X.E V W) _ (Or.inr ⟨rfl, rfl, rfl⟩)
-  exact hEp p
+  exact norm_newE_sub_zeroE_le X V (fun hW p _ ↦ X.Ep_le V hW p)
+    hZ (hΛ ▸ subset_univ _) hz hq
+
+end Difference
 
 end CoreLean.WilsonLoop
