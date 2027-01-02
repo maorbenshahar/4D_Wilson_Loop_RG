@@ -196,9 +196,9 @@ theorem norm_Gp_coarse_le (h : HasScalarRunBounds S hG V s.dir r C) (hC : 0 ≤ 
 omit [NeZero N] in
 /-- The scalar Galerkin error on a field in run B's Dirichlet domain, as a sum over the retained
 blocks of run B (Supplement `prop:data-operators`(iii), first and third terms of
-`eq:delta-k-core`). The bound of part (i) is assumed here (expected from
-`eq:scalar-galerkin-bound`). -/
-theorem norm_scalarGalerkinError_le_sum (h : s.HasScalarGalerkinBound hG U D β δ F)
+`eq:delta-k-core`). The bound of part (i) is assumed here on these blocks
+(expected from `eq:scalar-galerkin-bound`). -/
+theorem norm_scalarGalerkinError_le_sum (h : s.HasRetainedScalarGalerkinBound hG U D β δ F)
     (hD : WideDom s.fine D) {g : Form0 N (SequenceAverages.N0 s.fine)}
     (hg : Function.support g ⊆ D) {k : X → ℝ} (hk : ∀ w, 0 ≤ k w)
     (hgk : ∀ w ∈ BD s.fine D, ∀ x ∈ Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w,
@@ -208,10 +208,10 @@ theorem norm_scalarGalerkinError_le_sum (h : s.HasScalarGalerkinBound hG U D β 
   let T : Form0 N (SequenceAverages.N0 s.fine) →ₗ[ℂ] Mat := LinearMap.proj x ∘ₗ E
   refine norm_le_dataSites_sum hD hg T (fun w ↦ s.dataError δ β F (S.ef y) w * k w) fun w hw ↦ ?_
   change ‖E (onBlk s.fine w g) x‖ ≤ _
-  refine norm_scalarGalerkinError_le h hy hx (BD_sub s.fine D hw)
-    (fun _ hz ↦ by_contra fun hn ↦ hz (ite_eq_right hn)) (hk _) fun z hz ↦ ?_
-  rw [onBlk, ite_eq_left hz]
-  exact hgk w hw z hz
+  rw [dataError_coarse ((GridMaps.mem_BD_iff S s.dir y).mp hy).mem]
+  exact h (y := ⟨y, hy⟩) (w := ⟨w, hw⟩) hx
+    (fun _ hz ↦ by_contra fun hn ↦ hz (ite_eq_right hn)) (hk _) fun z hz ↦
+      (congrArg norm (ite_eq_left hz)).trans_le (hgk w hw z hz)
 
 namespace HasPairRunBounds
 
@@ -279,7 +279,7 @@ theorem scalarGalerkinErrorT_bound (hC : 0 ≤ C) (hδ : 0 ≤ δ) (hr : δ ≤ 
 /-- Supplement `prop:data-operators`(iii), the entries of `Δ_K` in `eq:delta-k-core` at the
 shared data, with the Galerkin bound of part (i) as input. -/
 theorem norm_blockSiteOp_sub_le (hC : 0 ≤ C) (hδ : 0 ≤ δ) (hr : δ ≤ r) (hF : 0 ≤ F)
-    (hE : s.HasScalarGalerkinBound hG U D β δ F)
+    (hE : s.HasRetainedScalarGalerkinBound hG U D β δ F)
     {y z : Fine[S]} (hy : y ∈ BD S s.dir) (hz : z ∈ BD S s.dir) {u v : Fine[s.fine]}
     (hu : s.fine.ef u = S.ef y) (hv : s.fine.ef v = S.ef z) (Z : Mat) :
     ‖blockSiteOp hG s.fine D U (Pi.single v Z) u -
@@ -445,10 +445,10 @@ theorem norm_blockSiteInverse_le_sum (h : HasScalarRunBounds s.fine hG U D r C)
       (mul_le_mul_of_nonneg_left (hm w hw) (s.dataInverse_nonneg (hC.trans hB) _ _)))
 
 /-- Supplement `prop:data-operators`(ii), (iii), before summation: the kernel bounds of a local
-shift at the constant `N * C`. The bound of part (i) is assumed here (expected from
-`eq:scalar-galerkin-bound`). -/
+shift at the constant `N * C`. The bound of part (i) is assumed here on the retained blocks of run B
+(expected from `eq:scalar-galerkin-bound`). -/
 theorem HasPairRunBounds.hasDataKernelBounds (h : HasPairRunBounds s hG U D r C) (hC : 0 ≤ C)
-    (hδ : 0 ≤ δ) (hr : δ ≤ r) (hF : 0 ≤ F) (hE : s.HasScalarGalerkinBound hG U D β δ F) :
+    (hδ : 0 ≤ δ) (hr : δ ≤ r) (hF : 0 ≤ F) (hE : s.HasRetainedScalarGalerkinBound hG U D β δ F) :
     s.HasDataKernelBounds hG U D δ β (N * C) F := by
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le
   have hCN : C ≤ N * C := le_mul_of_one_le_left hC hN
@@ -546,18 +546,18 @@ namespace WilsonLoop
 
 /-- Supplement `prop:data-operators`(ii), (iii), in majorant form before summation, on the local
 cubes of `def:two-local-sequences`. The constant `B₀` precedes the rate, the exponent and the
-coefficient `F` of the scalar Galerkin bound, which is assumed here (expected from
-`eq:scalar-galerkin-bound`). -/
+coefficient `F` of the scalar Galerkin bound, which is assumed here on the retained blocks of run B
+(expected from `eq:scalar-galerkin-bound`). The enlargement of the cube is arbitrary. -/
 theorem exists_hasDataKernelBounds [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ)
     (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α₁ δ₁ B₀ : ℝ), 0 < α₁ ∧ δ₁ ∈ Set.Ioc (0 : ℝ) 1 ∧ 0 < B₀ ∧
     ∀ δ ∈ Set.Ioc (0 : ℝ) δ₁, ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∀ F : ℝ, 0 < F →
-      OnLocalCubes G L m₀ e₀ d₀ α₁ δ fun b t U D ↦ b ≤ 4 →
-        t.HasScalarGalerkinBound hG U D β δ F → t.HasDataKernelBounds hG U D δ β B₀ F := by
+      OnLocalCubes G L m₀ e₀ d₀ α₁ δ fun _ t U D ↦
+        t.HasRetainedScalarGalerkinBound hG U D β δ F → t.HasDataKernelBounds hG U D δ β B₀ F := by
   obtain ⟨m₀, α, r, C, hα, hr, hC, hin⟩ := exists_dataKernelInputs hG L hodd hL
   have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
   refine ⟨m₀, 2, 0, α, min 1 r, N * C, hα, ⟨lt_min one_pos hr, min_le_left _ _⟩, by positivity, ?_⟩
-  intro δ hδ β _ F hF S hSL s e m b hme heM j hj hj₀ c U hm he hd hT hw hl hsU hsV _ hE
+  intro δ hδ β _ F hF S hSL s e m b hme heM j hj hj₀ c U hm he hd hT hw hl hsU hsV hE
   obtain ⟨hA, hB, hD, hWA, hWB, -⟩ := hin δ hδ S hSL s e m b hme heM j hj hj₀ c U hm he hd hT hw hl
     hsU hsV
   obtain ⟨-, -, hnear⟩ := onLocalCubes_isSmallNear G L (by omega) α δ S hSL s e m b hme heM j hj

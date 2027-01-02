@@ -238,6 +238,14 @@ theorem dataScaleSq_fine {w : Fine[s.fine]} (hw : w ∈ detB s.fine.toDomSeq) :
 variable {hG : G.LieInput} {U : Config N (SequenceAverages.N0 s.fine)}
   {D : Set Fine[s.fine]}
 
+/-- The scalar error majorant at a shared output datum, in the spacing of run A
+(Supplement `eq:scalar-galerkin-bound`). -/
+theorem dataError_coarse {y : Fine[S]} (hy : y ∈ s.dir) (w : X) :
+    s.dataError δ β F (S.ef y) w =
+      F * (S.L : ℝ) ^ (-β * S.toDomSeq.sc y) * sp S.L S.k (S.toDomSeq.sc y) ^ 2 *
+        exp (-(δ / 3 * S.toContSeq.dd (S.ef y) w)) := by
+  rw [dataError, dataScaleSq_coarse hy, S.dataIndex_of_mem s.E hy, S.scale_ef, Int.cast_natCast]
+
 omit [NeZero N] in
 /-- The scalar error of Supplement `eq:scalar-galerkin-bound` in torus coordinates,
 with the estimate of part (i) as input. -/
@@ -248,8 +256,7 @@ theorem norm_scalarGalerkinError_le (h : s.HasScalarGalerkinBound hG U D β δ F
     (hs : Function.support g ⊆ ↑(Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w))
     (hM : 0 ≤ M) (hg : ∀ v ∈ Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w, ‖g v‖ ≤ M) :
     ‖s.scalarGalerkinError hG U D g x‖ ≤ s.dataError δ β F (S.ef y) (s.fine.ef w) * M := by
-  have hm : y ∈ s.dir := ((GridMaps.mem_BD_iff S s.dir y).mp hy).mem
-  rw [dataError, dataScaleSq_coarse hm, S.dataIndex_of_mem s.E hm, S.scale_ef, Int.cast_natCast]
+  rw [dataError_coarse ((GridMaps.mem_BD_iff S s.dir y).mp hy).mem]
   exact h (y := ⟨y, hy⟩) (w := ⟨w, hw⟩) hx hs hM hg
 
 private theorem inverse_coeff_le {x z : X} {a d : ℝ} (hC : 0 ≤ C) (hB : C ≤ B₀)
