@@ -73,9 +73,10 @@ properties.  The predicate is stated relative to
   `RGConstruction.IsWLConstruction.stepFactor_eq_of_constants_eq_of_runningCoupling_eq`: the
   uniqueness which the source implies: the bare coupling determines the running couplings, and
   these determine the step factors on the loops of the chain at a level.
-* `FlowData.isWLConstruction_rgConstructionOfSteps`: a reduction: the RG construction of step
-  coefficients of a `FlowData` with the coefficients `β_{k+1} + β^c_{k+1}`, whose runs have the
-  exact factorisation of `thm:flat-part`, is a construction of [WL].
+* `FlowData.isWLConstruction_rgConstructionOfSteps_of_isFlatOnGrid` reduces the construction to
+  the flow and run data and the conditions on the ratios sampled by `eq:recover-step`.
+  `FlowData.isWLConstruction_rgConstructionOfSteps` specialises it to the factorisation on
+  squares of every positive side.
 * `RGConstruction.IsWLConstruction.isLevelChainLoopAt`: the loops of the ensembles of [WL]
   `thm:main` are loops of the chain at a level, so the step factors are the recovered ones on all
   of them.
@@ -579,24 +580,17 @@ open ConstructionConstants
 
 variable {L : ℕ} [NeZero L] {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
 
-/-- **A reduction: the RG construction of step coefficients of a `FlowData` is a construction of
-[WL]** if the data are those of [WL], for every bound `γ_♯` of the level threshold: the constants
-of `F` are those of `PC`, its coefficients at
-zero coupling are those of the setting `P` (whose block size is that of `PC`), the softness of
-`PC` is `κ_s = β/30`, its coefficients of the flow are `β_{k+1} + β^c_{k+1}` (`flowCoeff`), `β^c`
-and the run data `𝔇` have the properties of the second family and of the run of the construction
-for constants `T` of the terms with `E^c_0 γ^{κ₀ - 4} ≤ E₀` (with one `M_c` and one `O` on all the
-tube settings, which `PreCouplingConstants.eventually_exists_isWLRun` gives), and on the run of
-every target, on the run data `𝔇` and on the loops and levels (`m_𝕋 + q ≥ 1`) of the range of the
-recovery, the ratios of the conditional words have the exact factorisation with the
-coefficients of the step coefficients `c` ([WL] `thm:flat-part`, `prop:r-flat-part`,
-`lem:coefficients`).  The window and the flow are those of `F` (`FlowData.couplingFlow`), and the
-recovery is
-`hasRunRecoveredStepFactorsAt_rgConstructionOfSteps`.
-This is the form in which the construction of [WL] is to be exhibited
-(`exists_isWLConstruction_of_window`); the hypotheses `hβ` ([WL] `prop:coefficients` for the
-coefficients of `F`) and `hD` (`thm:flat-part`) are the content. -/
-theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
+/-- **The construction of [WL] from the ratios sampled by `eq:recover-step`**. For step `j + 1`
+the square limits are needed only for sides `(m + 1) d` with `m` large and `d = L⁴ M R_j`.
+The circuits and the dilations of the refined loop use the same remainder `E`.
+
+The matching constants, run data and term bounds of `def:construction` are assumed here, as
+are the properties of the collected coefficients and the identification of the coefficients
+of `F` with `flowCoeff` (expected from `eq:beta-definition` and `prop:coefficients`). The flow
+of `F` supplies `thm:coupling-flow`. The conditions on the word ratios with the coefficients of
+`eq:step-factor` are assumed here (expected from `eq:exact-factorisation`, `thm:flat-part`,
+`prop:r-flat-part`, `prop:torus-consistency` and `lem:coefficients`). -/
+theorem isWLConstruction_rgConstructionOfSteps_of_isFlatOnGrid {PC : ParameterConstants L}
     {P : ZeroCouplingSetting G L} (F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P))
     (hFC : F.toConstructionConstants = PC.toConstructionConstants) (he : P.e = PC.m)
     (hκs : PC.κs = wlCascadeBeta / 30) {T : TermConstants} (hγ : T.Ec PC.γ ≤ T.E₀)
@@ -612,7 +606,7 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
       (F.rgConstructionOfSteps G γs c).IsLevelChainLoopAt (tube hg hle) K q n →
       ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q, ∃ E : LoopFunctional,
         ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
-          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatFactorisation L
+          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatOnGrid L
           (PC.squareUnit (tube hg hle) K (j + 1)) (L ^ (K - q - j) * n)
           (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
         ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
@@ -659,11 +653,49 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
     refine hcaus k _ _ fun j hj ↦ ?_
     rw [flowState_apply_of_le _ _ hj, ← F.invSq_eq hg hle, hx gbar hg hle K j (hj.trans hk.le)]
   · have hL2 : (2 : ℝ) ≤ L := le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
-    exact F.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps γs c
+    exact F.hasRunRecoveredStepFactorsAt_of_isFlatOnGrid γs c
       (𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
         ((F.rgConstructionOfSteps G γs c).invSq K gbar)) (by exact_mod_cast hL2)
       ((F.rgConstructionOfSteps G γs c).level_le_stoppingIndex gbar q hg hle) C π
       (hD gbar hg hle Λstar hΛ hL K q n C π hCΛ hq)
+
+/-- **The construction of [WL] with factorisation on squares of every positive side**.
+Assume the flow and run data of `isWLConstruction_rgConstructionOfSteps_of_isFlatOnGrid` and
+the full square factorisation, circuit and dilation conditions on the word ratios. Restricting
+the squares to the grid of `eq:recover-step` gives `def:construction`. -/
+theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
+    {P : ZeroCouplingSetting G L} (F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P))
+    (hFC : F.toConstructionConstants = PC.toConstructionConstants) (he : P.e = PC.m)
+    (hκs : PC.κs = wlCascadeBeta / 30) {T : TermConstants} (hγ : T.Ec PC.γ ≤ T.E₀)
+    {βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ} {𝔇 : PC.RunFamily G} (hβc : PC.IsCollectedCoeff T βc)
+    (hT : 𝔇.HasTermBounds T) (h𝔇 : 𝔇.IsWLRun P) {eMc : ℕ} {O : OldTestsConstants}
+    (hO : ∀ S : PC.TubeSetting, (𝔇.runData S).HasPreCouplingNumbers P.K eMc O)
+    (hβ : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (K : ℕ),
+      F.β K gbar = PC.flowCoeff P βc (tube hg hle) K) (γs : StoppingCouplingBound)
+    (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
+    (hD : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (Λstar : ℝ), 2 ≤ Λstar →
+      blockingThreshold Λstar ≤ L → ∀ (K q n : ℕ) [NeZero n] (C : Loop n) (π : Irrep G),
+      C.ChordArcLE Λstar → (F.rgConstructionOfSteps G γs c).constants.qsharp π.repConst gbar ≤ q →
+      (F.rgConstructionOfSteps G γs c).IsLevelChainLoopAt (tube hg hle) K q n →
+      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q, ∃ E : LoopFunctional,
+        ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
+          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatFactorisation L
+          (PC.squareUnit (tube hg hle) K (j + 1)) (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
+        ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
+          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatOnDilations L
+          (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass
+          (c K gbar (j + 1) π.character).stepCorner E
+          (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
+    (F.rgConstructionOfSteps G γs c).IsWLConstruction PC T P βc 𝔇 :=
+  F.isWLConstruction_rgConstructionOfSteps_of_isFlatOnGrid hFC he hκs hγ hβc hT h𝔇 hO hβ γs c
+    fun gbar hg hle Λstar hΛ hL K q n _ C π hCΛ hq hC j hj ↦ by
+      obtain ⟨E, hF, hDil⟩ := hD gbar hg hle Λstar hΛ hL K q n C π hCΛ hq hC j hj
+      have hL2 : (2 : ℝ) ≤ L :=
+        le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
+      exact ⟨E, hF.isFlatOnGrid (by exact_mod_cast hL2) (ParameterConstants.squareUnit_pos _ _ _),
+        hDil⟩
 
 end FlowData
 
