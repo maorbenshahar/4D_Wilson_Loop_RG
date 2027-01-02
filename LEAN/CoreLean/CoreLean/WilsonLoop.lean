@@ -6144,6 +6144,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.HistoryDiagonalCost
 public import CoreLean.WilsonLoop.Proof.HistoryExcess
 public import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
+public import CoreLean.WilsonLoop.Proof.HistoryFluctBound
 public import CoreLean.WilsonLoop.Proof.HistoryFrameCost
 public import CoreLean.WilsonLoop.Proof.HistoryFramePayment
 public import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
