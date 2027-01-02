@@ -6555,6 +6555,7 @@ public import CoreLean.WilsonLoop.Proof.StoppedActionData
 public import CoreLean.WilsonLoop.Proof.StoppedActionRate
 public import CoreLean.WilsonLoop.Proof.StoppedBoundaryVolume
 public import CoreLean.WilsonLoop.Proof.StoppedComparison
+public import CoreLean.WilsonLoop.Proof.StoppedComparisonsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppedConstantCoupling
 public import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 public import CoreLean.WilsonLoop.Proof.StoppedCouplingSum

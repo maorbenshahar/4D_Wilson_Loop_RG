@@ -384,6 +384,8 @@ theorem twoRunInputs_history_comparison : True := by
   -- In [WL] `sec:cauchy-proof` use one rate for the trivial pair and all other young
   -- pairs of the rescaled runs, given the comparisons and the joint geometric bound.
   have _ := @StoppingTerms.Matching.HasStoppedComparison.estimates
+  -- The density, word and excess estimates come with different constants.
+  have _ := @StoppingTerms.Matching.HasStoppedComparison.mono
   have _ := @ZeroCouplingSetting.WLConstruction.trivialPairEstimate_historyTerms_iff
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_of_exists_matching
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_iff_exists_matching
