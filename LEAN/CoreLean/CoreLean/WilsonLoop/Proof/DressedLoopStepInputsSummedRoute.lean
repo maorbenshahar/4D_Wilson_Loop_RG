@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.RecordedGaugeAction
 import CoreLean.WilsonLoop.Proof.RecordedStep
 import CoreLean.WilsonLoop.Proof.SummedRoute
 
@@ -43,6 +44,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @RunData.componentLocal_recordedNextForm
   have _ := @RunData.hasBoundedWeight_recordedNextForm
   have _ := @RunData.fluct_recordedRun_eq_zero
+  -- [WL] `prop:step-identity`, Core `lem:step-term`. The recorded terms are gauge invariant.
+  have _ := @DensityTerm.ComponentForm.GaugeAction.StateCovariant.recorded_outerVariables
+  have _ := @RunData.exists_isRunInvariant_recordedRun
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
