@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.CommonReferenceGases
 import CoreLean.WilsonLoop.Proof.SquareGases
 
 /-!
@@ -24,6 +25,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_square_gases : True := by
   have _ := @TorusGasSequence.torusWeight_ofSquares.{0, 0, 0}
   have _ := @TorusGasSequence.torusWeight_ofSquares_eq_of_equiv.{0, 0, 0}
   have _ := @TorusGasSequence.rootBounded_of_KP_root.{0, 0, 0, 0}
+  -- Compare the gases used in different tests of [WL] `eq:recover-step` by `lem:coefficients`(iii).
+  have _ := @StepReferenceGases.coefficients_eq_of_common_readings.{0, 0, 0, 0, 0, 0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
