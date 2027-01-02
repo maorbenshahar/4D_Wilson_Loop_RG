@@ -98,7 +98,7 @@ have the widths of the fresh densities (`RunData.HasFreshWidths`). -/
 theorem holdsAlongRuns_summedFamilyProperty {P : ZeroCouplingSetting G L}
     {C : PreCouplingConstants L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    {I : FixedNumbers → Prop}
+    {I : FixedNumbers G L → Prop}
     (hs : ParameterConstants.TubeSetting.SummedLoopFor C P eMc O Hc Λ J I) :
     P.HoldsAlongRuns C eMc O Hc J I fun _ _ _ _ Z c rg q hq E n hn ↦
       Z.runData.HasFreshWidths → P.summedFamilyProperty Λ _ _ _ _ Z c rg q hq E n hn := by
@@ -119,7 +119,7 @@ theorem SummedLoopFor.exists_forallWLConstructionsBelow_of_holdsAtStopping
     {P : ZeroCouplingSetting G L} (T : TermConstants) {C : PreCouplingConstants L}
     (hC : C.toConstructionExponents.IsStageZero) {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L)
-    {J : DensityConstructionConstants → Prop} {I : FixedNumbers → Prop}
+    {J : DensityConstructionConstants → Prop} {I : FixedNumbers G L → Prop}
     (hs : SummedLoopFor C P eMc O Hc Λ J I)
     (Q : P.WLConstruction T → ℝ → Prop)
     (hQ : ∀ {w : P.WLConstruction T} {c : ℝ → DressedRunConstants Λ w.PC.A₁ w.PC.p₀},
@@ -314,7 +314,7 @@ theorem exists_forallWLConstructionsBelow_hasSummedTermBounds_of_step
     (hC : C.toConstructionExponents.IsStageZero) (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) {Λstar : ℝ} (hΛ : 2 ≤ Λstar)
     (hL : blockingThreshold Λstar ≤ L) (J : DensityConstructionConstants → Prop)
-    (I : FixedNumbers → Prop) (hs : SummedLoopFor C P eMc O Hc Λstar J I) :
+    (I : FixedNumbers G L → Prop) (hs : SummedLoopFor C P eMc O Hc Λstar J I) :
     ∃ Cw : ℝ, 1 ≤ Cw ∧ P.ForallWLConstructionsBelow T C eMc O Hc
       (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p)
       (·.HasSummedTermBounds Λstar Cw) :=

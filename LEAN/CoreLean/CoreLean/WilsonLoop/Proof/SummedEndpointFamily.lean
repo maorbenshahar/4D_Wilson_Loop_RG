@@ -256,7 +256,7 @@ on the run, the ensemble and the step. Compare `NewLoopFor`, which asks for a fo
 loop of each single term. -/
 def SummedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),

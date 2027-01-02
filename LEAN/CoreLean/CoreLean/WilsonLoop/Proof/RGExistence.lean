@@ -96,8 +96,9 @@ threshold (Core `def:step-regions`(vi)) such that, for every threshold `Θ` on t
 window of the coefficients at zero coupling of `P` there are constants `K` of the construction (the
 rate `κ`, the number `b̄`, the number `C_* M⁶ C₉` of the coefficients with a reference length, the
 numbers of the collection), a constant `a_⋆ > 0` of the operations (Core `eq:a-star`), the
-numbers `s`, `M₀ > 0` of the box (Core `sec:constants`) and one
-choice of `C` with this `C_W` and the stage 0 inequalities, of `M_c`, `O`, the numbers `Hc` of Core
+numbers `s`, `M₀ > 0` of the box (Core `sec:constants`), the factors `f_R`, `f`, `c` of the radii,
+the numbers `p.core` for Core `thm:inductive` and one choice of `C` with this `C_W` and the
+stage 0 inequalities, of `M_c`, `O`, the numbers `Hc` of Core
 `prop:history-regular`(ii) and of a bound `γ_♯⁰`, which with `T` and `K` satisfy the conditions of
 [WL] `app:conditions` (`WLConstantConditions`) and are beyond the threshold of `P`
 (`WLThresholds.Admits`), and with which, for every bound `γ_♯ ≤ γ_♯⁰` and every small `γ > 0`,
@@ -108,15 +109,17 @@ are those of the Core at `K` (`ZeroCouplingSetting.WLConstruction.HasDensities`)
 which admits the steps the densities of the histories of the tube of a target are densities, and
 the coefficients `β_{k+1}`, `β^c_{k+1}` of the construction are coefficients of their families with
 the reference length of half the side.  The run data of these constructions have the numbers `K_m`,
-`a_⋆`, `s` and `M₀` on every tube setting
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`).
+`a_⋆`, `s`, `M₀`, `f_R` and the collection, rotation and boundary radii at the reference couplings
+on every tube setting (`ZeroCouplingSetting.WLConstruction.HasFixedRunNumbers`,
+[WL] `lem:shared-parameters`, Core `lem:collection-depth`, `thm:step-density`). The present
+`HasDensities` does not yet require a Core run with the chosen `p.core`.
 
 The Core's `K_m` is the least number with the lower bounds of its estimates, and it depends on `L`
 and `G` only.  A larger one serves as well: it makes `c_f` (Core `eq:step-component-factor`) and `γ`
 smaller.  Here `K_m` comes before `Θ`, so that the threshold of an estimate may depend on it, and
-`K₀` is the bound of the estimates (`ForallFixedNumbersBeyond`).  The constants `a_⋆`, `s` and `M₀`
-are existential beside `K`, before the other constants and `γ`; the sources choose them after the
-block size (Core `sec:labels`).
+`K₀` is the bound of the estimates (`ForallFixedNumbersBeyond`).  The remaining fixed numbers
+are existential beside `K`, jointly with the subsequent choice of constants and before `γ`.
+The sources choose `a_⋆`, `s` and `M₀` after the block size (Core `sec:labels`).
 
 It is the first of the three statements of the RG induction (`Proof/RGInduction.lean`); the
 estimates of [WL] §5–§11 are the other two, for every construction with the densities of the Core.
@@ -192,10 +195,10 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
       ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
         (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
           2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-        ∃ (K : DensityConstructionConstants) (p : FixedNumbers), p.Km = Km ∧
+        ∃ (K : DensityConstructionConstants) (p : FixedNumbers G L), p.Km = Km ∧
           P.ExistsWLConstructionBelow T CW (fun C eMc O _ ↦
               WLConstantConditions T C eMc O K ∧ (Θ ⟨P.r, P.K⟩).Admits C eMc O K)
-            fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p := by
+            fun w ↦ w.HasDensities K ∧ w.HasFixedRunNumbers K p := by
   -- For the formulation on Core runs, use the frame numbers and the reference coefficients
   -- below. Replacing the concrete run in HasDensities still requires the construction on covers.
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isAdmissible
@@ -250,6 +253,9 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- `def:step-regions`(vi), `eq:a-star`, `sec:constants`), if the numbers of the runs are chosen
   -- with this `K_m`: `s` and `M₀` are those of one choice of the numbers of the box.
   have _ := @RunData.HasRunNumbers.hasFixedNumbers
+  -- Choose `p.runNumbers` for the upper history on each tube setting (Core `lem:collection-depth`,
+  -- `thm:step-density`). The frames of other histories retain their own coupling-dependent radii.
+  have _ := @RunData.HasRunNumbers.hasFixedRadii
   -- The numbers `Hc` of `prop:history-regular`(ii) are chosen after `M_c` and `O`, before `γ`, for
   -- `P.K` in the orbit regime and `M_c` large, and the run data have the hypotheses of the part
   -- (ii) with them for small `γ` (`WLConstruction.hasPlaquetteHistories`), from the choice of `δ₂`.

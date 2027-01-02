@@ -306,7 +306,7 @@ quantifiers of `SummedLoopFor`, a single route for the run has the prescribed sh
 step. Its constants and the bound on the stopping coupling are chosen before the coupling. -/
 def SummedDressFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
@@ -324,7 +324,7 @@ with the same constants and normalisation. -/
 theorem summedLoopFor_of_summedDressFor {C : PreCouplingConstants L}
     {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    {I : FixedNumbers → Prop} (h : SummedDressFor C P eMc O Hc Λ J I) :
+    {I : FixedNumbers G L → Prop} (h : SummedDressFor C P eMc O Hc Λ J I) :
     SummedLoopFor C P eMc O Hc Λ J I := by
   obtain ⟨c, hc, γs, hγ⟩ := h
   refine ⟨c, hc, γs, hγ.mono fun γ hd hγ Z hJ hI hw q E rg hZ hrec hG n hn ↦ ?_⟩

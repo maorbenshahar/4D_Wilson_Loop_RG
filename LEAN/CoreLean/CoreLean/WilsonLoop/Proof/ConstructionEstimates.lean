@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
+public import CoreLean.WilsonLoop.Proof.HistoryCoreRun
 public import CoreLean.WilsonLoop.Proof.RunDensities
 
 /-!
@@ -32,14 +33,18 @@ estimates combine by one lemma each.
   `app:conditions` beyond `Θ` has the property `R`.
 
 * `FixedNumbers`, `RunData.HasFixedNumbers`, `ZeroCouplingSetting.WLConstruction.HasFixedNumbers`:
-  the factor `K_m` of the second threshold, the constants `a_⋆` and `M₀` of the operations and the
-  smallness `s` of the box, and the run data which have them on every tube setting.  An estimate
-  which compares runs, or whose constants may depend on these numbers, takes this as a premise.
+  the numbers chosen before `γ`, including `CoreRunNumbers G L`. The scalar conditions on the run
+  data specify `K_m`, `a_⋆`, `M₀` and `s` on every tube setting.
+* `FixedNumbers.runNumbers`, `ParameterConstants.TubeSetting.HasFixedRadii`: the choice of run
+  numbers at the reference couplings and the resulting radii on the run data.
+* `ZeroCouplingSetting.WLConstruction.HasFixedRunNumbers`: both conditions on every tube setting.
 * `ForallFixedNumbersBeyond G L R`: for every large `K_m` there is a threshold such that every
   choice of the constants beyond it has the property `R` at all fixed numbers with this `K_m`.
 
 ## Main statements
 
+* `ParameterConstants.TubeSetting.HasFixedRadii.collectionRadii_eq`: the three radii of the
+  collection agree at shared scales.
 * `ZeroCouplingSetting.ForallWLConstructionsBelow.and`: two properties of every construction
   below two bounds hold together below the least of them.
 * `ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall`: a property of every construction
@@ -84,15 +89,16 @@ variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : �
 /-- **The numbers of the run data fixed once for all runs of a construction**: the factor `K_m` of
 the second threshold (Core `def:step-regions`(vi)), the constant `a_⋆` of the operations
 (`eq:a-star`), the smallness `s` of the box measures and the scale `M₀` of the cut-offs of the
-operations, with `K_m ≥ 1` and the other three positive.  The sources fix all four before `γ`
-([WL] `app:constants`; Core `sec:labels`).
+operations, with `K_m ≥ 1` and the other three positive. The factors `f_R`, `f` and `c` of the radii
+(Core `def:density`, `lem:collection-depth`) and the numbers for the Core run (`thm:inductive`)
+are chosen with them before `γ` ([WL] `app:constants`, Core `sec:labels`).
 
 In the Core `s = c₉ M^{-10}` (`lem:central-bond`, `prop:free-data`) and
 `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` (the remark after `lem:box-cutoffs`), where `c₉`, `B₈` and
 `C₁₄` depend on `L` and `G` only (`sec:constants`).  These formulas are not part of the structure:
 `RunData.HasCoreNumbers` says them of the run data, for some numbers of the box
 (`MinimiserConstants.BoxConstants`), which it alone would allow to change with the tube setting. -/
-structure FixedNumbers where
+structure FixedNumbers (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) where
   /-- The factor `K_m` of the second threshold `ϑ_n / K_m`. -/
   Km : ℝ≥0
   one_le_Km : 1 ≤ Km
@@ -105,11 +111,23 @@ structure FixedNumbers where
   /-- The scale `M₀` of the cut-offs of the operations. -/
   M₀ : ℝ
   M₀_pos : 0 < M₀
+  /-- The numbers for Core `thm:inductive`, shared by all tube settings and histories. -/
+  core : CoreRunNumbers G L
+  /-- Factor for the spaces of the terms a step creates (Core `def:density`). -/
+  fR : ℝ
+  fR_pos : 0 < fR
+  /-- Divisor of the two analytic radii in Core `lem:collection-depth`. -/
+  f : ℝ
+  f_pos : 0 < f
+  /-- Ratio of the third collection radius to the first (Core `lem:collection-depth`). -/
+  cρ : ℝ
+  cρ_pos : 0 < cρ
 
 /-- **The run data have the numbers `K_m`, `a_⋆`, `s` and `M₀`, the last of the operations at every
 order** (Core `def:step-regions`(vi), `eq:a-star`, `lem:central-bond`, `prop:free-data`, the remark
 after `lem:box-cutoffs`).  The constants of the estimates may depend on them. -/
-structure RunData.HasFixedNumbers {C : CubeSystem} (𝔇 : RunData C G) (p : FixedNumbers) : Prop where
+structure RunData.HasFixedNumbers {C : CubeSystem} (𝔇 : RunData C G)
+    (p : FixedNumbers G L) : Prop where
   /-- The factor of the second threshold is `K_m`. -/
   Km_eq : 𝔇.Km = p.Km
   /-- The constant of the operation of every order is `a_⋆`. -/
@@ -124,12 +142,94 @@ numbers.  `PreCouplingConstants.eventually_exists_isWLRun` gives such run data o
 with `s = b.smallness M` and `M₀ = b.cutoffScale N M` for one choice `b` of the numbers of the
 box. -/
 theorem RunData.HasRunNumbers.hasFixedNumbers {C : CubeSystem} {𝔇 : RunData C G} {R : RunNumbers}
-    {p : FixedNumbers} (h : 𝔇.HasRunNumbers R) (hR : R.Km = p.Km)
+    {p : FixedNumbers G L} (h : 𝔇.HasRunNumbers R) (hR : R.Km = p.Km)
     (hop : 𝔇.c.HasOperationNumbers p.M₀ p.aStar) (hs : 𝔇.s = p.s) : 𝔇.HasFixedNumbers p where
   Km_eq := h.Km_eq.trans hR
   aStar_eq j := (hop j).2
   s_eq := hs
   M₀_eq j := (hop j).1
+
+variable {PC : ParameterConstants L}
+
+/-- Step numbers of the upper history, whose coupling is `ĝ` at every scale
+([WL] `eq:tube-couplings`, `def:tube-parameters`, `prop:construction-admissible`). -/
+noncomputable def ParameterConstants.TubeSetting.referenceStepNumbers (S : PC.TubeSetting) :
+    StepNumbers :=
+  (S.parameterSystem fun j ↦ S.tube.upper (S.K - j)).stepNumbers S.ref
+
+/-- The choice of `RunNumbers` for `PreCouplingConstants.eventually_exists_isWLRun`.
+Use the radii of Core `lem:collection-depth` and `thm:step-density` at the reference couplings,
+continued above `k` as in the Core frame. The conditions on the constants supply the signs
+and the range of `θ` required by Core `def:collection`. -/
+noncomputable def FixedNumbers.runNumbers (p : FixedNumbers G L)
+    {T : TermConstants} {C : PreCouplingConstants L} {eMc : ℕ} {O : OldTestsConstants}
+    {K : DensityConstructionConstants} (hK : WLConstantConditions T C eMc O K)
+    (S : PC.TubeSetting) : RunNumbers where
+  κ := K.κ
+  Km := p.Km
+  one_le_Km := by exact_mod_cast p.one_le_Km
+  fR := p.fR
+  rotationRadius := S.referenceStepNumbers.turnRadius S.k K.cθ
+  boundaryFieldRadius := S.referenceStepNumbers.bdFieldRadius S.k K.ch
+  collection :=
+    { ρ₀ := fun i ↦ S.referenceStepNumbers.α₀ (min i S.k) / p.f
+      ρ₁ := fun i ↦ S.referenceStepNumbers.α₁ (min i S.k) / p.f
+      ρ₂ := fun i ↦ p.cρ * (S.referenceStepNumbers.α₀ (min i S.k) / p.f)
+      θ := K.θ
+      ρbar₀ := K.ρbar.1
+      ρbar₁ := K.ρbar.2.1
+      ρbar₂ := K.ρbar.2.2
+      ρ₀_pos := fun i ↦ div_pos (S.couplingThreshold_ref_pos PC.Cα₀_pos PC.q₀ _) p.f_pos
+      ρ₁_pos := fun i ↦ div_pos (S.couplingThreshold_ref_pos PC.Cα₁_pos PC.q₁ _) p.f_pos
+      ρ₂_pos := fun i ↦ mul_pos p.cρ_pos
+        (div_pos (S.couplingThreshold_ref_pos PC.Cα₀_pos PC.q₀ _) p.f_pos)
+      θ_mem := hK.θ_mem
+      ρbar₀_pos := hK.ρbar₀_pos
+      ρbar₁_pos := hK.ρbar₁_pos
+      ρbar₂_pos := hK.ρbar₂_pos }
+
+/-- Radii on the run data of one tube setting ([WL] `lem:shared-parameters`, Core
+`lem:collection-depth`, `thm:step-density`). Only the run data use the upper history for rotation
+and boundary radii. The frame of a history uses its own couplings (`StepFrame.IsFor`). -/
+structure ParameterConstants.TubeSetting.HasFixedRadii (S : PC.TubeSetting)
+    (𝔇 : RunData S.cubeSystem G) (K : DensityConstructionConstants) (p : FixedNumbers G L) :
+    Prop where
+  fR_eq : 𝔇.c.fR = p.fR
+  ρ₀_eq : ∀ i, 𝔇.c.collection.ρ₀ i = S.referenceStepNumbers.α₀ (min i S.k) / p.f
+  ρ₁_eq : ∀ i, 𝔇.c.collection.ρ₁ i = S.referenceStepNumbers.α₁ (min i S.k) / p.f
+  ρ₂_eq : ∀ i, 𝔇.c.collection.ρ₂ i = p.cρ * 𝔇.c.collection.ρ₀ i
+  rotationRadius_eq : 𝔇.c.rotationRadius = S.referenceStepNumbers.turnRadius S.k K.cθ
+  boundaryFieldRadius_eq : 𝔇.c.boundaryFieldRadius = S.referenceStepNumbers.bdFieldRadius S.k K.ch
+
+/-- The prescribed numbers give all the reference radii of the run data
+([WL] `lem:shared-parameters`, Core `lem:collection-depth`, `thm:step-density`). -/
+theorem RunData.HasRunNumbers.hasFixedRadii {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
+    {T : TermConstants} {C : PreCouplingConstants L} {eMc : ℕ} {O : OldTestsConstants}
+    {K : DensityConstructionConstants} {hK : WLConstantConditions T C eMc O K}
+    {p : FixedNumbers G L} (h : 𝔇.HasRunNumbers (p.runNumbers hK S)) :
+    S.HasFixedRadii 𝔇 K p := by
+  refine
+    { fR_eq := h.fR_eq
+      rotationRadius_eq := h.rotationRadius_eq
+      boundaryFieldRadius_eq := h.boundaryFieldRadius_eq
+      ρ₀_eq := ?_, ρ₁_eq := ?_, ρ₂_eq := ?_ } <;>
+    rw [h.collection_eq] <;> exact fun _ ↦ rfl
+
+/-- At shared scales the run data have the same `f_R` and the same three collection radii
+([WL] `lem:shared-parameters`(i), Core `lem:collection-depth`). The reference couplings are
+assumed equal here. No relation between history-dependent radii is needed. -/
+theorem ParameterConstants.TubeSetting.HasFixedRadii.collectionRadii_eq {S T : PC.TubeSetting}
+    {d : RunData S.cubeSystem G} {e : RunData T.cubeSystem G}
+    {p : FixedNumbers G L} {K : DensityConstructionConstants}
+    (hs : S.HasFixedRadii d K p) (ht : T.HasFixedRadii e K p)
+    {i j : ℕ} (hi : i ≤ S.k) (hj : j ≤ T.k) (he : S.ref i = T.ref j) :
+    d.c.fR = e.c.fR ∧ d.c.collection.ρ₀ i = e.c.collection.ρ₀ j ∧
+      d.c.collection.ρ₁ i = e.c.collection.ρ₁ j ∧ d.c.collection.ρ₂ i = e.c.collection.ρ₂ j := by
+  rw [hs.fR_eq, ht.fR_eq, hs.ρ₂_eq, ht.ρ₂_eq, hs.ρ₀_eq, ht.ρ₀_eq, hs.ρ₁_eq, ht.ρ₁_eq,
+    min_eq_left hi, min_eq_left hj]
+  simp only [ParameterConstants.TubeSetting.referenceStepNumbers, ParameterSystem.stepNumbers,
+    ParameterConstants.TubeSetting.parameterSystem_α₀,
+    ParameterConstants.TubeSetting.parameterSystem_α₁, he, and_self]
 
 namespace ZeroCouplingSetting
 
@@ -140,8 +240,15 @@ setting** ([WL] `app:constants`, `lem:shared-parameters`; Core `sec:constants`).
 runs at two cutoffs have the same ones.  `RunFamily.IsWLRun` does not say this: it has numbers of
 the box on each tube setting. -/
 def WLConstruction.HasFixedNumbers {P : ZeroCouplingSetting G L} {T : TermConstants}
-    (w : P.WLConstruction T) (p : FixedNumbers) : Prop :=
+    (w : P.WLConstruction T) (p : FixedNumbers G L) : Prop :=
   ∀ S, (w.runFamily.runData S).HasFixedNumbers p
+
+/-- The construction has both the scalar numbers and the reference radii on every tube setting
+([WL] `app:constants`, `lem:shared-parameters`, Core `lem:collection-depth`, `thm:step-density`).
+The scalar part alone suffices for estimates stated with `WLConstruction.HasFixedNumbers`. -/
+def WLConstruction.HasFixedRunNumbers {P : ZeroCouplingSetting G L} {T : TermConstants}
+    (w : P.WLConstruction T) (K : DensityConstructionConstants) (p : FixedNumbers G L) : Prop :=
+  w.HasFixedNumbers p ∧ ∀ S : w.PC.TubeSetting, S.HasFixedRadii (w.runFamily.runData S) K p
 
 /-- **Every construction of [WL] with given constants, a small bound `γ_♯` and the property `R`
 has the property `Q`** ([WL] `app:constants`, `sec:cauchy-proof`): there is a bound `γ_♯¹` on the
@@ -287,19 +394,20 @@ end ForallWLConstantsBeyond
 /-- **All constants beyond a threshold, and all fixed numbers with `K_m` large** ([WL]
 `app:constants`; Core `def:step-regions`(vi), `eq:a-star`, `sec:constants`): there is a bound `K₀`
 such that for every `K_m ≥ K₀` there is a threshold of the constants (`ForallWLConstantsBeyond`,
-which may depend on `K_m`) beyond which the property `R` holds at all positive `a_⋆`, `s` and `M₀`.
+which may depend on `K_m`) beyond which the property `R` holds at all `p : FixedNumbers G L`
+with this `K_m`, including every choice of the numbers of Core `thm:inductive`.
 
 The Core takes `K_m = max {1, 8 √N B₇² N_δ², 8 C_W}`, and its estimates use this lower bound
 (`lem:inner-mean`, `lem:mean-admissible`); its numbers depend on `L` and `G` only, and so may `K₀`.
-Here `a_⋆`, `s` and `M₀` come after all the constants and before the bound `γ_♯`, which
-`R` chooses; so `γ_♯` may depend on them and the threshold may not.  The sources fix `a_⋆` before
-`κ₀`, `E₀`, `A₀`, `A₁`, `C^α_0`, and `s` and `M₀` with the block size `M`. -/
+Here the remaining numbers, including `p.core`, come after the constants and before the bound
+`γ_♯` which `R` chooses, so `γ_♯` may depend on them and the threshold may not. The sources
+fix `a_⋆` before `κ₀`, `E₀`, `A₀`, `A₁`, `C^α_0`, and `s` and `M₀` with the block size `M`. -/
 def ForallFixedNumbersBeyond (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) [NeZero L]
     (R : ZeroCouplingSetting G L → TermConstants → PreCouplingConstants L → ℕ →
       OldTestsConstants → HistoryPlaquetteConstants → DensityConstructionConstants →
-      FixedNumbers → Prop) : Prop :=
+      FixedNumbers G L → Prop) : Prop :=
   ∃ K₀ : ℝ≥0, ∀ Km : ℝ≥0, K₀ ≤ Km → ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-    ∀ p : FixedNumbers, p.Km = Km → R P T C eMc O Hc K p
+    ∀ p : FixedNumbers G L, p.Km = Km → R P T C eMc O Hc K p
 
 /-- A property of the constants beyond a threshold holds at all fixed numbers. -/
 theorem ForallWLConstantsBeyond.forallFixedNumbersBeyond [NeZero L]
@@ -314,7 +422,7 @@ namespace ForallFixedNumbersBeyond
 variable [NeZero L]
   {R R' : ZeroCouplingSetting G L → TermConstants → PreCouplingConstants L → ℕ →
     OldTestsConstants → HistoryPlaquetteConstants → DensityConstructionConstants →
-    FixedNumbers → Prop}
+    FixedNumbers G L → Prop}
 
 /-- Pass the stage-zero conditions of [WL] `app:constants` to the implication as well
 as the conditions on the later constants. -/
