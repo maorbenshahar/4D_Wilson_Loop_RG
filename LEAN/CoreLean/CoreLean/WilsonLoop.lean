@@ -5786,6 +5786,7 @@ public import CoreLean.WilsonLoop.Proof.BoxHaarShell
 public import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.BoxTestComparison
+public import CoreLean.WilsonLoop.Proof.BranchPropagation
 public import CoreLean.WilsonLoop.Proof.CarriedCastLE
 public import CoreLean.WilsonLoop.Proof.CarriedDisc
 public import CoreLean.WilsonLoop.Proof.CarriedProduction
