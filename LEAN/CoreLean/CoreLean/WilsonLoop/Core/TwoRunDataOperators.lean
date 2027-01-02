@@ -11,7 +11,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
 * `scalarGalerkinBound_of_isLocalShift` transports the scalar Galerkin estimate
   along the identification of run B with the local shift of run A.
 * `exists_two_run_scalar_bounds` is the scalar Galerkin estimate for the local sequences. It rests
-  on the one-run estimates `exists_scalarPropagator_bounds`, which are open.
+  on the one-run estimates `exists_scalarPropagator_bounds`.
 * `exists_two_run_data_bounds` combines the scalar Galerkin estimate and the
   kernel bounds with `data_defect_sum_le_sites`. The kernel bounds
   `exists_two_run_kernel_bounds` are open.
@@ -84,7 +84,7 @@ theorem scalarGalerkinBound_of_isLocalShift {N : ℕ} [NeZero N] {G : GaugeGroup
 /-- Supplement `prop:data-operators`(i), `eq:scalar-galerkin-bound`. The smallness
 and rate may be chosen below given positive caps for the one-run estimates.
 It is `exists_scalarGalerkin_bound` on the cube's own local sequence, for run B's sequence of
-domains as the local shift of run A's. Its one open input is `exists_scalarPropagator_bounds`. -/
+domains as the local shift of run A's. -/
 theorem exists_two_run_scalar_bounds {N : ℕ} [NeZero N] (G : GaugeGroup N)
     [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L)
     {α₁ δ₁ : ℝ} (hα₁ : 0 < α₁) (hδ₁ : 0 < δ₁) :
