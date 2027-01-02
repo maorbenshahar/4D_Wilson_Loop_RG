@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.ConstructionRecursion
 import CoreLean.WilsonLoop.Proof.RecoverySmallness
 
 /-!
@@ -28,6 +29,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_smallness : True := by
   -- `d = L⁴ M R_j ≤ L⁵ M R_{j+1}`.
   have _ := @squareUnit_succ_le
   have _ := @PreCouplingConstants.eventually_ref_recovery_log_bounds
+  -- [WL] `app:conditions`, stage 3. For `def:construction` the smaller regular radius
+  -- must satisfy `exp (-2κ) S' ≤ 1/2` of Supplement `lem:two-run-recursion` once
+  -- `κ ≥ m log L` and both radii are at least `L^(-L^⌊m/2⌋)` for large `m`.
+  have _ := @eventually_exp_mul_twoRunSum_le
   have _ := @PreCouplingConstants.exists_stoppingCouplingBound_recovery_log_bounds
   have _ := @PreCouplingConstants.eventually_recovery_log_bounds
   trivial
