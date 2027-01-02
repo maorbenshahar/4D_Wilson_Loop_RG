@@ -5443,6 +5443,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityOfReal
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComm
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp

@@ -286,8 +286,11 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Scales.rpow_spacing_mul_norm_indicator_sub_le.{0, 0}
   -- The pairs farther apart than a quarter of the larger spacing, away from the cut.
   have _ := @norm_sub_le_rpow_of_local.{0, 0}
+  -- Divide each run by its own trivial-term constant before comparing the pair
+  -- in `thm:lf-comparison` and `sec:cauchy-proof`.
+  have _ := @StoppingTerms.WeightedPushforward.smulMeasure
+  have _ := @StoppingTerms.PairPresentation.ofWeightedPushforward
   -- The excesses of `eq:three-piece` and the comparison on the common support.
-  have _ := @StoppingTerms.PairPresentation.ofMapWeighted
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
   have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
   have _ := @StoppingTerms.PairPresentation.lf_comparison_of_exponents
