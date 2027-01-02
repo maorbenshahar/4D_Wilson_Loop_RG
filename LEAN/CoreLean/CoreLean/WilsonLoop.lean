@@ -6151,6 +6151,7 @@ public import CoreLean.WilsonLoop.Proof.FamilySum
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 public import CoreLean.WilsonLoop.Proof.FamilyWordContinuity
 public import CoreLean.WilsonLoop.Proof.FiniteCyclicArc
+public import CoreLean.WilsonLoop.Proof.FiniteMomentContinuity
 public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
 public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
 public import CoreLean.WilsonLoop.Proof.FirstLayerAction
