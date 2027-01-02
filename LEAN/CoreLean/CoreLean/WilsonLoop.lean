@@ -5876,6 +5876,7 @@ public import CoreLean.WilsonLoop.Proof.ClusterSelections
 public import CoreLean.WilsonLoop.Proof.Coefficients
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.CollarCount
+public import CoreLean.WilsonLoop.Proof.CollarGroups
 public import CoreLean.WilsonLoop.Proof.CollarOccurrences
 public import CoreLean.WilsonLoop.Proof.CollectedLoopLaw
 public import CoreLean.WilsonLoop.Proof.CollectionVolume
@@ -5974,6 +5975,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCount
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeightTotals
