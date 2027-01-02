@@ -19,7 +19,11 @@ term, with the factor which the step carries, integrate against a test of their 
 background to an explicit kernel of the test times the old factor on the old term. Nothing is
 claimed here on how the kernels of two runs compare. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_fresh_kernel : True := by
-  -- The weight of a region at a field `V_n`.
+  -- The coordinates and weight of a region at a field `V_n`.
+  have _ := @HistoryTests.StepIdentitySetting.measurable_stepCoarseAt.{0}
+  have _ := @HistoryTests.StepIdentitySetting.measurable_glue_stepOutBonds.{0}
+  have _ := @HistoryTests.StepIdentitySetting.measurableSet_mem_stepImage_withData.{0}
+  have _ := @HistoryTests.StepIdentitySetting.exists_measurable_stepFluctAt_withData.{0}
   have _ := @HistoryTests.StepIdentitySetting.sum_stepPreimageWeight_le
   have _ :=
     @HistoryTests.StepIdentitySetting.integral_stepTermIntegrand_eq_integral_stepPreimageWeight
