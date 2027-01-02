@@ -55,6 +55,7 @@ import CoreLean.WilsonLoop.Proof.StoppedDensityRate
 import CoreLean.WilsonLoop.Proof.StoppedLayerAction
 import CoreLean.WilsonLoop.Proof.StoppedLayers
 import CoreLean.WilsonLoop.Proof.StoppedFirstSum
+import CoreLean.WilsonLoop.Proof.StoppedRunAction
 import CoreLean.WilsonLoop.Proof.StoppedWordSwap
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
@@ -255,6 +256,10 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.couplingDefect_eq_zero
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.inv_coupling_sq_eq_invSq
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.stopped_action_data
+  -- Supplement `prop:two-run-stopping`: the young pair has empty regions at `l` and
+  -- `l + 1`, so each representative's action reduces at the corresponding order.
+  have _ := @StoppingTerms.Matching.PreservesHistory.empty_before_youngDepth
+  have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.lateAction_eq
   -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
   -- including at the extra order of run B, given the logarithmic depth bound.
   have _ := @ComparisonScales.eventually_rDomains_eq_empty.{0}
