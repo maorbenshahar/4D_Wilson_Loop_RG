@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFreshKernel
 import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 import CoreLean.WilsonLoop.Proof.SummedLoopVersion
 
@@ -44,6 +45,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   -- Supplement `prop:ensemble-operation`(ii), the conditional version on each summed term.
   have _ := @TermExpansion.exists_isSummedLoop_factorsThrough.{0, 0, 0, 0, 0}
   have _ := @TermExpansion.IsSummedLoop.ae_eq_of_factorsThrough.{0, 0, 0, 0, 0}
+  -- The step as a kernel on one old term.
+  have _ := exists_isFullyDressedLoop_newLoop_inputs_fresh_kernel
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

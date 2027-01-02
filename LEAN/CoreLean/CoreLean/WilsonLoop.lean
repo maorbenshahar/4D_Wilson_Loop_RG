@@ -5909,6 +5909,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFamilyMajorant
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFieldBackground
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFreshKernel
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsInsertionContinuity
@@ -5992,6 +5993,7 @@ public import CoreLean.WilsonLoop.Proof.FrameFirstFamily
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.FrameSmallRegular
 public import CoreLean.WilsonLoop.Proof.FreshComparison
+public import CoreLean.WilsonLoop.Proof.FreshKernel
 public import CoreLean.WilsonLoop.Proof.FullyDressed
 public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.GapChoices
@@ -6351,6 +6353,7 @@ public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.StepNeighbourhood
 public import CoreLean.WilsonLoop.Proof.StepNumbers
 public import CoreLean.WilsonLoop.Proof.StepParent
+public import CoreLean.WilsonLoop.Proof.StepPreimageWeight
 public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.StepRootedTotals
 public import CoreLean.WilsonLoop.Proof.StepTransportMove
