@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.AlignedBoundaryReading
+import CoreLean.WilsonLoop.Proof.AmbientCurvature
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.BackwardCoupling
 import CoreLean.WilsonLoop.Proof.BirthComparison
@@ -457,6 +458,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- Given the joined current, plaquettes and collar, refresh the strong B triple for
   -- `eq:cut-equal` on the receiving patch after `eq:data-error`.
   have _ := @exists_isOfSizeOn_curv_of_collar
+  -- For `eq:cut-equal` after `eq:data-error`, keep the second site in the ambient domain
+  -- when the tested collar has room and its old scales are at least the receiving scale.
+  have _ := @exists_isOfSizeOn_curv_of_unit_collar
   -- Supplement `eq:joint-mass`, `eq:attached-distance`: the larger product, the sum with one
   -- changed member and the distances of the tensors over the compatible families.
   have _ := @Finset.sum_max_prod_le.{0}
