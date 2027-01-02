@@ -22,6 +22,8 @@ import CoreLean.WilsonLoop.Core.WeightedNormSums
 
 * `TwoRunStep.exists_curl_defect` constructs the two-form for the first entry of Supplement
   `eq:two-run-gradient-triple` in `prop:two-run-gradients`.
+* `TwoRunStep.exists_curvDefect_le_of_unshift` bounds the curvature increments in the first
+  entry and in the comparison of `μ₁`.
 * `TwoRunStep.firstQ2_quadB_apply` evaluates the two-form average at a site of run A.
 * `TwoRunStep.IsParameter.hs_plaq_quadB_le_of_dinf_le` bounds plaquettes within
   `3h + 1` fine steps of a block centre near `Z^B(σ)`.
@@ -359,6 +361,72 @@ private theorem exists_curl_cutoff
 /-! ### The difference of the first entries -/
 
 variable (hG ν) in
+/-- The difference of the two curvature brackets in the first entry of Supplement
+`prop:two-run-gradients`, at sites of run A within `2a_n` of `Z^B(σ)`. The Lie values, norm
+bound and identity for the unshifted fields are assumed here (expected from
+`lem:two-run-linearising` and the bounds on the triples). -/
+theorem exists_curvDefect_le_of_unshift (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
+      ∀ A', T.normB A' ≤ c →
+      (∀ μ z, T.famB.unshift Yc σ s T.quadB A' μ z ∈ G.lie) →
+      T.normB (T.famB.unshift Yc σ s T.quadB A') ≤ 2 * T.normB A' →
+      T.famA.unshift Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
+        firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine)
+          (T.famB.unshift Yc σ s T.quadB A') →
+      ∀ x, (∃ p ∈ T.zB Yc σ, dist (T.A.ef x) p ≤ 2 * T.spacing) → ∀ i j : Fin 4,
+        T.spacing ^ 2 * ‖(T.shift.sourceMap T.quadB.U
+            (curv (aC T.shift.fine) hG (T.famB.movedConfig Yc σ s T.quadB A') -
+              curv (aC T.shift.fine) hG T.quadB.U, 0, 0)).1 i j x -
+          (curv (aC T.A) hG (T.famA.movedConfig Yc σ s T.quadA (T.shiftedArgument Yc σ s A')) -
+              curv (aC T.A) hG T.quadA.U) i j x‖ ≤
+          C * (T.α + T.normB A') * (a0 T.A / T.spacing) := by
+  obtain ⟨c, hc, C, _, hC, -, hcurl⟩ := exists_local_curl_bounds hG ν hGc
+  refine ⟨min c 1 / 3, by positivity, 4 * C, by positivity, ?_⟩
+  intro T hT Yc σ s hs A' hr hX hsize he x hx i j
+  let X := T.famB.unshift Yc σ s T.quadB A'
+  let ρ := T.α + 2 * T.normB A'
+  have hα := T.α_nonneg
+  have hr₀ := T.normB_nonneg A'
+  have hαρ : T.α ≤ ρ := le_add_of_nonneg_right (by positivity)
+  have hρ : ρ ≤ min c 1 := by unfold ρ; linarith only [hT, hr]
+  have hXρ : T.normB X ≤ ρ := hsize.trans (le_add_of_nonneg_left hα)
+  have hF := (hcurl T Yc σ s hs ρ hαρ (le_min_iff.mp hρ).1 x hx i j).1
+  -- The background comparison is the same estimate at the zero field.
+  let B : Config N (nn (hS T.A) T.A.mT (T.A.k + 1) 0) := T.quadB.U
+  have hU := hF (0 : Form1 N (nn (hS T.A) T.A.mT (T.A.k + 1) 0))
+    (fun _ _ ↦ G.zero_mem_lie) fun μ κ z ↦ by
+      simpa [Pi.zero_def, Dfw, Ad] using hα.trans hαρ
+  rw [firstMovedField_zero B, expMul_zero_left, expMul_zero_left _ B] at hU
+  let Q : Form2 N (SequenceAverages.N0 T.shift.fine) →ₗ[ℂ] Form2 N (SequenceAverages.N0 T.A) :=
+    firstQ2 (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
+  let F := curv (aC T.shift.fine) hG (T.famB.movedConfig Yc σ s T.quadB A')
+  let U := curv (aC T.shift.fine) hG T.quadB.U
+  let W := curv (aC T.A) hG (T.famA.movedConfig Yc σ s T.quadA (T.shiftedArgument Yc σ s A'))
+  let V := curv (aC T.A) hG T.quadA.U
+  have hW : T.spacing ^ 2 * ‖W i j x - Q F i j x‖ ≤ C * ρ ^ 2 * (a0 T.A / T.spacing) := by
+    unfold W ParameterFamilies.movedConfig
+    rw [he]
+    exact hF X hX fun μ κ z ↦ (T.sample_le_normB X μ κ z z).trans hXρ
+  have hρ₂ : ρ ^ 2 ≤ 2 * (T.α + T.normB A') :=
+    (pow_le_of_le_one (hα.trans hαρ) (le_min_iff.mp hρ).2 two_ne_zero).trans
+      (by unfold ρ; linarith only [hα])
+  change T.spacing ^ 2 * ‖Q (F - U) i j x - (W - V) i j x‖ ≤ _
+  simp only [map_sub, Pi.sub_apply]
+  rw [sub_sub_sub_comm]
+  calc
+    _ ≤ T.spacing ^ 2 * (‖Q F i j x - W i j x‖ + ‖Q U i j x - V i j x‖) :=
+      mul_le_mul_of_nonneg_left (norm_sub_le _ _) (sq_nonneg _)
+    _ ≤ 2 * C * ρ ^ 2 * (a0 T.A / T.spacing) := by
+      rw [mul_add, norm_sub_rev, norm_sub_rev (Q U i j x)]
+      exact (add_le_add hW hU).trans_eq (by ring)
+    _ ≤ 2 * C * (2 * (T.α + T.normB A')) * (a0 T.A / T.spacing) := by
+      have := div_pos (a0_pos T.A) T.spacing_pos
+      gcongr
+    _ = _ := by ring
+
+variable (hG ν) in
 /-- In the first entry of Supplement `prop:two-run-gradients`, remove the regular curl
 `D_Ũ(e_T - r₁)`. The remaining two curvature errors, curl error and `D_Ũ r₁` gain `a₀/a_n`
 near `Z^B(σ)`. The identities and bounds on the unshifted fields are inputs here. -/
@@ -377,75 +445,68 @@ private theorem exists_curl_remainder_le (hGc : IsClosed G.mats) :
             (T.gradientSourceA Yc σ s A').1) i j x -
           D1 (aC T.A) T.quadA.U (T.shiftError Yc σ s A' - T.firstRemainderB Yc σ s A') i j x‖ ≤
           C * (T.α + T.normB A') * (a0 T.A / T.spacing) := by
-  obtain ⟨c, hc, C, D, hC, hD, H⟩ := exists_local_curl_bounds hG ν hGc
+  obtain ⟨b, hb, C, hC, hcurv⟩ := exists_curvDefect_le_of_unshift hG ν hGc
+  obtain ⟨c, hc, _, D, -, hD, H⟩ := exists_local_curl_bounds hG ν hGc
   obtain ⟨d, hd, R, hR, J⟩ := exists_firstRemainder_le_of_dist hG ν hGc
-  refine ⟨min (min c d) 1 / 3, by positivity, 2 * (2 * C + D + 2 * R), by positivity, ?_⟩
+  refine ⟨min b (min (min c d) 1 / 2), by positivity, C + D + 4 * R, by positivity, ?_⟩
   intro T hT Yc σ s hs A' hA hX hsize he x hx i j
+  obtain ⟨hTb, hT⟩ := le_min_iff.mp hT
+  obtain ⟨hAb, hA⟩ := le_min_iff.mp hA
+  have hK := hcurv T hTb Yc σ s hs A' hAb hX hsize he x hx i j
   let X := T.famB.unshift Yc σ s T.quadB A'
-  let ρ := T.α + 2 * T.normB A'
+  let ρ := T.α + T.normB A'
   have ha := T.α_nonneg
   have hr := T.normB_nonneg A'
   have ht := T.spacing_pos
   have hq := div_pos (a0_pos T.A) ht
-  have hρ : ρ ≤ min (min c d) 1 := by unfold ρ; linarith
+  have hρ : ρ ≤ min (min c d) 1 := by unfold ρ; linarith only [hT, hA]
   obtain ⟨⟨hρc, hρd⟩, hρ₁⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hρ
-  have hαρ : T.α ≤ ρ := le_add_of_nonneg_right (by positivity)
-  have hXρ : T.normB X ≤ ρ := hsize.trans (le_add_of_nonneg_left ha)
-  obtain ⟨hF, hQ⟩ := H T Yc σ s hs ρ hαρ hρc x hx i j
-  have hW := hF X hX fun μ κ z ↦ (T.sample_le_normB X μ κ z z).trans hXρ
-  let U : Config N (nn (hS T.A) T.A.mT (T.A.k + 1) 0) := T.quadB.U
-  have hU := hF (0 : Form1 N (nn (hS T.A) T.A.mT (T.A.k + 1) 0))
-    (fun _ _ ↦ G.zero_mem_lie) fun μ κ z ↦ by
-      simpa [Pi.zero_def, Dfw, Ad] using ha.trans hαρ
-  rw [firstMovedField_zero U, expMul_zero_left, expMul_zero_left _ U] at hU
-  have hD₁ := hQ A' (by unfold ρ; linarith)
+  have hαρ : T.α ≤ ρ := le_add_of_nonneg_right hr
+  have hXle : T.normB X ≤ min (min c d) 1 := hsize.trans (by linarith only [hA])
+  obtain ⟨⟨-, hXd⟩, hX₁⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hXle
+  have hD₁ := (H T Yc σ s hs ρ hαρ hρc x hx i j).2 A' (le_add_of_nonneg_left ha)
   obtain ⟨p, hp, hdist⟩ := hx
-  have hrem := J T (hαρ.trans hρd) Yc σ s hs X (hXρ.trans hρd) x
+  have hrem := J T (hαρ.trans hρd) Yc σ s hs X hXd x
     ⟨p, hp, by linarith⟩
   have hDr : T.spacing ^ 2 * ‖D1 (aC T.A) T.quadA.U (T.firstRemainderB Yc σ s A') i j x‖ ≤
-      2 * R * ρ ^ 2 * (a0 T.A / T.spacing) := by
+      4 * R * ρ * (a0 T.A / T.spacing) := by
     rw [D1_eq_gradU_sub]
     refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (sq_nonneg _)).trans ?_
     rw [mul_add]
     refine (add_le_add (hrem j i).2 (hrem i j).2).trans ?_
     have hX₀ := T.normB_nonneg X
     calc _ = 2 * R * T.normB X ^ 2 * (a0 T.A / T.spacing) := by ring
-      _ ≤ _ := by gcongr
+      _ ≤ 2 * R * (2 * ρ) * (a0 T.A / T.spacing) := by
+        have hX₂ : T.normB X ^ 2 ≤ 2 * ρ :=
+          (pow_le_of_le_one hX₀ hX₁ two_ne_zero).trans
+            (hsize.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left ha) zero_le_two))
+        gcongr
+      _ = _ := by ring
   let Q : Form2 N (SequenceAverages.N0 T.shift.fine) →ₗ[ℂ] Form2 N (SequenceAverages.N0 T.A) :=
     firstQ2 (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
-  let F := curv (aC T.shift.fine) hG (T.famB.movedConfig Yc σ s T.quadB A')
-  let U := curv (aC T.shift.fine) hG T.quadB.U
-  let W := curv (aC T.A) hG (T.famA.movedConfig Yc σ s T.quadA (T.shiftedArgument Yc σ s A'))
-  let V := curv (aC T.A) hG T.quadA.U
+  let kB := curv (aC T.shift.fine) hG (T.famB.movedConfig Yc σ s T.quadB A') -
+    curv (aC T.shift.fine) hG T.quadB.U
+  let kA := curv (aC T.A) hG (T.famA.movedConfig Yc σ s T.quadA (T.shiftedArgument Yc σ s A')) -
+    curv (aC T.A) hG T.quadA.U
   let L := D1 (aC T.shift.fine) T.quadB.U A'
-  have hW' : T.spacing ^ 2 * ‖W i j x - Q F i j x‖ ≤ C * ρ ^ 2 * (a0 T.A / T.spacing) := by
-    unfold W ParameterFamilies.movedConfig
-    rw [he]
-    exact hW
-  change T.spacing ^ 2 * ‖(Q (F - U - L) -
-    (W - V - D1 (aC T.A) T.quadA.U (T.shiftedArgument Yc σ s A'))) i j x - _‖ ≤ _
-  rw [map_sub, map_sub, shiftedArgument, D1_sub]
+  change T.spacing ^ 2 * ‖(Q (kB - L) -
+    (kA - D1 (aC T.A) T.quadA.U (T.shiftedArgument Yc σ s A'))) i j x - _‖ ≤ _
+  rw [map_sub, shiftedArgument, D1_sub]
   simp only [Pi.sub_apply, D1_add]
-  have hρ₂ : ρ ^ 2 ≤ 2 * (T.α + T.normB A') := by
-    rw [sq]
-    refine (mul_le_of_le_one_right (ha.trans hαρ) hρ₁).trans ?_
-    unfold ρ
-    linarith
   calc
-    _ = T.spacing ^ 2 * ‖(V i j x - Q U i j x) - (W i j x - Q F i j x) +
+    _ = T.spacing ^ 2 * ‖(Q kB i j x - kA i j x) +
       (D1 (aC T.A) T.quadA.U (T.shift.fieldMap T.quadB.U A') i j x - Q L i j x) +
       D1 (aC T.A) T.quadA.U (T.firstRemainderB Yc σ s A') i j x‖ := by
-          congr 2
-          abel
-    _ ≤ (2 * C + D + 2 * R) * ρ ^ 2 * (a0 T.A / T.spacing) := by
-          refine (mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans (add_le_add
-            ((norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)) le_rfl))
-            (sq_nonneg _)).trans ?_
-          rw [mul_add, mul_add, mul_add]
-          exact (add_le_add (add_le_add (add_le_add hU hW') hD₁) hDr).trans_eq (by ring)
+        congr 2
+        abel
     _ ≤ _ := by
-      rw [mul_comm 2 (2 * C + D + 2 * R), mul_assoc _ 2]
-      gcongr
+      refine (mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans
+        (add_le_add (norm_add_le _ _) le_rfl)) (sq_nonneg _)).trans ?_
+      rw [mul_add, mul_add]
+      have hρ₂ := pow_le_of_le_one (ha.trans hαρ) hρ₁ two_ne_zero
+      have hD₂ : D * ρ ^ 2 * (a0 T.A / T.spacing) ≤ D * ρ * (a0 T.A / T.spacing) := by
+        gcongr
+      exact (add_le_add (add_le_add hK (hD₁.trans hD₂)) hDr).trans_eq (by unfold ρ; ring)
 
 variable (hG) in
 /-- **The first entry of the gradient defect** (Supplement `prop:two-run-gradients`,

@@ -339,6 +339,20 @@ theorem norm_stepDeviationAt_sub_one_lt {Vn : GField G (C.cellNum n)} (h : Vn �
   have h₂ := unitFixedRadius_lt_pi H.cubeTest.hr.pos C.L_pos
   linarith [Real.pi_lt_four]
 
+include hVn in
+/-- The coarse averages of a Borel family of fields are Borel (Core `lem:step-term`). -/
+theorem measurable_stepCoarseAt : Measurable fun a ↦ T.stepCoarseAt Ω (Vn a) :=
+  (GField.measurable_restrict _).comp ((measurable_stepAverage _ _ _ _).comp hVn)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+include hF hVn in
+/-- Replacing the values of a Borel field `F` on the outer bonds by the values of a Borel
+field `V_n` gives a Borel field (Core `lem:step-term`). -/
+theorem measurable_glue_stepOutBonds :
+    Measurable fun a ↦ GField.glue (ℓ.stepOutBonds Ω)
+      (GField.restrict (ℓ.stepOutBonds Ω) (Vn a)) (F a) :=
+  (GField.measurable_glue _).comp (((GField.measurable_restrict _).comp hVn).prodMk hF)
+
 include hF hVn in
 /-- The averages and the field `V^{out}_n` of a Borel family of fields are Borel (Core, implicit in
 `lem:step-term`). -/
@@ -346,8 +360,7 @@ theorem measurable_stepCoarseAt_outField :
     (Measurable fun a ↦ T.stepCoarseAt Ω (Vn a)) ∧
       Measurable fun a ↦ GField.glue (ℓ.stepOutBonds Ω)
         (GField.restrict (ℓ.stepOutBonds Ω) (Vn a)) (F a) :=
-  ⟨(GField.measurable_restrict _).comp ((measurable_stepAverage _ _ _ _).comp hVn),
-    (GField.measurable_glue _).comp (((GField.measurable_restrict _).comp hVn).prodMk hF)⟩
+  ⟨T.measurable_stepCoarseAt Ω hVn, measurable_glue_stepOutBonds Ω hF hVn⟩
 
 include hV hF hVn
 
@@ -368,30 +381,42 @@ theorem measurable_stepDeviationAt_withData :
     (measurable_pi_apply _).comp ((measurable_pi_apply _).comp hE)
   exact h₁.mul h₂.inv
 
-/-- **The image of the coordinates is a Borel set, on which the fluctuation is a Borel function**,
-in the data, the fixed field and the field `V_n` (Core, implicit in `lem:step-term`). -/
-theorem measurableSet_stepImage_withData :
-    MeasurableSet {a | Vn a ∈ (T.withData (V a) (F a) (hT a)).stepImage Ω} ∧
-      ∃ A : α → ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG, Measurable A ∧
-        ∀ a, Vn a ∈ (T.withData (V a) (F a) (hT a)).stepImage Ω →
-          (T.withData (V a) (F a) (hT a)).stepFluctAt Ω (Vn a) = A a := by
-  obtain ⟨hw, hVo⟩ := T.measurable_stepCoarseAt_outField Ω hF hVn
+/-- The cutoff logarithm gives a Borel version of the fluctuation wherever every deviation
+lies in the ball of Core `lem:logarithm`. -/
+private theorem exists_measurable_stepFluctAt_of_norm_lt :
+    ∃ A : α → ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG, Measurable A ∧
+      ∀ a, (∀ b, ‖(((T.withData (V a) (F a) (hT a)).stepDeviationAt Ω (Vn a) b :
+        (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ < 2) →
+        (T.withData (V a) (F a) (hT a)).stepFluctAt Ω (Vn a) = A a := by
   have hU := T.measurable_stepDeviationAt_withData Ω hT hV hF hVn
   -- the fluctuation, cut off where the logarithm is not known to be Borel
-  set A : α → ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG := fun a b ↦
+  let A : α → ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG := fun a b ↦
     T.g⁻¹ • ({W : G.carrier |
       ‖((W : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ < 2}.indicator
         (logChart H.cubeTest.hG)) ((T.withData (V a) (F a) (hT a)).stepDeviationAt Ω (Vn a) b)
-    with hAdef
   have hA : Measurable A := measurable_pi_iff.2 fun b ↦
     ((measurable_indicator_logChart H.cubeTest.hG).comp
       ((measurable_pi_apply b).comp hU)).const_smul T.g⁻¹
-  have hAe : ∀ a, (∀ b, ‖(((T.withData (V a) (F a) (hT a)).stepDeviationAt Ω (Vn a) b :
-      (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ < 2) →
-      (T.withData (V a) (F a) (hT a)).stepFluctAt Ω (Vn a) = A a := fun a ha ↦
-    funext fun b ↦ congrArg (T.g⁻¹ • ·) (Set.indicator_of_mem (ha b) _).symm
-  refine ⟨?_, A, hA, fun a ha ↦ hAe a
+  exact ⟨A, hA, fun _ ha ↦ funext fun b ↦
+    congrArg (T.g⁻¹ • ·) (Set.indicator_of_mem (ha b) _).symm⟩
+
+/-- On the image of the coordinates the fluctuation agrees with a Borel function of
+the data, the fixed field and the field `V_n` (Core `lem:step-term`). -/
+theorem exists_measurable_stepFluctAt_withData :
+    ∃ A : α → ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG, Measurable A ∧
+      ∀ a, Vn a ∈ (T.withData (V a) (F a) (hT a)).stepImage Ω →
+        (T.withData (V a) (F a) (hT a)).stepFluctAt Ω (Vn a) = A a := by
+  obtain ⟨A, hA, hAe⟩ := T.exists_measurable_stepFluctAt_of_norm_lt Ω hT hV hF hVn
+  exact ⟨A, hA, fun a ha ↦ hAe a
     ((T.withData (V a) (F a) (hT a)).norm_stepDeviationAt_sub_one_lt ha)⟩
+
+/-- The image condition on a field is Borel in the data, the fixed field and the field
+`V_n` (Core `lem:step-term`). -/
+theorem measurableSet_mem_stepImage_withData :
+    MeasurableSet {a | Vn a ∈ (T.withData (V a) (F a) (hT a)).stepImage Ω} := by
+  obtain ⟨hw, hVo⟩ := T.measurable_stepCoarseAt_outField Ω hF hVn
+  have hU := T.measurable_stepDeviationAt_withData Ω hT hV hF hVn
+  obtain ⟨A, hA, hAe⟩ := T.exists_measurable_stepFluctAt_of_norm_lt Ω hT hV hF hVn
   -- the parameters with `W ∈ 𝒲` at which the fluctuation is small
   have hnorm : ∀ b, MeasurableSet {a | ‖(((T.withData (V a) (F a) (hT a)).stepDeviationAt Ω
       (Vn a) b : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ < 2} := fun b ↦
@@ -428,6 +453,16 @@ theorem measurableSet_stepImage_withData :
       exact h.2
     · rw [he]
       exact ha
+
+/-- **The image of the coordinates is a Borel set, on which the fluctuation is a Borel function**,
+in the data, the fixed field and the field `V_n` (Core, implicit in `lem:step-term`). -/
+theorem measurableSet_stepImage_withData :
+    MeasurableSet {a | Vn a ∈ (T.withData (V a) (F a) (hT a)).stepImage Ω} ∧
+      ∃ A : α → ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG, Measurable A ∧
+        ∀ a, Vn a ∈ (T.withData (V a) (F a) (hT a)).stepImage Ω →
+          (T.withData (V a) (F a) (hT a)).stepFluctAt Ω (Vn a) = A a :=
+  ⟨T.measurableSet_mem_stepImage_withData Ω hT hV hF hVn,
+    T.exists_measurable_stepFluctAt_withData Ω hT hV hF hVn⟩
 
 /-- **The weight of `(Ω_{n+1}, 𝖱, Λ_{n+1})` is Borel in the data, the fixed field and the field
 `V_n`** (Core, implicit in `lem:step-term`; `measurableSet_stepImage_withData`). -/

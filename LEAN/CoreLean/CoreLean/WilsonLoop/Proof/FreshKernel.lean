@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.StepPreimageWeight
+import CoreLean.WilsonLoop.Core.StepTermAEEq
+import CoreLean.WilsonLoop.Lattice.ActionBound
 
 /-!
 # The step as a kernel on one term of the density — Core `thm:step-density`, `lem:step-term`
@@ -138,8 +140,7 @@ theorem measurable_stepRecordAt (Ω : t.label.newRegions hk) :
     Measurable (t.stepRecordAt c f T Ω) :=
   (measurable_snd.comp f.split.measurable).prodMk
     (((GField.measurable_restrict _).comp t.measurable_toBlock).prodMk
-      ((GField.measurable_restrict _).comp
-        ((measurable_stepAverage _ _ _ _).comp t.measurable_toBlock)))
+      (T.measurable_stepCoarseAt Ω t.measurable_toBlock))
 
 /-- The fields `(φ, V^{out}_n, W)` of a new term are Borel (Core `def:step-operation`). -/
 theorem measurable_stepTermRecord (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
@@ -243,17 +244,14 @@ omit hT in
 its integrand ([WL] `prop:step-identity`; the clause on `Φ` of `StepTermHyp.mulIntegrand`). -/
 theorem StepFactorHyp.mulIntegrand (h : t.StepFactorHyp c T) {W : t.Field → ℂ}
     (hW : Measurable W) (hWb : ∃ b, ∀ x, ‖W x‖ ≤ b) :
-    (t.mulIntegrand W hW).StepFactorHyp c T where
-  bounded := by
-    obtain ⟨b, hb⟩ := hWb
-    obtain ⟨M, hM⟩ := h.bounded
-    refine ⟨M * b, fun x ↦ ?_⟩
-    refine (congrArg norm (reducedIntegrand_mulIntegrand W hW x)).trans_le ?_
-    rw [norm_mul]
-    exact mul_le_mul (hM x) (hb x) (norm_nonneg _) ((norm_nonneg _).trans (hM x))
-  boundaryChange := h.boundaryChange
-  boundaryHull_subset := h.boundaryHull_subset
-  ϑ_le := h.ϑ_le
+    (t.mulIntegrand W hW).StepFactorHyp c T := by
+  refine h.withIntegrand (t.measurable_integrand.mul hW) ?_
+  obtain ⟨b, hb⟩ := hWb
+  obtain ⟨M, hM⟩ := h.bounded
+  refine ⟨M * b, fun x ↦ ?_⟩
+  refine (congrArg norm (reducedIntegrand_mulIntegrand W hW x)).trans_le ?_
+  rw [norm_mul]
+  exact mul_le_mul (hM x) (hb x) (norm_nonneg _) ((norm_nonneg _).trans (hM x))
 
 /-- **The kernel identity of the step at one term** (Core `lem:step-term`; [WL] `eq:carried-step`):
 for a bounded Borel factor `W` and bounded Borel tests `g` of the fields `(φ, V^{out}_n, W)`,
@@ -367,26 +365,22 @@ theorem stepObservationTest_stepTermRecord (a : ℝ) (q : t.label.StepTermIndex 
   congrArg (· * _) (historyFactor_newStepTerm t c f T hT q.region q.R t' q.newΛ a y).symm
 
 /-- The tests of bounded tests of the block field and the background are bounded (Core
-`thm:step-density`): the factor is a continuous function on the compact space of the gauge fields.
--/
+`thm:step-density`). For each region the factor has norm at most
+`exp (|a| · 12 ∑ x, |φ_{n+1}(x)|)` by the weighted action bound. -/
 theorem exists_norm_stepObservationTest_le (a : ℝ) (hhb : ∀ q, ∃ b, ∀ o, ‖h q o‖ ≤ b) :
     ∃ b, ∀ q p, ‖t.stepObservationTest c f T a h q p‖ ≤ b := by
-  have hc (q : t.label.StepTermIndex hk) : ∃ B, ∀ U : GField G C.size, ‖Complex.exp
-      (a * weightedAction ((t.label.step q.choice T.hLR).cutoff (n + 1)) U.toConfig)‖ ≤ B := by
-    obtain ⟨B, hB⟩ := isCompact_univ.exists_bound_of_continuousOn (Complex.continuous_exp.comp
-      (continuous_const.mul ((continuous_weightedAction
-        ((t.label.step q.choice T.hLR).cutoff (n + 1))).comp
-          (GField.continuous_toConfig (G := G))))).continuousOn
-    exact ⟨B, fun U ↦ hB U (Set.mem_univ U)⟩
-  choose B hB using hc
+  let B (q : t.label.StepTermIndex hk) :=
+    Real.exp (|a| * (12 * ∑ x, |(t.label.step q.choice T.hLR).cutoff (n + 1) x|))
   choose b hb using hhb
-  refine ⟨∑ q, |B q * b q|, fun q p ↦ ?_⟩
-  refine le_trans ?_ (single_le_sum (f := fun q ↦ |B q * b q|) (fun _ _ ↦ abs_nonneg _)
-    (mem_univ q))
-  refine le_trans ?_ (le_abs_self _)
-  rw [stepObservationTest, norm_mul]
-  have hU := hB q (t.stepRecordObservation c f T q p).2
-  exact mul_le_mul hU (hb q _) (norm_nonneg _) ((norm_nonneg _).trans hU)
+  refine ⟨∑ q, B q * |b q|, fun q p ↦ ?_⟩
+  refine le_trans ?_ (single_le_sum (f := fun q ↦ B q * |b q|) (fun _ _ ↦
+    mul_nonneg (Real.exp_pos _).le (abs_nonneg _)) (mem_univ q))
+  rw [stepObservationTest, norm_mul, Complex.norm_exp]
+  refine mul_le_mul ?_ ((hb q _).trans (le_abs_self _)) (norm_nonneg _) (Real.exp_pos _).le
+  refine Real.exp_le_exp.2 ((Complex.re_le_norm _).trans ?_)
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left (norm_weightedAction_le _
+    (t.stepRecordObservation c f T q p).2.isGaugeField_toConfig) (abs_nonneg _)
 
 end CoreTerm
 
