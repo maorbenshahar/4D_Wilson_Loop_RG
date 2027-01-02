@@ -44,8 +44,9 @@ the factor which the operations carry from `W_𝒞` (`carriedLoop`) and the nume
 * `stateLocal_historyForm`, `componentLocal_historyForm`: the state of the terms of `ϱ^h_n` is
   local in the forms which the run carries, on the fibres (ledger #877) and component by component.
 * `exists_isConstruction_historyDensity`: the step data of the construction exist along the run.
-* `mulFactor_step_numeratorDensity`, `complexIntegral_numeratorDensity_succ`: **[WL]
-  `eq:carried-step` with the operation**, `N_{n+1} = 𝐑 F_{n+1} T N_n` as complex measures.
+* `mulFactor_step_numeratorDensity_eq_mulIntegrand_stepOpt`,
+  `complexIntegral_numeratorDensity_succ`: **[WL] `eq:carried-step` with the
+  operation**, `N_{n+1} = 𝐑 F_{n+1} T N_n` as complex measures.
 
 ## Implementation notes
 
@@ -402,7 +403,7 @@ theorem carriedLoop_succ (n : ℕ) (h : n + 1 ≤ S.k)
 `eq:carried-step`, Core `lem:step-term`). With the step data of the history and a bounded
 carried loop, `F_{n+1} T N_n` equals the unrecorded step with the carried factor
 (`RunData.fresh_mulIntegrand`). Recording preserves its expansion. -/
-theorem mulFactor_step_numeratorDensity (n : ℕ) (h : n + 1 ≤ S.k)
+theorem mulFactor_step_numeratorDensity_eq_mulIntegrand_stepOpt (n : ℕ) (h : n + 1 ≤ S.k)
     {σ : (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).StepData 𝔇.c h}
     (hσ : 𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h = some σ)
     (hσh : σ.FactorHyp)

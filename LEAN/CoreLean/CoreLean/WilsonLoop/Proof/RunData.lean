@@ -316,7 +316,10 @@ def nextMul {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
 `Density.step_mulIntegrand`, `Density.mulIntegrand_mulFactor`): before recording the
 outer variable, the step of the density with the factor `W` made with the step data of `ϱ`,
 for a positive density with bounded factors under the
-hypotheses with which the step carries a factor (`Density.StepData.FactorHyp`). -/
+hypotheses with which the step carries a factor (`Density.StepData.FactorHyp`).
+
+The name refers to the fresh density before recording. `RunData.fresh` also records the outer
+variable, with the same expansion (`toDensityExpansion_recordedFresh`). -/
 theorem fresh_mulIntegrand {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
     {hk : n < C.k} {σ : ϱ.StepData 𝔇.c hk}
     (hσ : 𝔇.stepData f hk = some σ) (h : σ.FactorHyp) (hpos : ϱ.toDensityExpansion.IsPositive)

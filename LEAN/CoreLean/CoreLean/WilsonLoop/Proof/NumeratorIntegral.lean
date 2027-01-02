@@ -627,7 +627,8 @@ theorem exists_isRunInvariant_freshForm_historyDensity (hR : S.IsRunData 𝔇)
 `lem:stage-invariance`(ii), `CoreTerm.IsStagesGaugeInvariant`; for the carried loop [WL]
 `def:dressed-loop`(iii), Supplement `S-prop:ensemble-operation`), for a bounded gauge-invariant `W`,
 in every set of components.  The density `F_{n+1} T N_n` is `F_{n+1} T ϱ^h_n` with the factor which
-the step carries, with the outer fields recorded after `mulFactor_step_numeratorDensity`.
+the step carries, with the outer fields recorded after
+`mulFactor_step_numeratorDensity_eq_mulIntegrand_stepOpt`.
 
 The Core takes the gauge transformations of the fields of the term and uses that every factor of the
 density is covariant.  Here the terms of the run have actions of the groups of their labels with
@@ -803,8 +804,8 @@ theorem complexIntegral_numeratorDensity_succ_of_isFlow [ConnectedSpace G.carrie
     (S.numeratorDensity 𝔇 β x W hW (n + 1) h).complexIntegral (fun _ ↦ (1 : ℂ)) =
       (S.numeratorDensity 𝔇 β x W hW n (Nat.le_of_succ_le h)).complexIntegral
         (fun _ ↦ (1 : ℂ)) := by
-  have e := S.mulFactor_step_numeratorDensity 𝔇 β x W hW n h hσ hσf (fun i ↦ ⟨B, hWb i⟩)
-    (historyCoeff β x n)
+  have e := S.mulFactor_step_numeratorDensity_eq_mulIntegrand_stepOpt 𝔇 β x W hW n h hσ hσf
+    (fun i ↦ ⟨B, hWb i⟩) (historyCoeff β x n)
   have e' : ((S.numeratorDensity 𝔇 β x W hW n (Nat.le_of_succ_le h)).step
       (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n _))).mulFactor
         (historyCoeff β x n) =

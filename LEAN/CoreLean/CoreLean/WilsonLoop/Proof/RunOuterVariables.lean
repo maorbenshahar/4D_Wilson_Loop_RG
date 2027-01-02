@@ -44,8 +44,11 @@ namespace RunData
 
 variable (𝔇 : RunData C G) {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
 
-/-- Before recording the new variable of Core `lem:step-term`, at the run's step data. -/
-theorem outerVariables_fresh_eq_zero (h : ∀ i x, (ϱ.term i).outerVariables x = 0) (a : ℝ)
+/-- At the run's step data, zero outer fields stay zero before the new variable of Core
+`lem:step-term` is recorded. The terms of `RunData.fresh` record it, so this does not apply to
+them. -/
+theorem outerVariables_term_mulFactor_stepOpt_eq_zero
+    (h : ∀ i x, (ϱ.term i).outerVariables x = 0) (a : ℝ)
     (p : (𝔇.fresh f hk a).Index) (x) :
     (((ϱ.stepOpt (𝔇.stepData f hk)).mulFactor a).term p).outerVariables x = 0 :=
   Density.outerVariables_term_mulFactor_stepOpt_eq_zero h a (𝔇.stepData f hk) p x
