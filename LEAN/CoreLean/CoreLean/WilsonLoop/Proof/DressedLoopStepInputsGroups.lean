@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCount
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeights
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
@@ -141,10 +142,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_connected_sets : True := by
 
 /-- The rooted sums bound connected vertex sets at a cube, supplying `tsum_production_le`
 ([WL] `thm:size-bound`). Adding E'α gives the bracket of `eq:collar-count` for
-`StepGroup` only. The collar occurrences are not a separate datum of `StepGroup`: for reference data
-of the term without regions they are among the links
-(`exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion`). Exterior tensors and suprema
-over outer fields and the collar space remain open. -/
+`StepGroup`: see `exists_isFullyDressedLoop_newLoop_inputs_collar_count`. The collar occurrences are
+not a separate datum of `StepGroup`: for reference data of the term without regions they are among
+the links (`exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion`). Exterior tensors,
+suprema over the collar space on the domain of each group and the bounds of the marked activities
+remain open. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   have _ := @StepGroup.exists_sizeBound_of_rootedSumLE.{0, 0}
   -- `eq:rooted-totals`: the dependent total `E_o` on the flat step, from the old sum and
@@ -845,6 +847,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_count
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_scalars
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks

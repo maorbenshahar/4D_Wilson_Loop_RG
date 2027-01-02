@@ -316,8 +316,9 @@ include hF hP hγ hΛ hτ hb hH hR hα hβ hE
 `B` need agree with `eq:group-product` only on contributing groups.
 
 Replacing `Eα` by `Eα + E'α` gives the bracket of `eq:collar-count` for `StepGroup`.
-The full `prop:collar-count` still needs the collar occurrences `ξ'`, exterior tensors
-and suprema over outer fields and the collar space. -/
+`DressedLoopForm.IsDressed.exists_rootedTotals_collar` supplies the totals with `E'α`. The full
+`prop:collar-count` still needs the collar occurrences `ξ'` and the exterior tensors, which are
+not data of `StepGroup`, and suprema over the collar space on the domain of each group. -/
 theorem sizeBound_of_rootedSumLE
     {B : StepGroup hk F P → ℝ}
     (hB : ∀ A Δ, A.IsMadeAt (.inr Δ) →
@@ -328,9 +329,10 @@ theorem sizeBound_of_rootedSumLE
 
 /-- [WL] `thm:size-bound` with a choice of nonnegative real products. The
 rooted estimates themselves ensure finiteness wherever the production estimate
-needs the product. The substitution `Eα ↦ Eα + E'α` gives only the bracket of
-`eq:collar-count` for `StepGroup`. Groups with collar occurrences or exterior tensors
-and the suprema over outer fields and the collar space remain outside this result. -/
+needs the product. The substitution `Eα ↦ Eα + E'α` gives the bracket of `eq:collar-count`
+for `StepGroup`, as in `DressedLoopForm.IsDressed.exists_sizeBound_collar`. Groups with collar
+occurrences or exterior tensors, and suprema over the collar space on the domain of each group,
+remain outside this result. -/
 theorem exists_sizeBound_of_rootedSumLE :
     ∃ B : StepGroup hk F P → ℝ, (∀ A, 0 ≤ B A) ∧
       (∀ A Δ, A.IsMadeAt (.inr Δ) →
