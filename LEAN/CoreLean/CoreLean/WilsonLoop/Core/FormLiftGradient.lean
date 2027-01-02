@@ -5,9 +5,11 @@ public import CoreLean.WilsonLoop.Core.FormGalerkin
 public import CoreLean.WilsonLoop.Core.FormSourceMap
 public import CoreLean.WilsonLoop.Core.TwoFormAverageMap
 import CoreLean.LAGridExtend
+import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
 import CoreLean.WilsonLoop.Core.GaugeParameterOne
 import CoreLean.WilsonLoop.Core.PullBackPairs
 import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Mean
 
 /-!
@@ -22,6 +24,8 @@ the cut `χ_A` in the lift.
 ## Main definitions and statements
 
 * `D0_eq_gradUT`: the gradient of a function is `∇ᵀ` of a diagonal tensor.
+* `gradUT_gauge`, `norm_gradUT_apply_le`, `norm_gradUT_sub_gradUT_apply_le`: covariance of `∇ᵀ_U`,
+  its size, and its change with the field.
 * `MultiscaleAverages.straightLiftT_one_eq`: `𝓛ᵀg = Q₁g - w₊Δ χ_A 𝖥g` at the trivial
   configuration, where `Δ` is the second difference in the direction of the bond and `𝖥` the mean
   over the crossing bonds.
@@ -79,17 +83,58 @@ theorem castₗ_gradUT {n n' : ℕ} [NeZero n] [NeZero n'] (e : n = n') (a : ℂ
   subst e
   rfl
 
+/-- The transpose of the gradient at a bond, in the links which end at its first end. -/
+theorem gradUT_apply {n : ℕ} [NeZero n] (a : ℂ) (U : Config N n) (t : Form2 N n) (ν : Fin 4)
+    (x : Site n) : gradUT a U t ν x =
+      ∑ μ, a⁻¹ • (Ad (U μ (x - unit _ μ))⁻¹ (t μ ν (x - unit _ μ)) - t μ ν x) := by
+  simp only [gradUT, Ds1L_apply, Ds1, Dbw, Config.val, Bool.false_eq_true, ite_false]
+
+/-- **The transpose of the gradient is covariant** (Core `lem:covariance`(ii)):
+`∇ᵀ_{U^u} (Ad_u t) = Ad_u (∇ᵀ_U t)`. -/
+theorem gradUT_gauge {n : ℕ} [NeZero n] (a : ℂ) (U : Config N n)
+    (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (t : Form2 N n) :
+    gradUT a (U.gauge u) (AdF2 u t) = AdF1 u (gradUT a U t) :=
+  funext fun ν ↦ Ds1_gauge a U u fun μ ↦ t μ ν
+
+/-- The size of the transpose of the gradient at a bond, where the links which end at its first end
+are unitary. -/
+theorem norm_gradUT_apply_le {n : ℕ} [NeZero n] {a : ℂ} {U : Config N n} {t : Form2 N n}
+    {ν : Fin 4} {x : Site n} {M : ℝ} (hU : ∀ μ, IsU (U μ (x - unit _ μ)))
+    (h : ∀ μ, ‖t μ ν x‖ ≤ M) (h' : ∀ μ, ‖t μ ν (x - unit _ μ)‖ ≤ M) :
+    ‖gradUT a U t ν x‖ ≤ 8 * ‖a‖⁻¹ * M := by
+  rw [gradUT_apply]
+  refine (norm_sum_le_of_le univ (n := fun _ ↦ ‖a‖⁻¹ * (M + M)) fun μ _ ↦ ?_).trans_eq ?_
+  · rw [norm_smul, norm_inv]
+    refine mul_le_mul_of_nonneg_left (norm_sub_le_of_le ?_ (h μ)) (by positivity)
+    exact (SupportCont.opNorm_Ad_unitary (hU μ).inv _).trans_le (h' μ)
+  · simp
+    ring
+
+/-- The transposes of the gradient at two fields whose links ending at the first end of the bond are
+unitary and within `ε` of each other. -/
+theorem norm_gradUT_sub_gradUT_apply_le {n : ℕ} [NeZero n] {a : ℂ} {U U' : Config N n}
+    {t : Form2 N n} {ν : Fin 4} {x : Site n} {M ε : ℝ} (hU : ∀ μ, IsU (U μ (x - unit _ μ)))
+    (hU' : ∀ μ, IsU (U' μ (x - unit _ μ)))
+    (hε : ∀ μ, ‖(U μ (x - unit _ μ) : Matrix (Fin N) (Fin N) ℂ) - U' μ (x - unit _ μ)‖ ≤ ε)
+    (h : ∀ μ, ‖t μ ν (x - unit _ μ)‖ ≤ M) :
+    ‖gradUT a U t ν x - gradUT a U' t ν x‖ ≤ 8 * ‖a‖⁻¹ * ε * M := by
+  rw [gradUT_apply, gradUT_apply, ← sum_sub_distrib]
+  refine (norm_sum_le_of_le univ (n := fun _ ↦ ‖a‖⁻¹ * (2 * ε * M)) fun μ _ ↦ ?_).trans_eq ?_
+  · rw [← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv]
+    refine mul_le_mul_of_nonneg_left ((norm_Ad_sub_Ad_le (hU μ).inv (hU' μ).inv _).trans ?_)
+      (by positivity)
+    rw [norm_inv_sub_inv_of_isU (hU μ) (hU' μ)]
+    have := (norm_nonneg _).trans (hε μ)
+    gcongr
+    exacts [hε μ, h μ]
+  · simp
+    ring
+
 /-- The size of the transpose of the gradient at the trivial configuration. -/
 theorem norm_gradUT_one_apply_le {n : ℕ} [NeZero n] {a : ℂ} {t : Form2 N n} {ν : Fin 4}
     {x : Site n} {M : ℝ} (h : ∀ μ, ‖t μ ν x‖ ≤ M) (h' : ∀ μ, ‖t μ ν (x - unit _ μ)‖ ≤ M) :
-    ‖gradUT a 1 t ν x‖ ≤ 8 * ‖a‖⁻¹ * M := by
-  rw [gradUT, Ds1L_apply, Ds1]
-  refine (norm_sum_le_of_le univ (f := fun μ ↦ Dbw a 1 μ (t μ ν) x)
-    (n := fun _ ↦ ‖a‖⁻¹ * (M + M)) fun μ _ ↦ ?_).trans_eq ?_
-  · rw [Dbw_one, norm_smul, norm_inv]
-    exact mul_le_mul_of_nonneg_left (norm_sub_le_of_le (h' μ) (h μ)) (by positivity)
-  · simp
-    ring
+    ‖gradUT a 1 t ν x‖ ≤ 8 * ‖a‖⁻¹ * M :=
+  norm_gradUT_apply_le (fun _ ↦ IsU.one) h h'
 
 namespace MultiscaleAverages
 
@@ -379,6 +424,17 @@ theorem firstLiftT_apply (U : Config N (nn (hS S) S.mT (S.k + 1) 0))
     s.firstLiftT U g = Form1.restrictOn (· ∈ s.dir)
       (Form1.castₗ (nn_succ_succ (hS S) S.mT S.k 0) (straightLiftT U (Nat.succ_pos S.k)
         (fun z ↦ z.cast (nn_succ_succ (hS S) S.mT S.k 0) ∈ s.dir) g)) := rfl
+
+/-- The cut transpose of the lift at a retained bond (Supplement `lem:form-lift`(ii)). -/
+theorem firstLiftT_apply_cast (U : Config N (nn (hS S) S.mT (S.k + 1) 0))
+    (g : Form1 N (nn (hS S) S.mT (S.k + 1) 0)) {μ : Fin 4}
+    {w : Site (nn (hS S) S.mT (S.k + 1) 1)}
+    (hw : (μ, w.cast (nn_succ_succ (hS S) S.mT S.k 0)) ∈ Form1.bondsIn (· ∈ s.dir)) :
+    s.firstLiftT U g μ (w.cast (nn_succ_succ (hS S) S.mT S.k 0)) =
+      straightLiftT U (Nat.succ_pos S.k)
+        (fun z ↦ z.cast (nn_succ_succ (hS S) S.mT S.k 0) ∈ s.dir) g μ w := by
+  rw [firstLiftT_apply, Form1.restrictOn_apply_of_mem _ hw]
+  exact Form1.cast_apply_cast (nn_succ_succ (hS S) S.mT S.k 0) _ μ w
 
 /-- **The transposed lift of the two runs on a gradient, at the trivial configuration** (the dual
 form of the gradient part of Supplement `lem:form-lift`(iii)): for every two-tensor `t` of run B
