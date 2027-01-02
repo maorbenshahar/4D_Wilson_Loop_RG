@@ -346,8 +346,7 @@ theorem norm_familySum_le_of_noLargeFields (h : F.IsDressedCore π c b a hG)
         insertionBound c b t.label γ (t.backgroundField y) 𝔫 +
       ∑ j ∈ Icc 1 k, b.crossBound j) - 1 :=
   have hs := h.summable_and_tsum_groups_le_of_noLargeFields hZ hy
-  (DressedLoopForm.norm_familySum_le (fun _ h𝔅 ↦ h.norm_interaction_le h𝔅.1) hs.1).trans
-    (sub_le_sub_right (Real.exp_le_exp.2 hs.2) 1)
+  (h.norm_familySum_le hs.1).trans (sub_le_sub_right (Real.exp_le_exp.2 hs.2) 1)
 
 end IsDressedCore
 
@@ -358,26 +357,32 @@ namespace IsDressed
 variable (h : F.IsDressed π c b a hG)
 include h
 
+/-- [WL] `lem:term-bound` for non-cross regular groups of the full class. -/
 theorem summable_and_tsum_not_isCross_le :
     type_of% (@h.toIsDressedCore.summable_and_tsum_not_isCross_le) :=
   h.toIsDressedCore.summable_and_tsum_not_isCross_le
 
+/-- [WL] `lem:term-bound` for the full class, adding the cross groups. -/
 theorem summable_and_tsum_regular_le_add_of_not_isCross_le :
     type_of% (@h.toIsDressedCore.summable_and_tsum_regular_le_add_of_not_isCross_le) :=
   h.toIsDressedCore.summable_and_tsum_regular_le_add_of_not_isCross_le
 
+/-- [WL] `lem:term-bound` for the full class, summing regular groups. -/
 theorem summable_and_tsum_regular_le_add :
     type_of% (@h.toIsDressedCore.summable_and_tsum_regular_le_add) :=
   h.toIsDressedCore.summable_and_tsum_regular_le_add
 
+/-- [WL] `lem:term-bound` with `eq:insertion-bound` and `eq:cross-bound` for the full class. -/
 theorem summable_and_tsum_regular_le :
     type_of% (@h.toIsDressedCore.summable_and_tsum_regular_le) :=
   h.toIsDressedCore.summable_and_tsum_regular_le
 
+/-- [WL] `lem:term-bound` for all groups of the full class without large fields. -/
 theorem summable_and_tsum_groups_le_of_noLargeFields :
     type_of% (@h.toIsDressedCore.summable_and_tsum_groups_le_of_noLargeFields) :=
   h.toIsDressedCore.summable_and_tsum_groups_le_of_noLargeFields
 
+/-- [WL] `eq:family-sum` for the full class without large fields, omitting the leading word. -/
 theorem norm_familySum_le_of_noLargeFields :
     type_of% (@h.toIsDressedCore.norm_familySum_le_of_noLargeFields) :=
   h.toIsDressedCore.norm_familySum_le_of_noLargeFields

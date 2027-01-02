@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.BoundLoopForm
 import CoreLean.WilsonLoop.Proof.RecordedGaugeAction
 import CoreLean.WilsonLoop.Proof.RecordedStep
 import CoreLean.WilsonLoop.Proof.PendingReading
@@ -76,6 +77,19 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @ChainRunSetting.IsReadingShape.eq_of_readingObs_eq
   have _ := @ChainRunSetting.IsReadingShape.norm_le
   have _ := @ChainRunSetting.IsReadingShape.isEndpointFormOf_onTerm_of_flat
+  -- [WL] `sec:old-regions`, Supplement `prop:operation-groups`(v). With pending values fixed,
+  -- preserve the anchors and control the insertion on [WL] `eq:production-space`.
+  -- Recover the endpoint form on flat terms and bound the value on the support.
+  have _ := @DressedLoopForm.not_isDressed_of_insertion_ne.{0}
+  have _ := @BoundLoopForm.admissible_eq_univ.{0, 0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.isBoundDressed.{0, 0}
+  have _ := @FullDressedLoopForm.IsEndpointFormOf.isBoundFormOf.{0, 0}
+  have _ := @BoundLoopForm.IsBoundDressed.holomorphicOn_boundInsertion_productionNbhd.{0, 0}
+  have _ := @BoundLoopForm.IsBoundDressed.enorm_boundInsertion_le_madeSize.{0, 0}
+  have _ := @BoundLoopForm.IsBoundDressed.isFullyDressed.{0, 0}
+  have _ := @BoundLoopForm.IsBoundFormOf.isEndpointFormOf.{0, 0}
+  have _ := @BoundLoopForm.value_onTerm_congr.{0, 0}
+  have _ := @BoundLoopForm.IsBoundFormOf.norm_le.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

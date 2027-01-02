@@ -5847,6 +5847,7 @@ public import CoreLean.WilsonLoop.Proof.BirthMaximum
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
+public import CoreLean.WilsonLoop.Proof.BoundLoopForm
 public import CoreLean.WilsonLoop.Proof.BoundaryCellRate
 public import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
 public import CoreLean.WilsonLoop.Proof.BoundaryFirstRate
