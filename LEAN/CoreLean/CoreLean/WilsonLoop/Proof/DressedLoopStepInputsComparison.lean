@@ -55,6 +55,7 @@ import CoreLean.WilsonLoop.Proof.StoppedConstantCoupling
 import CoreLean.WilsonLoop.Proof.StepNumberPair
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedDensityRate
+import CoreLean.WilsonLoop.Proof.StoppedExponentSplit
 import CoreLean.WilsonLoop.Proof.StoppedLayerAction
 import CoreLean.WilsonLoop.Proof.StoppedLayers
 import CoreLean.WilsonLoop.Proof.StoppedFirstSum
@@ -263,6 +264,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- Supplement `prop:two-run-stopping`: the young pair has empty regions at `l` and
   -- `l + 1`, so each representative's action reduces at the corresponding order.
   have _ := @StoppingTerms.Matching.PreservesHistory.empty_before_youngDepth
+  -- For the common tests in Supplement `eq:stopped-density`, split the two exponents at
+  -- `l` and `l + 1` before reducing their action contributions and comparing real parts.
+  have _ := @CoreTerm.exponent_eq_lateAction_add_sums
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.lateAction_eq
   -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
   -- including at the extra order of run B, given the logarithmic depth bound.
