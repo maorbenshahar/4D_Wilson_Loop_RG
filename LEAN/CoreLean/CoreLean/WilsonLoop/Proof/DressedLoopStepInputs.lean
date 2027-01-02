@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 import CoreLean.WilsonLoop.Proof.DilatedBackground
 import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRegularValues
 import CoreLean.WilsonLoop.Proof.FlatCarriedData
 import CoreLean.WilsonLoop.Proof.FlatCarriedDeviation
 import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
@@ -943,6 +944,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- `eq:theorem-two` and for the cost; where the integrand does not vanish it is the premise `h₁`
   -- of `hasPointwiseMajorant_of_cellConst` below, at any `β' ∈ (0, β_d]`.
   have _ := @exists_eventually_hasRegularValues_and_firstRegularCost
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_regular_values
   have _ := @CoreTerm.HasFirstRegularCost.norm_le_of_integrand_ne_zero
   -- The three clauses at each scale on the frame of an admissible system: the coefficient
   -- bounded by the cell constant of [WL] `eq:final-scale-constant`, and the pointwise majorant
