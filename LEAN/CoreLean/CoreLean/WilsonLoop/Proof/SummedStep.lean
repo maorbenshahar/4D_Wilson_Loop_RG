@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Proof.SummedBoundShape
 ## Main definitions
 
 * `ChainRunSetting.IsFreshShape` describes the regrouped loop before the operation.
+  `IsFreshShape.isBoundFreshShape` embeds it into the forms with bound groups.
 * `TubeSetting.ForallRunsAt` and `TubeSetting.ForallRunsBelow` quantify over the runs at small
   coupling, for a given bound on the stopping coupling or below some bound.
 * `TubeSetting.FreshStepFor` and `TubeSetting.OperationStepFor` each allow collection
@@ -103,7 +104,9 @@ structure IsFreshShape (m : ℕ) (hm : m < Z.k)
   onTerm_eq : ∀ p p', (Z.setting.markedFresh Z.runData Z.run.β Z.run.x m hm).key p =
       (Z.setting.markedFresh Z.runData Z.run.β Z.run.x m hm).key p' →
     (F p).onTerm (Z.freshReadingTerm m hm p') = F p'
-  /-- Locality uses the seed radius at order `m + 1`. The constant is global. -/
+  /-- Locality in the fresh marks at the seed radius of the operation of order `m + 1`, which
+  follows (`localityRadius`). The output of the operation is local at the larger
+  `OperationParams.operationRadius`, as in `IsReadingShape`. The constant is global. -/
   formsLocal : FormsLocal (Z.freshReadingTerm m hm)
     (Z.setting.markedFresh Z.runData Z.run.β Z.run.x m hm).marks (Z.localityRadius (m + 1)) F
   /-- Scalar evaluations are Borel after extension by zero outside the support. -/
@@ -124,6 +127,26 @@ theorem IsFreshShape.norm_constant_add_le {m : ℕ} {hm : m < Z.k} {F w}
   apply (norm_add_le _ _).trans
   rw [TubeSetting.runBounds_constBound, Finset.sum_Icc_succ_top (Nat.succ_pos m)]
   exact add_le_add (h.norm_constant_le p) ha
+
+variable {Z c hq E hG κ₀} in
+/-- A fresh shape is a bound fresh shape in which no group is bound ([WL] `eq:regrouped`,
+`sec:old-regions`). -/
+theorem IsFreshShape.isBoundFreshShape {m : ℕ} {hm : m < Z.k} {F w}
+    (h : Z.IsFreshShape c hq E hG κ₀ m hm F w) :
+    Z.IsBoundFreshShape c hq E hG κ₀ m hm (fun p ↦ (F p).toBound _) w where
+  localTerm_last := h.localTerm_last
+  norm_constant_le := h.norm_constant_le
+  isBoundDressed p := (h.isFullyDressed p).isBoundDressed _ _
+  hasProductionTheta := h.hasProductionTheta
+  value_eq p y hy := (h.value_eq p y hy).trans
+    (((F p).toBound _).value_of_forall_eq_empty (fun _ ↦ rfl) _ _ hG _ y).symm
+  exists_regularPartIn := h.exists_regularPartIn
+  onTerm_eq p p' hk := by
+    rw [← h.onTerm_eq p p' hk]
+    rfl
+  formsLocal := h.formsLocal.toBound _
+  measurable_insertionAt p W hW φ := by
+    simpa only [FullDressedLoopForm.frozen_toBound] using h.measurable_insertionAt p W hW φ
 
 /-- The loop in the collection clause of `IsSummedRoute`, obtained by [WL]
 `prop:step-identity` followed by Supplement `prop:ensemble-operation`. -/
@@ -366,6 +389,12 @@ assumed here, expected from [WL] `thm:inductive-step`, `sec:assembly` and Supple
 On second-class components the statement may fail. Insertions lack a pending-field
 argument and require covariance under every gauge transformation. With pending fields
 fixed, Supplement `prop:operation-groups`(v) requires the anchors to be fixed.
+
+The statement has content only if there are chain runs with a step (`0 < k`) which have
+`HasStepDensities`, the premise of `ForallRunsAt`. At present the densities of the run keep
+the action of the old term at a step, and it is open whether such runs exist. Without them
+both steps hold for every family of constants.
+
 The proof also needs a polymer expansion for the sum over each key. `HasStepDensities`
 supplies density data term by term, and the run in Core `thm:inductive` differs at
 the operation. -/
