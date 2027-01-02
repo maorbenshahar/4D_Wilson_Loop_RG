@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeights
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeightTotals
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsEmbeddingCost
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFieldBackground
@@ -799,6 +800,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_member_vertices
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_occurrence_vertices
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_count_weights
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_count_weight_totals
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_reduction
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_old_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_merging
