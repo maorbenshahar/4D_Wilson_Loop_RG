@@ -16,8 +16,9 @@ import CoreLean.WilsonLoop.Proof.Symmetries
 * `ChainRun.wordRatio_conj_eq_reversed` identifies the ratios for the conjugate representation
   with the reversed ratios. `ChainRun.wordRatio_conj` gives their complex values when the
   label values exist with real denominators.
-* `RGConstruction.normalisation_conj_of_recovery` applies flat recovery to conjugate ratios.
-  `RGConstruction.renormExpect_conj_of_normalisation` passes to the finite-cutoff expectation.
+* `RGConstruction.normalisation_conj_of_recovery` gives the conjugation identity for the
+  normalisation. `RGConstruction.renormExpect_conj_of_normalisation` gives the corresponding
+  identity for the finite-cutoff expectation.
 
 ## Implementation notes
 
@@ -138,9 +139,12 @@ theorem wordRatio_conj_eq_reversed (π : Irrep G) (j : ℕ) :
     rw [R.wordRatio_cellNum _ hS, R.wordRatio_cellNum _ hS, loopWord_reverse, loopWord_reverse]
   · simp only [wordRatio, LoopFunctional.consecutive, words, dite_eq_right hp]
 
-/-- Conjugacy of consecutive ratios ([WL] `eq:flat-value-symmetries`). For the functional
-identity, label values with real denominators are assumed here (expected from
-`eq:flat-value-ratio` for dressed loops) at both orders for all loops on the chain. -/
+/-- Conjugacy of consecutive ratios ([WL] `eq:flat-value-symmetries`). In `hval` the numerator
+value and a real denominator value at the trivial field and label are assumed here (expected
+from `eq:flat-value-ratio` for dressed loops). This hypothesis is global. It covers both
+orders `j` and `j + 1` for every loop on every chain torus, including undressed loops.
+The proof of `prop:reflection-normalisation` uses only the dressed loops sampled by
+`eq:recover-step`. -/
 theorem wordRatio_conj (π : Irrep G) (j : ℕ)
     (hval : ∀ (S : PC.TubeSetting)
       (hS : IsStepSetting tube K j (S.cubeSystem.cellNum j) S) (C : Loop (S.cubeSystem.cellNum j))
@@ -174,10 +178,19 @@ namespace RGConstruction
 
 variable (rg : RGConstruction G L)
 
-/-- [WL] `prop:reflection-normalisation` for a chain loop. Recovery for both characters
-and flatness on the grid and dilations are assumed here (expected from `eq:recover-step`
-and `eq:exact-factorisation`). Conjugacy of ratios is assumed here (expected from
-`eq:flat-value-symmetries`, see `ParameterConstants.ChainRun.wordRatio_conj`). -/
+/-- The second identity of [WL] `eq:reflection-normalisation` for a chain loop,
+`κ(C, χ̄) = conj (κ(C, χ))`. Reversal and covariance under signed permutations are outside
+this result. Recovery for both characters and flatness of the ratios for `π` on the grid
+and along dilations of `C` are assumed here (expected from `eq:recover-step` and
+`eq:exact-factorisation`).
+
+Conjugacy of the ratio functionals is assumed here in `hr` (expected from
+`eq:flat-value-symmetries` for dressed loops). At each active step this global equality covers
+every loop on every chain torus, including undressed loops. Both sides vanish off the chain.
+The proof of `prop:reflection-normalisation` uses conjugacy only on the grid squares, straight
+circuits and dilations of `C` sampled by `eq:recover-step`. See
+`ParameterConstants.ChainRun.wordRatio_conj` for the global value hypothesis that suffices
+for `hr`. -/
 theorem normalisation_conj_of_recovery [NeZero L] (R : PC.ChainRun G tube K)
     {q n : ℕ} [NeZero n] {C : Loop n} {π : Irrep G} (hC : rg.IsChainLoopAt tube K q n)
     (h : rg.HasRunRecoveredStepFactorsAt R q C π)
@@ -204,8 +217,10 @@ theorem normalisation_conj_of_recovery [NeZero L] (R : PC.ChainRun G tube K)
     (ParameterConstants.squareUnit_pos _ _ _) hd
 
 omit [NeZero N] in
-/-- [WL] `cor:symmetries`(iii) at finite cutoff. Conjugacy of the loop normalisations is
-assumed here (expected from `prop:reflection-normalisation`). -/
+/-- The first clause of [WL] `cor:symmetries`(iii) at finite cutoff,
+`W_K(𝒞̄) = conj (W_K(𝒞))`. Conjugacy of each loop's normalisation is assumed here
+(expected from `prop:reflection-normalisation`). The clause about reversing one loop and
+conjugating its character is outside this result. -/
 theorem renormExpect_conj_of_normalisation [NeZero L] (mT q : ℕ) (gbar : ℝ)
     (E : Ensemble (2 * L ^ (mT + q)) G) (K : ℕ)
     (h : ∀ p ∈ E.loops, rg.normalisation K q gbar p.1 p.2.conj =
