@@ -14,10 +14,10 @@ one small factor.
 
 ## Main statements
 
-* `HardCoreGas.pairNorm_clusterWeight_map_le_inv_mul`: the pair of weights of a cluster with a
-  marked polymer is at most `t⁻¹` times the weight for the activities `w`.
-* `HardCoreGas.rootBounded_pair_of_KP`: the two root bounds for the pairs, for all the clusters
-  which embed and for those which also contain a marked polymer.
+* `HardCoreGas.IsPartnerOn.pairNorm_clusterWeight_map_le_inv_mul`: the pair of weights for a
+  cluster with a marked polymer is at most `t⁻¹` times the weight for the activities `w`.
+* `HardCoreGas.rootBounded_pair_of_KP_of_isPartnerOn`: root bounds for all the pairs which
+  embed and for those which also contain a marked polymer.
 
 ## Implementation notes
 
@@ -66,6 +66,7 @@ theorem IsPartnerOn.pairNorm_clusterWeight_map_le_inv_mul
   exact (hf.pairNorm_clusterWeight_map_le R fun _ _ ↦ le_rfl).trans hmark
 
 /-- The marked bound for [WL] `eq:operation-root` with separate map hypotheses. -/
+@[deprecated IsPartnerOn.pairNorm_clusterWeight_map_le_inv_mul +typeChanged (since := "2027-01-01")]
 theorem pairNorm_clusterWeight_map_le_inv_mul (G : HardCoreGas Q) (G' : HardCoreGas Q')
     (f : Q → Q') (Γ : Multiset Q) (hf : Set.InjOn f {q | q ∈ Γ})
     (hi : G.SameIncompatibilityOn G' f Γ)
@@ -130,6 +131,7 @@ theorem rootBounded_pair_of_KP_of_isPartnerOn [DecidableEq ι]
 
 /-- The root bounds of [WL] `eq:root-bound-pair` and `eq:operation-root` with separate
 map hypotheses. -/
+@[deprecated rootBounded_pair_of_KP_of_isPartnerOn +typeChanged (since := "2027-01-01")]
 theorem rootBounded_pair_of_KP [DecidableEq ι] (G : HardCoreGas Q) (G' : HardCoreGas Q')
     (J : Q → Finset ι) (A : Set (Multiset Q)) (lift : Multiset Q → Multiset Q') (R : ℝ≥0)
     (M : Set Q) {t C : ℝ} (ht : 0 < t) {w a d : Q → ℝ}

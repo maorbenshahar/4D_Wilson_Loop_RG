@@ -94,7 +94,8 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
   `prop:stopping-shells`, from the four statements on histories
   (`HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds`).
 * `exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities`: [WL] `prop:large-field-weight`
-  with the history volumes by descent, from the history mass bound.
+  with the history volumes by descent, from the history mass bound, which rests on the open
+  `exists_eventually_hasHistorySummedRuns_of_hasDensities`.
 
 Two statements remain open. Their proofs record the infrastructure built for them.
 
@@ -622,9 +623,8 @@ theorem exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities (G : GaugeG
   refine (exists_eventually_hasHistoryMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd
     hL).mono_of_isStageZero fun _ _ _ _ _ _ _ _ hC _ ⟨_, h⟩ Bh hBh ↦ ?_
   obtain ⟨γs, hγs⟩ := h Bh hBh
-  refine ⟨γs, hγs.mono fun _ h w hw hγ hR ↦ (h w hw hγ hR).hasHistoryLargeFieldWeight ?_⟩
-  rw [hw.toPreCouplingConstants_eq]
-  exact hC.four_mul_r_add_one_lt
+  exact ⟨γs, hγs.mono fun _ h w hw hγ hR ↦
+    (h w hw hγ hR).hasHistoryLargeFieldWeight (hw.isStageZero hC).four_mul_r_add_one_lt⟩
 
 /-- **A pointwise bound of the form of [WL] `eq:term-bound` on separate terms, for every
 construction with the densities of the Core.**  For a simple group, every `Λ_* ≥ 2` and every

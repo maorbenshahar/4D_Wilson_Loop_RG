@@ -88,6 +88,7 @@ import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFormLiftGradient
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
@@ -841,6 +842,7 @@ theorem twoRunInputs_straight_lift : True := by
   have _ := @MultiscaleAverages.straightLift_eq_top_of_support
   have _ := @MultiscaleAverages.exists_norm_lift_defect_le
   have _ := @MultiscaleAverages.exists_norm_straightLiftT_le
+  have _ := @twoRunInputs_form_lift_gradient
   trivial
 
 /-- Supplement `lem:moved-families` and `lem:product-field` for the moved readings of

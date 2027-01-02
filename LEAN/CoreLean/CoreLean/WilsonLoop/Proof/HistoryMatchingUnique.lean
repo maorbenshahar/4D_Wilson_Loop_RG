@@ -6,12 +6,15 @@ public import CoreLean.WilsonLoop.Proof.TwoRunHistoryEstimates
 /-!
 # Uniqueness of the matching of descent histories
 
-## Main definitions
-
 The indices of `historyTerms` record the label and each final component's birth order and
 history volume. For `descentHistory` the counts continue through relics of treatments of
 the second class. `PreservesHistory` requires a birth one order later in run B, at the same
 shared scale, and equality of the two volumes.
+
+## Main definitions
+
+* `HasMatchedHistoryPairEstimates` asks for the trivial and young pair estimates for one
+  history-preserving matching with the same two normalisations.
 
 ## Main statements
 
@@ -136,31 +139,37 @@ theorem HasMatchedTerms.existsUnique_historyMatching {Λ : ℝ} (h : w.HasMatche
   obtain ⟨F, hF, -⟩ := hlift K hK hk₁ DA DB M
   exact ⟨F, hF, fun F' hF' ↦ historyMatching_eq hg hle hmq hK.le E DA DB hF' hF⟩
 
+/-- Simultaneous estimates in [WL] `sec:cauchy-proof` for the trivial pair and the young
+pairs of one history-preserving matching as in `lem:matched-decomposition`. The rate
+constants are fixed before the cutoff. The two normalisations and the matching may depend
+on the stopping data for that cutoff. -/
+@[expose] def HasMatchedHistoryPairEstimates (w : P.WLConstruction T) (Λ b : ℝ) : Prop :=
+  ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
+    (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λ →
+    w.rg.constants.qsharp E.repConst g ≤ q →
+    ∃ (S : ComparisonScales) (C c ρ : ℝ), 0 < c ∧ 0 ≤ ρ ∧ ρ < 1 ∧
+    ∀ᶠ K : ℕ in atTop, ∀ (hK : w.rg.stoppingIndex g q < K)
+      (DA : w.StoppingTermsData hg hle hK.le E)
+      (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
+      ∃ (a d : ℝ≥0) (ha : a ≠ 0) (hd : d ≠ 0)
+        (M : (w.historyTerms hg hle hmq hK.le E DA).Matching
+          (w.historyTermsSucc hg hle hmq hK.le E DB)),
+        M.PreservesHistory (w.descentHistory hg hle hmq hK.le E DA)
+          (w.descentHistorySucc hg hle hmq hK.le E DB) ∧
+        ((w.stoppingTerms hg hle hmq hK.le E DA).smulMeasure a ha).TrivialPairEstimate
+          ((w.stoppingTermsSucc hg hle hmq hK.le E DB).smulMeasure d hd)
+          (C * S.cauchyRate c ρ K) ∧
+        (M.smulMeasure ha hd).YoungPairEstimateWith
+          ((w.descentHistory hg hle hmq hK.le E DA).smulMeasure a ha) b
+          (S.youngDepth K) (C * S.cauchyRate c ρ K)
+
 /-- The trivial and young pair estimates of [WL] `sec:cauchy-proof` are assumed here
 for one matching preserving the histories of `eq:history-quantities` (expected from
 `lem:matched-decomposition`, `thm:lf-comparison`, `prop:stopping-shells` and Supplement
 `prop:dressed-loops-two-runs`). Uniqueness gives the estimate for every such matching
 with the same normalisations. -/
 theorem hasHistoryPairEstimates_of_exists_matching {Λ b : ℝ}
-    (h : ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
-        (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λ →
-        w.rg.constants.qsharp E.repConst g ≤ q →
-        ∃ (S : ComparisonScales) (C c ρ : ℝ), 0 < c ∧ 0 ≤ ρ ∧ ρ < 1 ∧
-        ∀ᶠ K : ℕ in atTop, ∀ (hK : w.rg.stoppingIndex g q < K)
-          (DA : w.StoppingTermsData hg hle hK.le E)
-          (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
-          ∃ (a d : ℝ≥0) (ha : a ≠ 0) (hd : d ≠ 0)
-            (M : (w.historyTerms hg hle hmq hK.le E DA).Matching
-              (w.historyTermsSucc hg hle hmq hK.le E DB)),
-            M.PreservesHistory (w.descentHistory hg hle hmq hK.le E DA)
-              (w.descentHistorySucc hg hle hmq hK.le E DB) ∧
-            ((w.stoppingTerms hg hle hmq hK.le E DA).smulMeasure a ha).TrivialPairEstimate
-              ((w.stoppingTermsSucc hg hle hmq hK.le E DB).smulMeasure d hd)
-              (C * S.cauchyRate c ρ K) ∧
-            (M.smulMeasure ha hd).YoungPairEstimateWith
-              ((w.descentHistory hg hle hmq hK.le E DA).smulMeasure a ha) b
-              (S.youngDepth K) (C * S.cauchyRate c ρ K)) :
-    w.HasHistoryPairEstimates Λ b := by
+    (h : w.HasMatchedHistoryPairEstimates Λ b) : w.HasHistoryPairEstimates Λ b := by
   intro mT q hmq g hg hle E hE hq
   obtain ⟨S, C, c, ρ, hc, hρ₀, hρ₁, hpair⟩ := h mT q hmq g hg hle E hE hq
   obtain ⟨k₀, hk₀⟩ := eventually_atTop.1 hpair
@@ -181,25 +190,7 @@ uses the label matching and its lift, assumed here (expected from [WL]
 uses only uniqueness. -/
 theorem hasHistoryPairEstimates_iff_exists_matching {Λ b : ℝ}
     (ht : w.HasMatchedTerms Λ) (hh : w.HasHistoryMatching Λ) :
-    w.HasHistoryPairEstimates Λ b ↔
-      ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
-        (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λ →
-        w.rg.constants.qsharp E.repConst g ≤ q →
-        ∃ (S : ComparisonScales) (C c ρ : ℝ), 0 < c ∧ 0 ≤ ρ ∧ ρ < 1 ∧
-        ∀ᶠ K : ℕ in atTop, ∀ (hK : w.rg.stoppingIndex g q < K)
-          (DA : w.StoppingTermsData hg hle hK.le E)
-          (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
-          ∃ (a d : ℝ≥0) (ha : a ≠ 0) (hd : d ≠ 0)
-            (M : (w.historyTerms hg hle hmq hK.le E DA).Matching
-              (w.historyTermsSucc hg hle hmq hK.le E DB)),
-            M.PreservesHistory (w.descentHistory hg hle hmq hK.le E DA)
-              (w.descentHistorySucc hg hle hmq hK.le E DB) ∧
-            ((w.stoppingTerms hg hle hmq hK.le E DA).smulMeasure a ha).TrivialPairEstimate
-              ((w.stoppingTermsSucc hg hle hmq hK.le E DB).smulMeasure d hd)
-              (C * S.cauchyRate c ρ K) ∧
-            (M.smulMeasure ha hd).YoungPairEstimateWith
-              ((w.descentHistory hg hle hmq hK.le E DA).smulMeasure a ha) b
-              (S.youngDepth K) (C * S.cauchyRate c ρ K) := by
+    w.HasHistoryPairEstimates Λ b ↔ w.HasMatchedHistoryPairEstimates Λ b := by
   constructor
   · intro h mT q hmq g hg hle E hE hq
     obtain ⟨S, C, c, ρ, k₀, hc, hρ₀, hρ₁, hpair⟩ := h mT q hmq g hg hle E hE hq

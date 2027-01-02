@@ -76,10 +76,7 @@ theorem ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds_of_s
     forallWLConstructionsBelow_isDressedAtStopping_of_step P T C hC eMc O Hc hΛ hL J I hs
   refine ⟨γs, hγs.mono fun γ h w hw hwγ hd ↦ ?_⟩
   obtain ⟨c, hmono, hc⟩ := h w hw hwγ hd
-  refine hc.hasTrivialTermBounds ?_ (zero_lt_two.trans_le hΛ) hmono
-  obtain ⟨hγ, hPC⟩ := hw.exists_PC_eq
-  rw [hPC]
-  exact hC
+  exact hc.hasTrivialTermBounds (hw.isStageZero hC) (zero_lt_two.trans_le hΛ) hmono
 
 /-- **[WL] `lem:term-bound` on the term `ℓ₀` for every construction** with given constants of
 stage 0, a small bound `γ_♯` and a small `γ`, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`

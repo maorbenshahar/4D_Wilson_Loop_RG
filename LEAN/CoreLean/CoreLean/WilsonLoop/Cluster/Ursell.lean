@@ -25,6 +25,7 @@ Upstream's abstract cluster expansion (`CoreLean.TreeGraph`, `ClusterLogXi.lean`
 * `HardCoreGas.ursell Γ`: the Ursell function `φ^U(Γ) = (1/n!) Σ_Z ρ^T(Z)` of a nonempty multiset.
 * `HardCoreGas.clusterWeight Γ`: `Φ(Γ) = φ^U(Γ) Π_{𝒢 ∈ Γ} c_𝒢`.
 * `HardCoreGas.IsCluster Γ`: `Γ` is a nonempty multiset with connected incompatibility graph.
+* `HardCoreGas.SameIncompatibilityOn`: agreement of incompatibility on the polymers of `Γ`.
 * `HardCoreGas.IsPartnerOn`: a relabelling that identifies the incompatibility graphs on `Γ`.
 
 ## Main statements
@@ -34,9 +35,8 @@ Upstream's abstract cluster expansion (`CoreLean.TreeGraph`, `ClusterLogXi.lean`
 * `HardCoreGas.ursell_eq_zero_of_not_isCluster`: `φ^U` vanishes off the clusters, so that sums over
   all multisets are the sums over the clusters of [WL]; from upstream's
   `CoreLean.PolymerGrid.conn_of_ursS_ne`.
-* `HardCoreGas.clusterWeight_map`, `HardCoreGas.isCluster_map_iff`: the weight of a multiset, and
-  whether it is a cluster, depend only on its incompatibility graph and its activities (the
-  generic content of `lem:locality`).
+* `HardCoreGas.IsPartnerOn.clusterWeight_map` and `HardCoreGas.isCluster_map_iff` give the
+  invariance of weights and of the cluster condition under relabelling (`lem:locality`).
 * `HardCoreGas.ursell_singleton`, `HardCoreGas.clusterWeight_singleton`: `φ^U(𝒢) = 1`,
   `Φ(𝒢) = c_𝒢`.
 
@@ -310,6 +310,7 @@ theorem IsPartnerOn.ursell_map
       hf.2 _ (mem_of_mem_labellings hZ i) _ (mem_of_mem_labellings hZ j)]
 
 /-- The Ursell identity of [WL] `lem:locality`(i) with the two hypotheses separate. -/
+@[deprecated IsPartnerOn.ursell_map +typeChanged (since := "2027-01-01")]
 theorem ursell_map (G' : HardCoreGas Q') (f : Q → Q') {Γ : Multiset Q}
     (hf : Set.InjOn f {q | q ∈ Γ})
     (hinc : G.SameIncompatibilityOn G' f Γ) :
@@ -336,10 +337,10 @@ theorem clusterWeight_map (G' : HardCoreGas Q') (f : Q → Q') {Γ : Multiset Q}
     G'.clusterWeight (Γ.map f) = G.clusterWeight Γ :=
   IsPartnerOn.clusterWeight_map ⟨hf, hinc⟩ hact
 
-/-- **Clusters under relabelling**: under the hypotheses of `HardCoreGas.ursell_map`, `f(Γ)` is a
-cluster of `G'` iff `Γ` is a cluster of `G`. -/
+/-- **Clusters under relabelling** ([WL] `lem:locality`(i)). Agreement of incompatibility on
+`Γ` suffices for `f(Γ)` to be a cluster of `G'` iff `Γ` is a cluster of `G`. -/
 theorem isCluster_map_iff (G' : HardCoreGas Q') (f : Q → Q') {Γ : Multiset Q}
-    (hinc : ∀ q ∈ Γ, ∀ q' ∈ Γ, G'.Incompatible (f q) (f q') ↔ G.Incompatible q q') :
+    (hinc : G.SameIncompatibilityOn G' f Γ) :
     G'.IsCluster (Γ.map f) ↔ G.IsCluster Γ := by
   rcases eq_or_ne Γ 0 with rfl | hΓ
   · simp [IsCluster]
@@ -365,6 +366,9 @@ theorem clusterWeight_map_equiv (σ : Q ≃ Q)
     (hact : ∀ q, G.activity (σ q) = G.activity q) (Γ : Multiset Q) :
     G.clusterWeight (Γ.map σ) = G.clusterWeight Γ :=
   G.clusterWeight_map G σ σ.injective.injOn (fun q _ q' _ => hinc q q') fun q _ => hact q
+
+attribute [deprecated IsPartnerOn.clusterWeight_map +typeChanged (since := "2027-01-01")]
+  clusterWeight_map
 
 end HardCoreGas
 

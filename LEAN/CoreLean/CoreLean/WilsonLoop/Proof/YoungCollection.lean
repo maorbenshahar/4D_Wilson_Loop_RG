@@ -10,8 +10,9 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 
 ## Main statements
 
+* `CollectionRadii.collectScale_eq` gives the collection scale `m_j = j + D_j`.
 * `TermAction.rDomains_eq_empty_of_Ω_eq_univ` rules out surviving operation domains at
-  order `j` when the collection scale `m_j` is in the run and `Ω` is full there.
+  order `j` when `Ω` is the whole torus at the collection scale `m_j`.
 * `ComparisonScales.eventually_rDomains_eq_empty` applies this to young terms through
   `l = K - H` in run A and through `l + 1` in run B, assuming a logarithmic depth bound.
 
@@ -37,15 +38,21 @@ open Filter Finset
 
 namespace CoreLean.WilsonLoop
 
-/-- In Core `def:collection`, every operation domain is collected if the collection
-scale is reached and its domain is full. This uses only `Ω` at that one scale. -/
+/-- The collection scale `m_j = j + D_j` of Core `def:collection`. -/
+theorem CollectionRadii.collectScale_eq (R : CollectionRadii) (C : CubeSystem) (j : ℕ) :
+    R.collectScale C j = j + R.depth C j := rfl
+
+/-- In Core `def:collection`, every operation domain is collected if `Ω` at the collection
+scale is the whole torus. This already implies that the run reaches that scale. -/
 theorem TermAction.rDomains_eq_empty_of_Ω_eq_univ
     {C : CubeSystem} {N n : ℕ} {P : Type*} {T : TermAction N C P}
     {ℓ : Label C n} {R : CollectionRadii} (h : T.IsCollection ℓ R)
-    (i : Fin n) (hm : R.collectScale C (i + 1) ≤ n)
-    (hΩ : ℓ.Ω (R.collectScale C (i + 1)) = univ) :
+    (i : Fin n) (hΩ : ℓ.Ω (R.collectScale C (i + 1)) = univ) :
     T.rDomains ℓ i = ∅ := by
   classical
+  have hm : R.collectScale C (i + 1) ≤ n := by
+    by_contra! hlt
+    exact univ_nonempty.ne_empty (hΩ.symm.trans (ℓ.Ω_of_lt _ hlt))
   rw [T.rDomains_eq h i]
   refine filter_eq_empty_iff.2 fun X hX hsurv ↦ hsurv.2 ⟨hm, ?_⟩
   obtain ⟨x, hx⟩ := ℓ.collectSites_nonempty hm (Cubes.mem_domains.mp hX).nonempty
@@ -74,9 +81,7 @@ theorem eventually_mul_log_rpow_le_intervalLength (B p : ℝ) :
     _ ≤ (K : ℝ) ^ (S.α / 2) * (K : ℝ) ^ (S.α / 2) / 16 := by
       linarith only [mul_le_mul_of_nonneg_right hK (Real.rpow_nonneg K.cast_nonneg (S.α / 2))]
     _ = (K : ℝ) ^ S.α / 16 := by rw [← Real.rpow_add (one_pos.trans_le hK₁'), add_halves]
-    _ ≤ S.intervalLength K := by
-      have hH' : (1 : ℝ) ≤ S.intervalLength K := by exact_mod_cast hH
-      linarith only [hH', S.lt_intervalLength_add_one K]
+    _ ≤ S.intervalLength K := S.rpow_div_le_intervalLength hH
 
 /-- The collection scale of a positive order through `K + 1 - H` lies strictly below
 the young birth threshold of [WL] `eq:young-old` for large `K`. The logarithmic depth
@@ -93,7 +98,7 @@ theorem eventually_collectScale_lt_sub_youngDepth (q : ℕ) (B : ℝ) :
   rw [Real.rpow_one, mul_assoc] at hlog
   have hd' : 4 * R.depth C j ≤ S.intervalLength K := by
     exact_mod_cast (mul_le_mul_of_nonneg_left hd (by norm_num : (0 : ℝ) ≤ 4)).trans hlog
-  unfold CollectionRadii.collectScale youngDepth
+  rw [R.collectScale_eq, S.youngDepth_eq]
   omega
 
 /-- For the operation terms of Supplement `eq:stopped-density`, a young term has no
@@ -113,7 +118,7 @@ theorem eventually_rDomains_eq_empty (q : ℕ) (B : ℝ) :
   intro n L N P W T H k A R hn hy hA i hi hd
   have hm := hK hn (Nat.succ_pos i.val) hi hd
   have hmn := hm.le.trans (Nat.sub_le n _)
-  exact A.rDomains_eq_empty_of_Ω_eq_univ hA i hmn (hy.Ω_eq_univ hm hmn)
+  exact A.rDomains_eq_empty_of_Ω_eq_univ hA i (hy.Ω_eq_univ hm hmn)
 
 end ComparisonScales
 

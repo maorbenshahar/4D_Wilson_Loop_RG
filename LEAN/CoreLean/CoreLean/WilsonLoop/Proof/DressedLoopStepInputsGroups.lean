@@ -8,11 +8,19 @@ import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsArcGroupTensorPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCarriedPointwise
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCount
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCountPair
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarGroups
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarTotalsStopping
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeights
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeightTotals
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariantInsertion
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDeviationPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsEmbeddingCost
@@ -21,9 +29,11 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFamilyMajorant
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFamilyWordContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDressedValueContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroupInsertionPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsInsertionContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMarkedSizePair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairedCovers
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootPairs
@@ -32,9 +42,13 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsProductionNearOne
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsReferenceValueContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRegionLinkExpansion
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupGas
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupKP
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupNetwork
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupPairKP
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareGeometry
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
@@ -58,8 +72,11 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySampleObservables
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySmallness
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySymmetry
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWordSymmetry
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedFlatRatio
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVertexTotals
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
@@ -140,8 +157,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_connected_sets : True := by
 
 /-- The rooted sums bound connected vertex sets at a cube, supplying `tsum_production_le`
 ([WL] `thm:size-bound`). Adding E'α gives the bracket of `eq:collar-count` for
-`StepGroup` only. Collar occurrences, exterior tensors and suprema over outer fields
-and the collar space remain open. -/
+`StepGroup`: see `exists_isFullyDressedLoop_newLoop_inputs_collar_count`. The collar occurrences are
+not a separate datum of `StepGroup`: for reference data of the term without regions they are among
+the links (`exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion`). Exterior tensors,
+suprema over the collar space on the domain of each group and the bounds of the marked activities
+remain open. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   have _ := @StepGroup.exists_sizeBound_of_rootedSumLE.{0, 0}
   -- `eq:rooted-totals`: the dependent total `E_o` on the flat step, from the old sum and
@@ -711,7 +731,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_collar_activity : True := by
   have _ := @FluctuationData.markedActivityWithMean_eq_shift.{0, 0}
   trivial
 
-/-- Expand the change of vacuum gas by [WL] `eq:collar-occurrences`. For polymers without
+/-- The change of vacuum gas ([WL] `eq:collar-occurrences`): its expansion at one marked polymer and
+the bounds of the clusters at the collar. The sum over the terms does not expand it separately: the
+collar occurrences are among the links of the expansion at the reference data of the term without
+regions (`exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion`). For polymers without
 members use `eq:root-reduction` and add the totals of `prop:rooted-sums`(iv) and
 `eq:collar-total` in `prop:collar-count`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences : True := by
@@ -795,6 +818,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_connected_sets
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_size_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_new_insertions
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_covariant_insertion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_production_near_one
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_insertion_continuity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_merge_classes
@@ -806,6 +830,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_member_vertices
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_occurrence_vertices
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_count_weights
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_count_weight_totals
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_reduction
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_old_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_merging
@@ -818,6 +843,9 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_weight
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_compatible_groups
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_group_gas
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_group_kp
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_group_network
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_group_pair_kp
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_regrouping
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_terms
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_groups
@@ -838,10 +866,15 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_expansion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_count
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_count_pair
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_groups
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_scalars
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_part
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_insertion_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_family_majorant
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_family_word_continuity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_dressed_value_continuity
@@ -851,6 +884,8 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_field_background
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_loop
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_value
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_continuity
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_flat_ratio
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pair_root_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
@@ -871,10 +906,15 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_loop_lift_comparison
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_level
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_symmetry
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_word_symmetry
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_size_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vacuum_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vertex_totals
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_geometry
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_deviation_pair
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_carried_pointwise
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_arc_group_tensor_pair
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_totals_stopping
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

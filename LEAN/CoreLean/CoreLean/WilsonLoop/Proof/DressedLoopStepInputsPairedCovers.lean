@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.PairedCovers
+import CoreLean.WilsonLoop.Proof.WeightedCoverComparison
 
 /-!
 # Successive covers and the common limit of the weights — [WL] `prop:torus-consistency`(ii)
@@ -16,13 +17,15 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 reference gases along successive covers, which `StepReferenceGases.lineCoefficient_spec`,
 `StepReferenceGases.cornerCoefficient_spec` and, on a fixed square,
 `TorusGasSequence.Controlled.exists_tendsto_of_eventually_eq` take as a hypothesis, and the
-independence of the limit weights from the covers. The root bounds, the bounds on the pairs, the
-costs of the clusters which are not compared and the comparison on common covers are hypotheses of
-these results.
+independence of the limit weights from the covers. In `controlled_of_weighted_readings` the
+ordinary root bound and the comparison follow from a single weighted polymer estimate. The
+readings, the common majorant, its weighted bounds and the cost outside the comparison are
+assumed there. Independence requires the comparison on common covers.
 
 Cited by `dressedLoopStepInputs_groups`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_paired_covers : True := by
   have _ := @TorusGasSequence.controlled_of_pair_bounds.{0, 0, 0}
+  have _ := @TorusGasSequence.controlled_of_weighted_readings.{0, 0, 0, 0, 0}
   have _ := @TorusGasSequence.TorusConsistent.limitWeight_eq_of_common_covers.{0, 0, 0, 0, 0, 0}
   trivial
 

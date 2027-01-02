@@ -1,6 +1,6 @@
 module
 
-import CoreLean.WilsonLoop.Proof.ShortArcHull
+import CoreLean.WilsonLoop.Proof.ShortArcPlaces
 
 /-!
 # Arcs and gaps inside a short arc — [WL] `lem:locality`(i)
@@ -30,7 +30,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_short_arc_hull : True := by
   have _ := @CyclicArc.positions_move
   have _ := @CyclicArc.hull_image_movePos
   have _ := @CyclicArc.hullArcs_image_movePos
+  have _ := @CyclicArc.shorterGap_move
   have _ := @CyclicArc.addedGaps_move
+  -- The same for the places of two ensembles.
+  have _ := @CyclicArc.loopHull_move.{0, 0}
+  have _ := @CyclicArc.loopHullChoices_image_mk.{0}
+  have _ := @CyclicArc.loopHullChoices_move.{0, 0}
+  have _ := @CyclicArc.arcGap_move.{0, 0}
+  have _ := @CyclicArc.arcGapChoices_move.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

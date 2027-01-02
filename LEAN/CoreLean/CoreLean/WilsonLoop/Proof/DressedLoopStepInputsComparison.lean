@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.AlignedBoundaryReading
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.BackwardCoupling
 import CoreLean.WilsonLoop.Proof.BirthComparison
@@ -7,13 +8,16 @@ import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
 import CoreLean.WilsonLoop.Proof.BranchPropagation
 import CoreLean.WilsonLoop.Proof.BackwardCouplingFlow
+import CoreLean.WilsonLoop.Core.BoundaryMoveChain
 import CoreLean.WilsonLoop.Proof.ChangedMember
 import CoreLean.WilsonLoop.Proof.CollectionVolume
+import CoreLean.WilsonLoop.Proof.CutFieldExtension
 import CoreLean.WilsonLoop.Proof.CutVariationDecay
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCutCurvature
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
 import CoreLean.WilsonLoop.Proof.PairMixedShells
@@ -24,7 +28,7 @@ import CoreLean.WilsonLoop.Proof.BoundaryFirstRate
 import CoreLean.WilsonLoop.Proof.BoundaryCellRate
 import CoreLean.WilsonLoop.Proof.BranchRadius
 import CoreLean.WilsonLoop.Proof.BoundarySecondSum
-import CoreLean.WilsonLoop.Proof.SecondPatchSum
+import CoreLean.WilsonLoop.Proof.SecondPatchLayers
 import CoreLean.WilsonLoop.Proof.EndpointMaximum
 import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 import CoreLean.WilsonLoop.Proof.FreshComparison
@@ -32,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryMatchingUnique
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
+import CoreLean.WilsonLoop.Proof.HistoryPhysicalWord
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
 import CoreLean.WilsonLoop.Proof.LinearBianchi
@@ -42,14 +47,19 @@ import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.ShiftedCollection
 import CoreLean.WilsonLoop.Proof.StoppedActionData
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
+import CoreLean.WilsonLoop.Proof.MatchedActionRate
+import CoreLean.WilsonLoop.Proof.StoppedComparison
 import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 import CoreLean.WilsonLoop.Proof.StoppedBoundaryVolume
 import CoreLean.WilsonLoop.Proof.StoppedConstantCoupling
+import CoreLean.WilsonLoop.Proof.StepNumberPair
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedDensityRate
 import CoreLean.WilsonLoop.Proof.StoppedLayerAction
 import CoreLean.WilsonLoop.Proof.StoppedLayers
 import CoreLean.WilsonLoop.Proof.StoppedFirstSum
+import CoreLean.WilsonLoop.Proof.StoppedRunAction
+import CoreLean.WilsonLoop.Proof.StoppedPairEstimate
 import CoreLean.WilsonLoop.Proof.StoppedWordSwap
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
@@ -131,6 +141,7 @@ theorem twoRunInputs_comparison_weights : True := by
   -- the cell count, given the vanishing first derivative and the size of the centred arguments.
   have _ := @norm_le_mul_sq_of_fderiv_eq_zero.{0, 0}
   have _ := @ComparisonScales.eventually_sum_patch_second_le
+  have _ := @ComparisonScales.eventually_sum_patch_second_le_of_layer.{0}
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate
@@ -199,16 +210,29 @@ Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
   -- Supplement `eq:frame-axial`, `eq:outer-two`, `eq:frame-error`: the bond variable of a boundary
   -- field at a step, at an operation and inside a component, its discrepancy between the runs at
-  -- real arguments, and the sum along a branch. The bound of `‖κ_A s - s̄ κ_B‖` by the discrepancy
-  -- of the averages is assumed here (expected from Core `eq:argument-gauge`).
+  -- real arguments, and the sum along a branch.
   have _ := @boundaryBond_boundaryTransport
   have _ := @boundaryBond_boundaryValue
   have _ := @boundaryBond_Ad_eq_opTwist
+  have _ := @KeptChange.IsSmall.boundaryBond_field_one
+  -- Core `lem:boundary-covariance` for the restart inside a component, after `eq:data-error`.
+  have _ := @boundaryBond_Ad_boundaryValue_one
   have _ := @opTwist_eq.{0}
   have _ := @norm_step_twist_sub.{0}
   have _ := @norm_opTwist_sub_le.{0}
   have _ := @norm_restart_twist_sub_le.{0}
+  -- The same bounds for unitary matrices, which are the moves in `norm_sub_Ad_le_add_sum`.
+  have _ := @norm_step_twist_sub_of_isU
+  have _ := @norm_opTwist_sub_le_of_isU
+  have _ := @norm_restart_twist_sub_le_of_isU
   have _ := @norm_sub_Ad_le_add_sum
+  -- The bound of `‖κ_A s - s̄ κ_B‖` by the discrepancy of the averages on a block, for the
+  -- transports of Core `eq:argument-gauge`, and the two estimates at an operation with it. The
+  -- chart of the mean transports is assumed here for both runs.
+  have _ := @RelativeAverage.norm_trans_mul_sub_le
+  have _ := @RetainedGauge.isU_blockTransport
+  have _ := @norm_opTwist_sub_le_of_blockTransport
+  have _ := @norm_anchor_sub_le_of_blockTransport
   -- The estimates for unitary elements apply to the gauge group, also after an operation.
   have _ := @GaugeGroup.coe_toUnitary
   have _ := @map_opTwist.{0, 0}
@@ -236,13 +260,18 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.couplingDefect_eq_zero
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.inv_coupling_sq_eq_invSq
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.stopped_action_data
+  -- Supplement `prop:two-run-stopping`: the young pair has empty regions at `l` and
+  -- `l + 1`, so each representative's action reduces at the corresponding order.
+  have _ := @StoppingTerms.Matching.PreservesHistory.empty_before_youngDepth
+  have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.lateAction_eq
   -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
   -- including at the extra order of run B, given the logarithmic depth bound.
   have _ := @ComparisonScales.eventually_rDomains_eq_empty.{0}
   -- The action of the matched term of run B uses the same volume of run A
   -- in Supplement `eq:stopped-density`.
   have _ := @StoppingTerms.Matching.norm_action_apply_le
-  -- Relic volumes at their marks and twice-enlarged regions in `prop:two-run-stopping`.
+  -- Whole relic regions and two layers around the cubes of Zᵢ in `prop:two-run-stopping`.
+  have _ := @Label.ConfinedRelics.inner_r_Z
   have _ := @StoppingTerms.ComponentHistory.boundary_volume_le
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
@@ -251,10 +280,20 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @TermAction.mem_rDomains_succ_iff.{0, 0}
   have _ := @StoppingTerms.Matching.sum_rDomains_succ_sub.{0, 0, 0}
   -- The constants of Supplement `prop:two-run-stopping`: the cost `(ĝ_j² + ε_j²) |δ_j| ≤ C w` per
-  -- position, and the normalisations of the gauge fixing summed over the late orders.
+  -- position, the change of the constant of a bond in the step numbers and the box constants, and
+  -- the normalisations of the gauge fixing summed over the late orders.
+  have _ := @abs_haarBondConstant_sub_le
   have _ := @IsCouplingSlope.exists_sum_log_gaugeNormalisation_le
   have _ := @ComparisonScales.exists_eventually_sq_add_sq_mul_abs_le
   have _ := @ComparisonScales.exists_eventually_sum_log_gaugeNormalisation_le
+  -- Supplement `prop:two-run-stopping` at common regions and thresholds. Sum the step
+  -- numbers on the selected cubes and count only bonds off the tree in the box.
+  have _ := @abs_sum_stepConstantAt_sub_le
+  have _ := @ComparisonScales.exists_eventually_sum_stepConstantAt_le
+  have _ := @Label.abs_boxGaussianLog_sub_le
+  -- With the shift of [WL] `lem:shared-parameters`, read run B in its own cube system.
+  have _ := @ComparisonScales.exists_eventually_sum_stepConstantAt_le_of_shift
+  have _ := @Label.AgreeShifted.abs_boxGaussianLog_sub_le
   -- Match the collection orders and contracted domains in Supplement
   -- `prop:two-run-density-step` and `eq:stopped-density` given the shared radii.
   have _ := @CubeSystem.IsShift.collectScale_succ
@@ -271,6 +310,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ComparisonScales.eventually_forall_propagation_le_exp_of_triangular
   have _ := @ComparisonScales.eventually_exp_mul_exponent_le_rpow
   have _ := @le_mul_one_add_pow_of_triangular
+  have _ := @triangular_conditional
   -- The derivative in the unit of the old layer and its extension by zero through the cut in
   -- Supplement `eq:cut-variation`, given the bounds with the decay over the layers.
   have _ := @Real.exp_neg_mul_sub_two_le_rpow
@@ -278,13 +318,24 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Scales.rpow_spacing_mul_norm_indicator_sub_le.{0, 0}
   -- The pairs farther apart than a quarter of the larger spacing, away from the cut.
   have _ := @norm_sub_le_rpow_of_local.{0, 0}
+  have _ := @holderWith_of_local_norm_sub_le.{0, 0}
+  -- The field in the same unit, and the covariant difference of its extension by zero through the
+  -- cut for a transported pair, given the bounds on the layers and the zero strip at the cut.
+  have _ := @Scales.spacing_mul_norm_le_of_layer_decay.{0}
+  have _ := @Scales.norm_Dfw_indicator_sub_Ad_le
+  -- Divide each run by its own trivial-term constant before comparing the pair
+  -- in `thm:lf-comparison` and `sec:cauchy-proof`.
+  have _ := @StoppingTerms.WeightedPushforward.smulMeasure
+  have _ := @StoppingTerms.PairPresentation.ofWeightedPushforward
   -- The excesses of `eq:three-piece` and the comparison on the common support.
-  have _ := @StoppingTerms.PairPresentation.ofMapWeighted
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
   have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
   have _ := @StoppingTerms.PairPresentation.lf_comparison_of_exponents
   have _ := @StoppingTerms.PairPresentation.estimate_of_exponents
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_mixed_tests
+  -- On a presented young pair in `sec:cauchy-proof`, combine the assumed layer and word
+  -- bounds of `prop:two-run-stopping` and `prop:dressed-loops-two-runs` with `eq:constant-swap`.
+  have _ := @ComparisonScales.eventually_pair_estimate_of_layers_constSwap
   -- Each excess of the trivial pair uses the sharp bound of its own run.
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_majorants
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_softProduct.{0}
@@ -297,12 +348,21 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Density.norm_historyNumerator_le_of_summed
   have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed
   have _ := @ParameterConstants.TubeSetting.termNumerator_historyStoppingTerms_eq_integral_of_summed
+  -- Condition on the physical variables of `def:matched-terms`(ii) in each run.
+  -- The image density for `eq:three-piece` is assumed here.
+  have _ := open ParameterConstants in
+    @TubeSetting.exists_weightedPushforward_historyStoppingTerms_of_observables
   -- The sums of a summed endpoint family over the terms with one history.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
   -- Integrate the bound of the same summed loop for each history in `lem:old-component`.
   have _ := open ParameterConstants in
     @ChainRunSetting.IsSummedEndpointFamily.numeratorBoundWith_historyStoppingTerms
+  -- The two cases of `lem:term-bound` use only the core clauses of `def:dressed-loop`.
+  have _ := @DressedLoopForm.IsDressedCore.summable_and_tsum_not_isCross_le.{0}
+  have _ := @DressedLoopForm.IsDressedCore.norm_familySum_le_of_noLargeFields.{0}
+  have _ := @DressedLoopForm.IsDressedCore.summable_and_tsum_regular_le_ordinary.{0}
+  have _ := @DressedLoopForm.IsDressedCore.norm_value_le_of_tsum_regularWeight_le.{0}
   -- The insertion total in `eq:term-bound` and the uniform estimates at the stopping step.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.norm_div_le_insertionTotal
   have _ := @ParameterConstants.ChainRunSetting.exists_norm_div_le_at_stopping
@@ -321,24 +381,40 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   have _ := @StoppingTerms.Matching.PreservesHistory.youngPairEstimateWith_of_marked
   have _ := @StoppingTerms.trivialPairEstimate_of_rates
+  -- In [WL] `sec:cauchy-proof` use one rate for the trivial pair and all other young
+  -- pairs of the rescaled runs, given the comparisons and the joint geometric bound.
+  have _ := @StoppingTerms.Matching.HasStoppedComparison.estimates
   have _ := @ZeroCouplingSetting.WLConstruction.trivialPairEstimate_historyTerms_iff
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_of_exists_matching
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_iff_exists_matching
   -- Supplement `eq:boundary-radius`: the boundary fields stay in a third of their balls along a
   -- branch, given that each map sends its ball to the next and is small at zero, and a change of
-  -- these arguments by a fraction `D` of the radii costs `8 M D`.
+  -- these arguments by at most `4 D` times the radii costs `8 M D`.
   have _ := @Complex.norm_le_third_of_chain.{0}
   have _ := @Complex.norm_sub_le_eight_mul.{0, 0, 0}
+  -- The same third of the ball for the transports of Core `lem:boundary-transport` along steps.
+  have _ := @MoveConst.norm_le_third_of_steps
+  -- Supplement `eq:boundary-radius` at a real paired reading, from `eq:frame-axial`: the cost of
+  -- replacing the boundary fields of run A by the aligned fields of run B, given the aligned
+  -- discrepancies, or those of the bond variables, of the averages and of the rotations.
+  have _ := @norm_sub_le_of_aligned_boundary.{0, 0, 0}
+  have _ := @norm_sub_le_of_aligned_boundary_bonds.{0, 0, 0}
   -- The equation `dF = O(η²)` in the proof of Supplement `eq:cut-holder`, given the bounds on the
   -- plaquettes and on the bonds in the gauge of coordinate paths, and the second-order expansions.
   have _ := @GField.norm_curv_exteriorDiff_le
   have _ := @List.norm_sum_sub_one_le_of_prod_eq_one.{0}
+  -- That gauge, the equation of the current in it, and the flat Hölder estimate.
+  have _ := @twoRunInputs_cut_curvature
   -- Supplement `eq:joint-mass`, `eq:attached-distance`: the larger product, the sum with one
   -- changed member and the distances of the tensors over the compatible families.
   have _ := @Finset.sum_max_prod_le.{0}
   have _ := @Finset.sum_sum_mul_prod_erase_le_mul_sum.{0, 0}
   have _ := @Finset.sum_norm_prod_sub_prod_le_of_max.{0, 0}
   have _ := @sum_pairedDist_multilinear_le.{0, 0, 0, 0, 0}
+  -- The action term of Supplement `eq:stopped-density` for a matched term at the running
+  -- couplings, given the comparison `eq:affine-two-runs` of the coefficients and the difference of
+  -- the actions.
+  have _ := @ComparisonScales.exists_eventually_abs_matched_action_sub_le_of_flowCoeff
   trivial
 
 end CoreLean.WilsonLoop

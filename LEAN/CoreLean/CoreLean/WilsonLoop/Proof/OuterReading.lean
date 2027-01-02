@@ -20,14 +20,16 @@ the run. Thus the term carrying this reading is the history term itself
 
 At step `j → j + 1`, `RunData.outerReading` stores the outer coordinate `A'_j` of that step
 at index `j + 1` in `ScaleForms`, on bonds of length `L ^ j`. After the operation we cut the
-reading using the new label. On `𝓑_j`, [WL] `eq:slot-values` evaluates `σ_j` at the current
+reading using the new label. Bonds meeting a relic of order `j + 1` are excluded at that
+index since their outer variables are pending (Core `thm:r-operation`(v)).
+On `𝓑_j`, [WL] `eq:slot-values` evaluates `σ_j` at the current
 background using `A'_j`, the boundary field `h_j` and the factor `θ_b`. The reading carries
 neither `h_j` nor `θ_b` and does not compute this slot value.
 
 ## References
 
 * [WL] `def:dressed-loop`, `sec:collar-groups`, `sec:old-regions`, `eq:slot-values`.
-* Core `def:step-operation`, `lem:step-term`, `def:r-operation`.
+* Core `def:label`, `def:step-operation`, `lem:step-term`, `def:r-operation`, `thm:r-operation`(v).
 -/
 
 @[expose] public section
@@ -106,13 +108,22 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : �
   (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (hG : G.LieInput)
   (κ₀ : ℂ) (n : ℕ) (hn : n ≤ Z.k)
 
-/-- The copy used to evaluate [WL] `sec:collar-groups` with the reading from order zero. -/
+/-- The outer fields of [WL] `sec:collar-groups` read from the history. -/
+def outerReading (i : (Z.density n hn).Index) :
+    ((Z.density n hn).term i).Field → ScaleForms N Z.setting.cubeSystem.size :=
+  (Z.runData.outerReading (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
+    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn).1 i
+
+/-- Measurability of the outer fields used in Supplement `prop:ensemble-operation`(ii). -/
+theorem measurable_outerReading (i : (Z.density n hn).Index) :
+    Measurable (Z.outerReading n hn i) :=
+  (Z.runData.outerReading (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
+    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn).2 i
+
+/-- Evaluate [WL] `def:dressed-loop` on the original field space with the fluctuation
+coordinate set to the outer fields. -/
 def readingTerm (i : (Z.density n hn).Index) : CoreTerm Z.setting.cubeSystem G n :=
-  ((Z.density n hn).term i).withFluct
-    ((Z.runData.outerReading (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
-      (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn).1 i)
-    ((Z.runData.outerReading (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
-      (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn).2 i)
+  ((Z.density n hn).term i).withFluct (Z.outerReading n hn i) (Z.measurable_outerReading n hn i)
 
 /-- Reading from zero in [WL] `def:construction` recovers the term itself. -/
 theorem readingTerm_eq (i : (Z.density n hn).Index) :

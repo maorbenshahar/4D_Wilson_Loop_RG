@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupNetwork
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlowData
 public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 
 /-!
@@ -21,7 +23,8 @@ densities, `CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`
 The results on the chain at a pair and on the components are in a second list,
 `CoreLean.WilsonLoop.componentAttachments` (`Proof/ComponentAttachments.lean`), which this one
 cites.  It also cites the proved results of [WL] at the stopping step which the current route
-does not use, `CoreLean.WilsonLoop.stoppingAttachments` (`Proof/StoppingAttachments.lean`).
+does not use, `CoreLean.WilsonLoop.stoppingAttachments` (`Proof/StoppingAttachments.lean`),
+and the network diameter estimate for the corner coefficient in [WL] `lem:coefficients`(ii).
 
 A result leaves the list when a cited result or a stated step uses it.  The theorem itself says
 nothing.
@@ -55,6 +58,7 @@ theorem coreAttachments : True := by
   -- and the proofs of the estimates use the identities: the coupling flow, the flow from the bare
   -- coupling, the recovery.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
+  have _ := ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_flow_data
   have _ := @RGConstruction.IsWLConstruction.couplingFlow
   have _ := @RGConstruction.IsWLConstruction.exists_eq_rgConstruction
   have _ := @RGConstruction.IsWLConstruction.invSq_zero_mem_flowSolutions
@@ -77,8 +81,9 @@ theorem coreAttachments : True := by
   -- the layer condition is the one the constants of the densities need of a setting
   have _ := @ZeroCouplingSetting.LayerCondition.exists_eMc
   -- the step factors are the recovered ones on every loop of the ensembles of thm:main: these
-  -- loops are loops of the chain (def:stopping-index, lem:tube-cubes(ii))
-  have _ := @RGConstruction.IsWLConstruction.isChainLoopAt
+  -- loops are loops of the chain at a level (def:loop-ensemble, def:stopping-index,
+  -- lem:tube-cubes(ii))
+  have _ := @RGConstruction.IsWLConstruction.isLevelChainLoopAt
   -- the coefficient `β^c` of the second family (ledger #2114): [WL] `eq:beta-definition` defines it
   -- as the limit of `β(𝐄^{(k+1)}_{c,m})` (`RegularFamily.torusMoment`) of the second family of the
   -- step (`CubeSystem.secondFamily`, Core `eq:collected-step`), whose collected part is the
@@ -593,6 +598,9 @@ theorem coreAttachments : True := by
   have _ := componentAttachments
   -- the results of [WL] at the stopping step off the current route
   have _ := stoppingAttachments
+  -- [WL] `eq:network-diameter` for the costs in `TorusGasSequence.nonempty_rootMatch_limitGas`
+  have _ :=
+    @ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_step_group_network
   trivial
 
 end CoreLean.WilsonLoop

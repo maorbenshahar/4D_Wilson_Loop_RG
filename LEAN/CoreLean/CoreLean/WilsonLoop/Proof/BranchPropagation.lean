@@ -16,8 +16,8 @@ The total cost `exp (O((1 + H) (1 + N_*) log K)) = e^{o(K)}` is absorbed by the 
 
 * `add_sum_le_one_add_pow_mul_of_triangular`, `le_mul_one_add_pow_of_triangular`: the chain of
   estimates inside one move, each in terms of the preceding ones.
-* `ComparisonScales.eventually_mul_intervalLength_mul_log_rpow_le`:
-  `D (1 + H) (1 + log (K + 2))^p ≤ c K` for large `K`.
+* `triangular_conditional`: the same chain when each estimate needs the preceding errors in their
+  charts.
 * `ComparisonScales.eventually_forall_propagation_le_exp`: the propagation through all moves.
 * `ComparisonScales.eventually_rpow_neg_index_le_exp`: the geometric rate at the least index read.
 * `ComparisonScales.eventually_forall_propagation_le_exp_of_triangular`: the three combined.
@@ -69,38 +69,26 @@ theorem le_mul_one_add_pow_of_triangular {n : ℕ} {y : ℕ → ℝ} {A e : ℝ}
   exact (h i hi).trans
     (mul_le_mul_of_nonneg_left (add_sum_le_one_add_pow_mul_of_triangular hA h i hi.le) hA)
 
+/-- **Smallness inside one move** (Supplement `sec:composition-comparisons`): if the bound of each
+`y_i` needs the preceding errors `y_j`, `j < i`, in a chart of radius `ρ`, and `A (1 + A)^n e ≤ ρ`,
+then the bounds hold without this condition. This gives the hypothesis on the intermediate errors in
+`ComparisonScales.eventually_forall_propagation_le_exp_of_triangular`. -/
+theorem triangular_conditional {n : ℕ} {y : ℕ → ℝ} {A e ρ : ℝ} (hA : 0 ≤ A) (he : 0 ≤ e)
+    (hρ : A * (1 + A) ^ n * e ≤ ρ)
+    (h : ∀ i < n, (∀ j < i, y j ≤ ρ) → y i ≤ A * (e + ∑ j ∈ range i, y j)) :
+    ∀ i < n, y i ≤ A * (e + ∑ j ∈ range i, y j) := by
+  intro i
+  induction i using Nat.strong_induction_on with
+  | ind i ih =>
+    refine fun hi ↦ h i hi fun j hj ↦ ?_
+    have hj' := le_mul_one_add_pow_of_triangular hA (fun k hk ↦ ih k hk (hk.trans hi)) j hj
+    refine (hj'.trans ?_).trans hρ
+    gcongr
+    exacts [le_add_of_nonneg_right hA, (hj.trans hi).le]
+
 namespace ComparisonScales
 
 variable (S : ComparisonScales)
-
-/-- The logarithmic cost `O((1 + H) (1 + N_*) log K) = o(K)` of Supplement
-`sec:composition-comparisons`, for any fixed power of the logarithm. -/
-theorem eventually_mul_intervalLength_mul_log_rpow_le {c : ℝ} (hc : 0 < c) (D p : ℝ) :
-    ∀ᶠ K : ℕ in atTop,
-      D * (1 + S.intervalLength K) * (1 + Real.log (K + 2)) ^ p ≤ c * K := by
-  set ε := (1 - S.α) / 2 with hε_def
-  have hε : 0 < ε := half_pos (sub_pos.mpr S.α_lt_one)
-  obtain ⟨A, hA⟩ := exists_one_add_log_rpow_le p hε
-  have hpow := (tendsto_rpow_atTop hε).comp tendsto_natCast_atTop_atTop
-  filter_upwards [hpow.eventually_ge_atTop (2 * |D| * A / c), eventually_ge_atTop 1] with K hK hK₁
-  have hK₁' : (1 : ℝ) ≤ K := by exact_mod_cast hK₁
-  have hK₀ := one_pos.trans_le hK₁'
-  have hlog : 0 ≤ Real.log ((K : ℝ) + 2) := Real.log_nonneg (by linarith)
-  have hH : 1 + (S.intervalLength K : ℝ) ≤ 2 * (K : ℝ) ^ S.α := by
-    linarith [S.intervalLength_le K, Real.one_le_rpow hK₁' S.α_pos.le]
-  rw [Function.comp_apply, div_le_iff₀ hc] at hK
-  -- One factor K^ε absorbs the logarithm, the other the constant.
-  calc D * (1 + S.intervalLength K) * (1 + Real.log (K + 2)) ^ p
-      ≤ |D| * (2 * (K : ℝ) ^ S.α) * (A * (K : ℝ) ^ ε) := by
-        gcongr
-        exacts [le_abs_self D, hA K hK₁']
-    _ = 2 * |D| * A * ((K : ℝ) ^ S.α * (K : ℝ) ^ ε) := by ring
-    _ ≤ (K : ℝ) ^ ε * c * ((K : ℝ) ^ S.α * (K : ℝ) ^ ε) := by gcongr
-    _ = c * (K : ℝ) ^ (ε + S.α + ε) := by
-        rw [Real.rpow_add hK₀, Real.rpow_add hK₀]
-        ring
-    _ = c * K := by
-        rw [show ε + S.α + ε = 1 by rw [hε_def]; ring, Real.rpow_one]
 
 /-- A bound `m ≤ B (1 + H) (1 + log (K + 2))` on a number of moves forces `B ≥ 0`. -/
 private theorem nonneg_of_count_le {S : ComparisonScales} {K m : ℕ} {B : ℝ}
@@ -204,7 +192,12 @@ has `n` intermediate errors `y_{k,i}` (in the source `b₃, Δ₃, b₂, Δ₂, 
 by all of them. Then for all large `K`, uniformly in the history, `x_k ≤ e^{-(a log L / 8) K}` at
 every prefix. The bounds inside a move, for the number of moves and for `l` are assumed here
 (expected from `eq:block-step`, `eq:cut-equal`, `eq:cut-projected`, `eq:data-error` and the choice
-of the retained interval). -/
+of the retained interval).
+
+The source bounds an intermediate error only while the preceding ones of the same move lie in their
+charts. That smallness follows from `triangular_conditional`, with `A = (K + 2)^{B₀}`,
+`e = x_k + L^{-a l}` and charts of radius `ρ = (K + 2)^{-r}`, if `B` is large enough in terms of
+`B₀`, `r` and `n`, for large `K`. -/
 theorem eventually_forall_propagation_le_exp_of_triangular {L a : ℝ} (hL : 1 < L) (ha : 0 < a)
     (B : ℝ) (n : ℕ) :
     ∀ᶠ K : ℕ in atTop, ∀ {m l : ℕ} {x : ℕ → ℝ} {y : ℕ → ℕ → ℝ},

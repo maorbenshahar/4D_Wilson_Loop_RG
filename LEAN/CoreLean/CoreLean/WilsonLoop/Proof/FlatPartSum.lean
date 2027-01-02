@@ -51,8 +51,8 @@ theorem norm_tsum_sub_sum_Ico_le {E : Type*} [NormedAddCommGroup E] [CompleteSpa
 private theorem norm_sum_range_sub_sum_le {E : Type*} [SeminormedAddCommGroup E]
     {f g : ℕ → E} {n : ℕ} {δ : ℝ} (h : ∀ b < n, ‖f b - g b‖ ≤ δ) :
     ‖∑ b ∈ range n, f b - ∑ b ∈ range n, g b‖ ≤ n * δ := by
-  rw [← sum_sub_distrib]
-  simpa using norm_sum_le_of_le (range n) (fun b hb ↦ h b (mem_range.mp hb))
+  simpa [dist_eq_norm] using dist_sum_sum_le_of_le (range n)
+    (fun b hb ↦ (dist_eq_norm (f b) (g b)).trans_le (h b (mem_range.mp hb)))
 
 /-- [WL] `eq:corner-tail-sum` with errors on each of the two rays of the window. -/
 private theorem norm_sum_rays_sub_tsum_le {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]

@@ -18,9 +18,6 @@ cluster and its lift with `R = e^{ι/(16M)}`, then sum the positive gas at a roo
 the pairs of activities and the correspondence of the incompatibility graphs
 (`lem:locality`(i)) require separate proofs. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_cluster_pairs : True := by
-  -- Restrict the correspondence to the polymers of a cluster in [WL] `lem:locality`(i).
-  have _ := @HardCoreGas.IsPartnerOn.mono.{0, 0}
-  have _ := @HardCoreGas.IsPartnerOn.clusterWeight_map.{0, 0}
   have _ := @HardCoreGas.pairNorm_clusterWeight_map_le.{0, 0}
   trivial
 

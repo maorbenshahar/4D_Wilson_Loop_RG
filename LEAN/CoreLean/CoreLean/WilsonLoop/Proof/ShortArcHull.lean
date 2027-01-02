@@ -31,15 +31,19 @@ Here `a` is an arc of fewer than half of the positions.
   two disjoint pieces of `a` is the one inside `a`, and it is the only choice.
 * `CyclicArc.loopHull_image_place`: the arc of a set of places on one of several sequences.
 * `CyclicArc.hull_image_movePos`, `CyclicArc.hullArcs_image_movePos`,
-  `CyclicArc.addedGaps_move`: **the choices on two sequences correspond** under the offset map
-  between two arcs of one length, both less than half of their sequences.
+  `CyclicArc.shorterGap_move`, `CyclicArc.addedGaps_move`: **the arcs, the gaps and their choices on
+  two sequences correspond** under the offset map between two arcs of one length, both less than
+  half of their sequences.
 
 ## Implementation notes
 
 * The sets `X`, `X'` of the crossing bonds, which decide between arcs of one length, are arbitrary
   and unrelated on the two sequences: inside a short arc there are no ties.
-* The bound `2 * a.len < P` is needed for the uniqueness: in a sequence of `4` positions, two
-  opposite positions of an arc of length `3` have two shortest arcs around them.
+* Some bound on the length of `a` is needed for the uniqueness: in a sequence of `4` positions, two
+  opposite positions of an arc of length `3` have two shortest arcs around them.  We take the
+  source's, fewer than half of the positions; for the shortest arc `2 * a.len < P + 2` suffices.
+* The last rule of `def:groups-of-step`, which fills the gaps between the occupied positions of a
+  class and merges until this is stable, is not treated.
 * The comparison of the clusters of two loops, the full statement of `lem:locality`(i), is not part
   of this file.
 
@@ -62,12 +66,7 @@ variable {P P' : ℕ}
 
 /-! ### Offsets in an arc -/
 
-/-- Two arcs with the same start and the same length are equal. -/
-theorem eq_of_start_eq_of_len_eq {a b : CyclicArc P} (hs : a.start = b.start)
-    (hl : a.len = b.len) : a = b := by
-  cases a
-  cases b
-  simp_all
+@[deprecated (since := "2027-01-01")] alias eq_of_start_eq_of_len_eq := CyclicArc.ext
 
 /-- The forward distance from the offset `i` to a later offset `j`. -/
 theorem val_pos_sub_pos (a : CyclicArc P) {i j : ℕ} (hij : i ≤ j) (hj : j < P) :
@@ -98,11 +97,28 @@ theorem exists_start_eq_pos_of_subset {a b : CyclicArc P} (ha : a.len < P) (hb :
   rw [pos_of_start_eq he.symm, Nat.add_sub_cancel' hi.le, pos_mem_positions_iff a ha] at hmem
   exact hmem.false
 
+/-- **Two disjoint nonempty arcs inside `a` are stretches of offsets of `a`, one before the
+other.** -/
+theorem exists_start_eq_pos_of_disjoint {a b c : CyclicArc P} (ha : a.len < P)
+    (hb : b.positions ⊆ a.positions) (hc : c.positions ⊆ a.positions) (hb₀ : 0 < b.len)
+    (hc₀ : 0 < c.len) (hbc : Disjoint b.positions c.positions) :
+    ∃ i j, b.start = a.pos i ∧ c.start = a.pos j ∧ i + b.len ≤ a.len ∧ j + c.len ≤ a.len ∧
+      (i + b.len ≤ j ∨ j + c.len ≤ i) := by
+  obtain ⟨i, hbi, hi⟩ := exists_start_eq_pos_of_subset ha hb₀ hb
+  obtain ⟨j, hcj, hj⟩ := exists_start_eq_pos_of_subset ha hc₀ hc
+  refine ⟨i, j, hbi, hcj, hi, hj, ?_⟩
+  by_contra! h
+  -- otherwise the position at the larger of the two offsets is in both pieces
+  refine disjoint_left.1 hbc (pos_mem_positions (show max i j - i < b.len by omega)) ?_
+  rw [pos_of_start_eq hbi, show i + (max i j - i) = j + (max i j - j) by omega,
+    ← pos_of_start_eq hcj]
+  exact pos_mem_positions (by omega)
+
 /-! ### The shortest arc around positions of a short arc -/
 
 /-- **An arc no longer than the short arc `a`, which contains a set of positions of `a` and begins
 and ends in it, runs from the first to the last of them** ([WL] `lem:locality`(i), proof). -/
-theorem eq_of_isShortest {a b : CyclicArc P} (ha : 2 * a.len < P) {I : Finset ℕ}
+theorem start_eq_and_len_eq_of_len_le {a b : CyclicArc P} (ha : 2 * a.len < P) {I : Finset ℕ}
     (hI : I ⊆ range a.len) (hne : I.Nonempty) (hsub : I.image a.pos ⊆ b.positions)
     (hlen : b.len ≤ a.len) (h₀ : b.start ∈ I.image a.pos)
     (h₁ : b.pos (b.len - 1) ∈ I.image a.pos) :
@@ -130,6 +146,8 @@ theorem eq_of_isShortest {a b : CyclicArc P} (ha : 2 * a.len < P) {I : Finset �
   rw [pos_of_start_eq he.symm, pos_inj a (by omega) (by omega)] at hje
   omega
 
+@[deprecated (since := "2027-01-01")] alias eq_of_isShortest := start_eq_and_len_eq_of_len_le
+
 section Hull
 
 variable [NeZero P]
@@ -145,7 +163,7 @@ theorem hull_image_pos {a : CyclicArc P} (ha : 2 * a.len < P) {I : Finset ℕ}
     (hI : I ⊆ range a.len) (hne : I.Nonempty) :
     (hull (I.image a.pos)).start = a.pos (I.min' hne) ∧
       (hull (I.image a.pos)).len = I.max' hne - I.min' hne + 1 :=
-  eq_of_isShortest ha hI hne (subset_positions_hull _) (len_hull_image_pos_le hI)
+  start_eq_and_len_eq_of_len_le ha hI hne (subset_positions_hull _) (len_hull_image_pos_le hI)
     (start_hull_mem (hne.image _)) (pos_pred_len_hull_mem (hne.image _))
 
 /-- **Inside a short arc the shortest arc around a set is unique** ([WL] `lem:locality`(i), proof):
@@ -156,12 +174,30 @@ theorem hullArcs_image_pos (X : Finset (Fin P)) {a : CyclicArc P} (ha : 2 * a.le
   refine eq_singleton_iff_nonempty_unique_mem.2
     ⟨hullArcs_nonempty (hne.image _), fun b hb ↦ ?_⟩
   have h := hull_image_pos ha hI hne
-  have h' := eq_of_isShortest ha hI hne (subset_positions_of_mem_hullArcs hb)
+  have h' := start_eq_and_len_eq_of_len_le ha hI hne (subset_positions_of_mem_hullArcs hb)
     ((len_of_mem_hullArcs hb).trans_le (len_hull_image_pos_le hI)) (start_mem_of_mem_hullArcs hb)
     (pos_pred_len_mem_of_mem_hullArcs hb)
-  exact eq_of_start_eq_of_len_eq (h'.1.trans h.1.symm) (h'.2.trans h.2.symm)
+  exact CyclicArc.ext (h'.1.trans h.1.symm) (h'.2.trans h.2.symm)
 
 end Hull
+
+/-- **The arc of a set of places on one sequence `c`** is the shortest arc of `c` around its
+positions. -/
+theorem loopHull_image_mk {κ : Type*} {P : κ → ℕ} {c : κ} [NeZero (P c)] {S : Finset (Fin (P c))}
+    (hne : S.Nonempty) :
+    loopHull ((fun x ↦ (⟨c, x⟩ : Σ c, Fin (P c))) '' (S : Set (Fin (P c)))) = some ⟨c, hull S⟩ := by
+  classical
+  obtain ⟨x, hx⟩ := hne
+  obtain ⟨⟨c', b⟩, h⟩ := Option.isSome_iff_exists.1 <| isSome_loopHull_iff.2
+    ⟨c, ⟨x, Set.mem_image_of_mem (fun x ↦ (⟨c, x⟩ : Σ c, Fin (P c))) hx⟩,
+      Set.forall_mem_image.2 fun _ _ ↦ rfl⟩
+  obtain ⟨hf, _, -, hb⟩ := fst_eq_and_eq_hull_of_loopHull_eq_some h
+  obtain rfl : c = c' := hf ⟨c, x⟩ (Set.mem_image_of_mem _ hx)
+  dsimp only at hb
+  rw [h, hb]
+  congr 3
+  ext x
+  simp
 
 /-- **The arc of a set of places on one sequence `c`**, given by offsets in an arc, is the shortest
 arc of `c` around its positions. -/
@@ -169,18 +205,7 @@ theorem loopHull_image_place {κ : Type*} {P : κ → ℕ} [∀ c, NeZero (P c)]
     (a : CyclicArc (P c)) {I : Finset ℕ} (hne : I.Nonempty) :
     loopHull ((fun i ↦ (⟨c, a.pos i⟩ : Σ c, Fin (P c))) '' (I : Set ℕ)) =
       some ⟨c, hull (I.image a.pos)⟩ := by
-  classical
-  obtain ⟨i, hi⟩ := hne
-  obtain ⟨⟨c', b⟩, h⟩ := Option.isSome_iff_exists.1 <| isSome_loopHull_iff.2
-    ⟨c, ⟨a.pos i, Set.mem_image_of_mem (fun i ↦ (⟨c, a.pos i⟩ : Σ c, Fin (P c))) hi⟩,
-      Set.forall_mem_image.2 fun _ _ ↦ rfl⟩
-  obtain ⟨hf, _, -, hb⟩ := fst_eq_and_eq_hull_of_loopHull_eq_some h
-  obtain rfl : c = c' := hf ⟨c, a.pos i⟩ (Set.mem_image_of_mem _ hi)
-  dsimp only at hb
-  rw [h, hb]
-  congr 3
-  ext x
-  simp
+  rw [← loopHull_image_mk (hne.image _), coe_image, Set.image_image]
 
 /-! ### The gap between two pieces of a short arc -/
 
@@ -245,6 +270,21 @@ theorem movePos_pos {i : ℕ} (hi : i < P) : movePos a a' (a.pos i) = a'.pos i :
   rw [pos_zero, Nat.sub_zero] at h
   rw [movePos, h]
 
+/-- The start of the moved arc, for an arc which begins at an offset of `a`. -/
+theorem start_move_of_start_eq {b : CyclicArc P} {i : ℕ} (hb : b.start = a.pos i) (hi : i < P) :
+    (move a a' b).start = a'.pos i := by
+  rw [start_move, hb, movePos_pos hi]
+
+/-- The offset map is injective on the positions of `a`, if `a'` has at least the length of `a`. -/
+theorem injOn_movePos (hl : a.len ≤ a'.len) : Set.InjOn (movePos a a') a.positions := by
+  rintro _ hx _ hy h
+  obtain ⟨i, hi, rfl⟩ := mem_positions.1 hx
+  obtain ⟨j, hj, rfl⟩ := mem_positions.1 hy
+  have := a.len_le
+  have := a'.len_le
+  rw [movePos_pos (by omega), movePos_pos (by omega), pos_inj a' (by omega) (by omega)] at h
+  rw [h]
+
 theorem image_movePos_image_pos {I : Finset ℕ} (hI : I ⊆ range P) :
     (I.image a.pos).image (movePos a a') = I.image a'.pos := by
   rw [image_image]
@@ -255,11 +295,25 @@ an offset of `a` and does not run past the end of the sequence read from the sta
 theorem positions_move {b : CyclicArc P} {i : ℕ} (hb : b.start = a.pos i) (hi : i + b.len ≤ P)
     (hi' : i < P) (hb' : b.len ≤ P') :
     (move a a' b).positions = b.positions.image (movePos a a') := by
-  have hs : (move a a' b).start = a'.pos i := by rw [start_move, hb, movePos_pos hi']
+  have hs := start_move_of_start_eq (a' := a') hb hi'
   rw [positions, positions, len_move hb', image_image]
   refine image_congr fun k hk ↦ ?_
   have hk := mem_range.1 hk
   rw [Function.comp_apply, pos_of_start_eq hs, pos_of_start_eq hb, movePos_pos (by omega)]
+
+/-- **Two nonempty pieces of `a` are disjoint iff the moved pieces are.** -/
+theorem disjoint_positions_move_iff (ha : a.len < P) (hl : a.len ≤ a'.len) {b d : CyclicArc P}
+    (hb : b.positions ⊆ a.positions) (hd : d.positions ⊆ a.positions) (hb₀ : 0 < b.len)
+    (hd₀ : 0 < d.len) :
+    Disjoint (move a a' b).positions (move a a' d).positions ↔
+      Disjoint b.positions d.positions := by
+  have := a'.len_le
+  obtain ⟨i, hbi, hi⟩ := exists_start_eq_pos_of_subset ha hb₀ hb
+  obtain ⟨j, hdj, hj⟩ := exists_start_eq_pos_of_subset ha hd₀ hd
+  rw [positions_move hbi (by omega) (by omega) (by omega),
+    positions_move hdj (by omega) (by omega) (by omega), ← disjoint_coe, ← disjoint_coe,
+    coe_image, coe_image, Set.disjoint_iff_inter_eq_empty, Set.disjoint_iff_inter_eq_empty,
+    ← (injOn_movePos hl).image_inter (coe_subset.2 hb) (coe_subset.2 hd), Set.image_eq_empty]
 
 variable (ha : 2 * a.len < P) (ha' : 2 * a'.len < P') (hl : a.len = a'.len)
 include ha ha' hl
@@ -277,7 +331,7 @@ theorem hull_image_movePos [NeZero P] [NeZero P'] {S : Finset (Fin P)} (hS : S �
   obtain ⟨hs, hn⟩ := hull_image_pos ha hI hne
   obtain ⟨hs', hn'⟩ := hull_image_pos ha' (hl ▸ hI) hne
   have hle := len_hull_image_pos_le hI
-  refine eq_of_start_eq_of_len_eq ?_ ?_
+  ext1
   · rw [hs', start_move, hs, movePos_pos (by omega)]
   · rw [hn', len_move (by omega), hn]
 
@@ -294,6 +348,31 @@ theorem hullArcs_image_movePos [NeZero P] [NeZero P'] (X : Finset (Fin P)) (X' :
   rw [hullArcs_image_pos X ha hI hne, hullArcs_image_pos X' ha' (hl ▸ hI) hne, image_singleton,
     hmove]
 
+/-- The gaps inside correspond, for pieces at the offsets `i` and `j` of `a` in this order. -/
+theorem gapAfter_move_of_le {b c : CyclicArc P} {i j : ℕ} (hb : b.start = a.pos i)
+    (hc : c.start = a.pos j) (hij : i + b.len ≤ j) (hj : j + c.len ≤ a.len) (hc₀ : 0 < c.len) :
+    gapAfter (move a a' b) (move a a' c) = move a a' (gapAfter b c) := by
+  have hbl : (move a a' b).len = b.len := len_move (by omega)
+  have hcl : (move a a' c).len = c.len := len_move (by omega)
+  obtain ⟨-, hs, hn, -⟩ := shorterGap_eq_gapAfter ha hb hc hij hj hc₀
+  obtain ⟨-, hs', hn', -⟩ := shorterGap_eq_gapAfter ha'
+    (start_move_of_start_eq hb (by omega)) (start_move_of_start_eq hc (by omega))
+    (by omega) (by omega) (by omega)
+  ext1
+  · rw [hs', start_move_of_start_eq hs (by omega), hbl]
+  · rw [hn', hbl, len_move (by omega), hn]
+
+/-- The shorter gaps correspond, for pieces at the offsets `i` and `j` of `a` in this order. -/
+theorem shorterGap_move_of_le {b c : CyclicArc P} {i j : ℕ} (hb : b.start = a.pos i)
+    (hc : c.start = a.pos j) (hij : i + b.len ≤ j) (hj : j + c.len ≤ a.len) (hc₀ : 0 < c.len) :
+    shorterGap (move a a' b) (move a a' c) = move a a' (shorterGap b c) := by
+  have hbl : (move a a' b).len = b.len := len_move (by omega)
+  have hcl : (move a a' c).len = c.len := len_move (by omega)
+  rw [(shorterGap_eq_gapAfter ha hb hc hij hj hc₀).1,
+    (shorterGap_eq_gapAfter ha' (start_move_of_start_eq hb (by omega))
+      (start_move_of_start_eq hc (by omega)) (by omega) (by omega) (by omega)).1,
+    gapAfter_move_of_le ha ha' hl hb hc hij hj hc₀]
+
 /-- The choices of the added gap correspond, for pieces at the offsets `i` and `j` of `a` in this
 order. -/
 theorem addedGaps_move_of_le (X : Finset (Fin P)) (X' : Finset (Fin P')) {b c : CyclicArc P}
@@ -302,18 +381,24 @@ theorem addedGaps_move_of_le (X : Finset (Fin P)) (X' : Finset (Fin P')) {b c : 
     addedGaps X' (move a a' b) (move a a' c) = (addedGaps X b c).image (move a a') := by
   have hbl : (move a a' b).len = b.len := len_move (by omega)
   have hcl : (move a a' c).len = c.len := len_move (by omega)
-  have hb' : (move a a' b).start = a'.pos i := by rw [start_move, hb, movePos_pos (by omega)]
-  have hc' : (move a a' c).start = a'.pos j := by rw [start_move, hc, movePos_pos (by omega)]
-  have hij' : i + (move a a' b).len ≤ j := by omega
-  have hj' : j + (move a a' c).len ≤ a'.len := by omega
-  have hc₀' : 0 < (move a a' c).len := by omega
   rw [addedGaps_eq_of_short X ha hb hc hij hj hc₀,
-    addedGaps_eq_of_short X' ha' hb' hc' hij' hj' hc₀', image_singleton, singleton_inj]
-  obtain ⟨-, hs, hn, -⟩ := shorterGap_eq_gapAfter ha hb hc hij hj hc₀
-  obtain ⟨-, hs', hn', -⟩ := shorterGap_eq_gapAfter ha' hb' hc' hij' hj' hc₀'
-  refine eq_of_start_eq_of_len_eq ?_ ?_
-  · rw [hs', start_move, hs, movePos_pos (by omega), hbl]
-  · rw [hn', hbl, len_move (by omega), hn]
+    addedGaps_eq_of_short X' ha' (start_move_of_start_eq hb (by omega))
+      (start_move_of_start_eq hc (by omega)) (by omega) (by omega) (by omega),
+    image_singleton, gapAfter_move_of_le ha ha' hl hb hc hij hj hc₀]
+
+/-- **The shorter gap between two disjoint pieces of a short arc does not depend on the loop** ([WL]
+`lem:locality`(i), proof: "Likewise the shorter gap between two disjoint pieces is the one inside
+`A`"): for two arcs of one length, each less than half of its sequence, it begins at the same
+offset and has the same length on both. -/
+theorem shorterGap_move {b c : CyclicArc P} (hb : b.positions ⊆ a.positions)
+    (hc : c.positions ⊆ a.positions) (hb₀ : 0 < b.len) (hc₀ : 0 < c.len)
+    (hbc : Disjoint b.positions c.positions) :
+    shorterGap (move a a' b) (move a a' c) = move a a' (shorterGap b c) := by
+  obtain ⟨i, j, hbi, hcj, hi, hj, h | h⟩ :=
+    exists_start_eq_pos_of_disjoint (by omega) hb hc hb₀ hc₀ hbc
+  · exact shorterGap_move_of_le ha ha' hl hbi hcj h hj hc₀
+  · rw [shorterGap_comm, shorterGap_comm b]
+    exact shorterGap_move_of_le ha ha' hl hcj hbi h hi hb₀
 
 /-- **The choices of the gap added between two disjoint pieces of a short arc do not depend on the
 loop** ([WL] `lem:locality`(i), proof: "Likewise the shorter gap between two disjoint pieces is the
@@ -322,16 +407,8 @@ theorem addedGaps_move (X : Finset (Fin P)) (X' : Finset (Fin P')) {b c : Cyclic
     (hb : b.positions ⊆ a.positions) (hc : c.positions ⊆ a.positions) (hb₀ : 0 < b.len)
     (hc₀ : 0 < c.len) (hbc : Disjoint b.positions c.positions) :
     addedGaps X' (move a a' b) (move a a' c) = (addedGaps X b c).image (move a a') := by
-  obtain ⟨i, hbi, hi⟩ := exists_start_eq_pos_of_subset (by omega) hb₀ hb
-  obtain ⟨j, hcj, hj⟩ := exists_start_eq_pos_of_subset (by omega) hc₀ hc
-  have h : i + b.len ≤ j ∨ j + c.len ≤ i := by
-    by_contra! h
-    -- otherwise the position at the larger of the two offsets is in both pieces
-    refine disjoint_left.1 hbc (pos_mem_positions (show max i j - i < b.len by omega)) ?_
-    rw [pos_of_start_eq hbi, show i + (max i j - i) = j + (max i j - j) by omega,
-      ← pos_of_start_eq hcj]
-    exact pos_mem_positions (by omega)
-  obtain h | h := h
+  obtain ⟨i, j, hbi, hcj, hi, hj, h | h⟩ :=
+    exists_start_eq_pos_of_disjoint (by omega) hb hc hb₀ hc₀ hbc
   · exact addedGaps_move_of_le ha ha' hl X X' hbi hcj h hj hc₀
   · rw [addedGaps_comm, addedGaps_comm b]
     exact addedGaps_move_of_le ha ha' hl X X' hcj hbi h hi hb₀

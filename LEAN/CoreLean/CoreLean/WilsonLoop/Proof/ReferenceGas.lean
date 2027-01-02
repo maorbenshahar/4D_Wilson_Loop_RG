@@ -66,7 +66,8 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
 * `TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le`: the root bound on `T_m`
   (`lem:root-bound`, second bound) from the condition of Kotecký and Preiss for its reference gas;
   `TorusGasSequence.rootBounded_of_KP`: on every torus, for a weight `D` below the weights of the
-  lifts.
+  lifts. `TorusGasSequence.rootBounded_of_KP_root` allows the gas in which the bound is
+  checked to depend on the traversal.
 * `TorusGasSequence.density_limitGas_periodic`: the periodicity of `lem:coefficients`(i) from the
   translation invariance of the weights on every torus (`lem:locality`(ii)).
 
@@ -314,6 +315,52 @@ theorem summable_and_tsum_rootNorm_torusGas_mul_le (m : ℕ)
     ((S.gas m).summable_rootNorm_mul_exp_toClusterGas hc hKP hN)
   exact ⟨hcomp.1, hcomp.2.trans ((S.gas m).tsum_rootNorm_mul_exp_toClusterGas_le hc hKP hN)⟩
 
+/-- **The root bound, root by root** ([WL] `lem:root-bound`, second bound of `eq:root-bound`): for
+every torus `T_m` and every traversal `b` let `G m b` be a gas, for instance that of a square around
+`b`, in which the clusters at `b` are read by `read m b`, and let `rooted m b` be its groups at `b`.
+Assume that
+* `G m b` satisfies the condition of Kotecký and Preiss for `h̄e^d` and `a` with `|c| ≤ h̄`, and
+  `Σ_{𝒢 ∈ rooted m b} h̄(𝒢) e^{a(𝒢) + d(𝒢)} ≤ C` (expected from the first bound of `eq:root-bound`);
+* every cluster `Γ` at `b` of nonzero weight on `T_m` has the same weight in `G m b` (expected from
+  `lem:locality`(i) on the one torus `T_m`), has there a group at `b`, and is determined by its
+  reading;
+* `D(Γ)` is at most the sum of `d` over the reading of such a `Γ`.
+
+Then the root bound `C` with the weight `e^D` holds on every torus. -/
+theorem rootBounded_of_KP_root {Q : ℕ → ι → Type*}
+    (G : ∀ m b, HardCoreGas (Q m b)) (rooted : ∀ m b, Set (Q m b))
+    (read : ∀ m b, K → Multiset (Q m b)) {hbar d a : ∀ m b, Q m b → ℝ} {D : K → ℝ} {C : ℝ}
+    (hc : ∀ m b q, ‖(G m b).activity q‖ ≤ hbar m b q)
+    (hKP : ∀ m b, (G m b).KP (fun q ↦ hbar m b q * Real.exp (d m b q)) (a m b))
+    (hN : ∀ m b, Summable fun q : rooted m b ↦ hbar m b q * Real.exp (a m b q + d m b q))
+    (hC : ∀ m b, ∑' q : rooted m b, hbar m b q * Real.exp (a m b q + d m b q) ≤ C)
+    (hw : ∀ m b Γ, b ∈ S.positions Γ → S.torusWeight m Γ ≠ 0 →
+      S.torusWeight m Γ = (G m b).clusterWeight (read m b Γ))
+    (hpos : ∀ m b Γ, b ∈ S.positions Γ → S.torusWeight m Γ ≠ 0 → ∃ q ∈ read m b Γ, q ∈ rooted m b)
+    (hinj : ∀ m b, Set.InjOn (read m b) {Γ | b ∈ S.positions Γ ∧ S.torusWeight m Γ ≠ 0})
+    (hD : ∀ m b Γ, b ∈ S.positions Γ → S.torusWeight m Γ ≠ 0 →
+      D Γ ≤ ((read m b Γ).map (d m b)).sum) :
+    S.RootBounded D C := by
+  classical
+  intro m b
+  -- the groups at `b` are those with the one position `()`
+  let J : Q m b → Finset Unit := fun q ↦ if q ∈ rooted m b then {()} else ∅
+  have hJ : {q | () ∈ J q} = rooted m b := by ext q; by_cases h : q ∈ rooted m b <;> simp [J, h]
+  have hN' : Summable fun q : {q | () ∈ J q} ↦ hbar m b q * Real.exp (a m b q + d m b q) := by
+    rw [hJ]; exact hN m b
+  have hC' : ∑' q : {q | () ∈ J q}, hbar m b q * Real.exp (a m b q + d m b q) ≤ C := by
+    rw [hJ]; exact hC m b
+  have hcomp := ClusterGas.summable_and_tsum_rootNorm_mul_le_of_comp (S.torusGas m)
+    ((G m b).toClusterGas J) (read m b) (fun _ ↦ ()) (b := b) (fun Γ' ↦ (Γ'.map (d m b)).sum)
+    (hw m b)
+    (fun Γ hb h0 ↦ (G m b).mem_toClusterGas_positions.2 <|
+      (hpos m b Γ hb h0).imp fun q hq ↦ ⟨hq.1, by simp [J, hq.2]⟩)
+    (fun _ _ h₁ h₁' h₂ h₂' h ↦ hinj m b ⟨h₁, h₁'⟩ ⟨h₂, h₂'⟩ h)
+    ((G m b).summable_rootNorm_mul_exp_toClusterGas (hc m b) (hKP m b) hN')
+  have hle := (S.torusGas m).summable_and_tsum_rootNorm_mul_exp_le (hD m b) hcomp.1
+  exact ⟨hle.1, hle.2.trans <| hcomp.2.trans <|
+    ((G m b).tsum_rootNorm_mul_exp_toClusterGas_le (hc m b) (hKP m b) hN').trans hC'⟩
+
 /-- **The root bound on every torus from the condition of Kotecký and Preiss** ([WL]
 `lem:root-bound`, second bound): if on every torus `T_m` the hypotheses of
 `TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le` hold with
@@ -328,20 +375,14 @@ theorem rootBounded_of_KP (arcs : ∀ m, S.Group m → Finset ι) {hbar d a : �
     (hpos : ∀ m b Γ, b ∈ S.positions Γ → S.lift m Γ ≠ 0 → ∃ q ∈ S.lift m Γ, b ∈ arcs m q)
     (hinj : ∀ m Γ₁ Γ₂, S.lift m Γ₁ = S.lift m Γ₂ → S.lift m Γ₁ ≠ 0 → Γ₁ = Γ₂)
     (hD : ∀ m Γ, S.lift m Γ ≠ 0 → D Γ ≤ ((S.lift m Γ).map (d m)).sum) :
-    S.RootBounded D C := fun m b => by
-  obtain ⟨hs, hle⟩ := S.summable_and_tsum_rootNorm_torusGas_mul_le m (arcs m) (hc m) (hKP m)
-    (hN m b) (hpos m b) (hinj m)
-  have hcmp : ∀ Γ, (S.torusGas m).rootNorm b Γ * Real.exp (D Γ) ≤
-      (S.torusGas m).rootNorm b Γ * Real.exp ((S.lift m Γ).map (d m)).sum := fun Γ => by
-    by_cases h0 : S.lift m Γ = 0
-    · have h := (S.torusGas m).rootNorm_le b Γ
-      rw [torusGas_weight, S.torusWeight_of_lift_eq_zero h0, norm_zero] at h
-      rw [le_antisymm h ((S.torusGas m).rootNorm_nonneg b Γ), zero_mul, zero_mul]
-    · exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (hD m Γ h0))
-        ((S.torusGas m).rootNorm_nonneg b Γ)
-  have hs' := hs.of_nonneg_of_le
-    (fun Γ => mul_nonneg ((S.torusGas m).rootNorm_nonneg b Γ) (Real.exp_pos _).le) hcmp
-  exact ⟨hs', (Summable.tsum_le_tsum hcmp hs' hs).trans (hle.trans (hC m b))⟩
+    S.RootBounded D C :=
+  S.rootBounded_of_KP_root (Q := fun m _ ↦ S.Group m) (fun m _ ↦ S.gas m)
+    (fun m b ↦ {q | b ∈ arcs m q}) (fun m _ ↦ S.lift m)
+    (hbar := fun m _ ↦ hbar m) (d := fun m _ ↦ d m) (a := fun m _ ↦ a m)
+    (fun m _ ↦ hc m) (fun m _ ↦ hKP m) hN hC (fun _ _ _ _ _ ↦ rfl)
+    (fun m b Γ hb h ↦ hpos m b Γ hb (S.lift_ne_zero_of_torusWeight_ne_zero h))
+    (fun m _ _ hx _ _ he ↦ hinj m _ _ he (S.lift_ne_zero_of_torusWeight_ne_zero hx.2))
+    (fun m _ Γ _ h ↦ hD m Γ (S.lift_ne_zero_of_torusWeight_ne_zero h))
 
 /-! ### The bounds of a reference gas -/
 

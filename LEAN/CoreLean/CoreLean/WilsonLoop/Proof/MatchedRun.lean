@@ -10,7 +10,7 @@ In the proof of Core `thm:r-operation`, the sum over first-class choices in
 The history keeps the summands as separate terms. We compare their sum with the term
 of the Core by testing the fields recorded on both sides, at each label and set of marks.
 Matching here compares a history with the summed run on the same torus. In [WL]
-`lem:matched-decomposition` the two runs match terms at shared scales on shifted tori.
+`lem:matched-decomposition` two runs of depths `K` and `K + 1` match terms at the shared scales.
 
 The recorded laws agree at order zero for an `IsWL` run. At positive orders the history
 records the outer variable of Core `lem:step-term`. Equality of laws after summing the

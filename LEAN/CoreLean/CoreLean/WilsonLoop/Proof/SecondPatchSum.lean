@@ -22,6 +22,8 @@ exponential pays for the same factor `h⁴`.
 * `norm_le_mul_sq_of_fderiv_eq_zero`: the two zeros, with no restriction on the radius.
 * `exists_patch_bound`: both kinds of domains cost `C M h⁴ e^{-κ d / 2}`.
 * `sum_patch_le`: the sum over the cells and the domains, with the count cancelled.
+* `ComparisonScales.exists_sum_patch_second_le_of_map`: the sum over the layers and the orders,
+  with the base points themselves as the cells.
 * `ComparisonScales.exists_sum_patch_second_le`: the sum over the layers and the orders is at
   most a constant times the sum of the bounds `E_j` of the terms.
 * `ComparisonScales.eventually_sum_patch_second_le`: this sum is at most `B (1 + V) w`.
@@ -120,8 +122,8 @@ theorem exists_patch_bound {κ c₀ c : ℝ} (hκ : 0 < κ) (hc : 0 < c) :
 `prop:two-run-stopping`): if there are at most `A h⁻⁴` cells, the domains of each cell are
 summable with half of the exponential, and each domain costs `C M h⁴`, then the sum has no factor
 `h`. The cost is the conclusion of `exists_patch_bound`, the domain sum is `eq:domain-sum`. -/
-theorem sum_patch_le {ι κ' : Type*} (cells : Finset ι) (doms : ι → Finset κ')
-    {y d : ι → κ' → ℝ} {C M h κ A S : ℝ} (hh : 0 < h) (hC : 0 ≤ C) (hM : 0 ≤ M) (hS : 0 ≤ S)
+theorem sum_patch_le {ι τ : Type*} (cells : Finset ι) (doms : ι → Finset τ)
+    {y d : ι → τ → ℝ} {C M h κ A S : ℝ} (hh : 0 < h) (hC : 0 ≤ C) (hM : 0 ≤ M) (hS : 0 ≤ S)
     (hcard : (#cells : ℝ) ≤ A * (h ^ 4)⁻¹)
     (hsum : ∀ i ∈ cells, ∑ X ∈ doms i, Real.exp (-(κ / 2 * d i X)) ≤ S)
     (hy : ∀ i ∈ cells, ∀ X ∈ doms i, y i X ≤ C * M * h ^ 4 * Real.exp (-(κ / 2 * d i X))) :
@@ -137,27 +139,25 @@ theorem sum_patch_le {ι κ' : Type*} (cells : Finset ι) (doms : ι → Finset 
 
 namespace ComparisonScales
 
-/-- **The second family on small patches, summed over the layers and the orders** (Supplement, the
-proof of `lem:young-constants`). The layer `i ≤ n` has at most `L^{4(n - j)}` cells of order
-`j ≤ i`. The exterior exponential of the layer absorbs `L^{4(n - i)}` and the two zeros absorb
-`L^{4(i - j)}`, so that the sum is at most `B ∑_{j ≤ n} E_j`.
-
-The cell count and the alternative for each domain are assumed here (expected from
-`lem:young-constants` and Core `prop:finer-second-order`); `y` is zero at domains without a term.
-The constant precedes the grids, the exponent `θ ≤ 1 / 4` and the readings. -/
-theorem exists_sum_patch_second_le {L κ c₀ c₁ : ℝ} (hL : 1 < L) (hκ : kappaC ≤ κ / 2)
+/-- The patch sum of Supplement `lem:young-constants` indexed by base points. The map `loc`
+assigns a cube to each point and need not be injective. Core `eq:domain-sum` applies once per
+point, as in `lem:finer-sum`. The point count and the alternative for each reading are assumed
+here (expected from `lem:young-constants`, Core `prop:finer-second-order` and
+`eq:fixed-second-disc`). -/
+theorem exists_sum_patch_second_le_of_map {L κ c₀ c₁ : ℝ} (hL : 1 < L) (hκ : kappaC ≤ κ / 2)
     (hc₁ : 0 < c₁) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ {N : ℕ} [NeZero N] (g : ℕ → CubeGrid N) (n : ℕ) {θ : ℝ} {E : ℕ → ℝ},
       θ ≤ 1 / 4 → (∀ j ≤ n, 0 ≤ E j) →
-      ∀ (s : ℕ → ∀ j, Finset (g j).Idx) (y : ℕ → ∀ j, (g j).Idx → Finset (g j).Idx → ℝ),
+      ∀ {ι : ℕ → Type*} (s : ℕ → ∀ j, Finset (ι j)) (loc : ∀ j, ι j → (g j).Idx)
+        (y : ℕ → ∀ j, ι j → Finset (g j).Idx → ℝ),
       (∀ i ≤ n, ∀ j ≤ i, (#(s i j) : ℝ) ≤ L ^ (4 * (n - j))) →
-      (∀ i ≤ n, ∀ j ≤ i, ∀ q ∈ s i j, ∀ X ∈ Cubes.domains (g j).num, q ∈ X →
+      (∀ i ≤ n, ∀ j ≤ i, ∀ q ∈ s i j, ∀ X ∈ Cubes.domains (g j).num, loc j q ∈ X →
         y i j q X ≤ E j * (c₀ * (1 + (g j).linSize X) * (L⁻¹ ^ (i - j)) ^ 2) ^ 2 *
             Real.exp (-(κ * (g j).linSize X)) ∨
           c₁ ≤ (1 + (g j).linSize X) * L⁻¹ ^ (i - j) ∧
             y i j q X ≤ E j * Real.exp (-(κ * (g j).linSize X))) →
       ∑ i ∈ range (n + 1), Real.exp (-(1 - θ) * (6 * (1 + Real.log L)) * (n - i : ℕ)) *
-          ∑ j ∈ range (i + 1), ∑ q ∈ s i j, ∑ X ∈ Cubes.domains (g j).num with q ∈ X,
+          ∑ j ∈ range (i + 1), ∑ q ∈ s i j, ∑ X ∈ Cubes.domains (g j).num with loc j q ∈ X,
             y i j q X ≤
         B * ∑ j ∈ range (n + 1), E j := by
   have hL₀ := one_pos.trans hL
@@ -167,15 +167,15 @@ theorem exists_sum_patch_second_le {L κ c₀ c₁ : ℝ} (hL : 1 < L) (hκ : ka
   have hden : 0 < 1 - Real.exp (-9 / 2) := sub_pos.mpr hu₁
   obtain ⟨C, hC, hpatch⟩ := exists_patch_bound (c₀ := c₀) hκ₀ hc₁
   refine ⟨(1 - Real.exp (-9 / 2))⁻¹ * (C * PolymerGrid.D7), by positivity, ?_⟩
-  intro N _ g n θ E hθ hE s y hcard hy
+  intro N _ g n θ E hθ hE ι s loc y hcard hy
   set T := ∑ j ∈ range (n + 1), E j
   have hT : 0 ≤ T := sum_nonneg fun j hj ↦ hE j (Nat.le_of_lt_succ (mem_range.mp hj))
-  -- One layer: the sum over the cells of each order has lost the factor `L^{4(i - j)}`.
+  -- One layer: the sum over the points of each order has lost the factor `L^{4(i - j)}`.
   have hlayer : ∀ i ≤ n, ∑ j ∈ range (i + 1), ∑ q ∈ s i j,
-      ∑ X ∈ Cubes.domains (g j).num with q ∈ X, y i j q X ≤
+      ∑ X ∈ Cubes.domains (g j).num with loc j q ∈ X, y i j q X ≤
         L ^ (4 * (n - i)) * (C * PolymerGrid.D7 * T) := fun i hi ↦ by
     have horder : ∀ j ∈ range (i + 1), ∑ q ∈ s i j,
-        ∑ X ∈ Cubes.domains (g j).num with q ∈ X, y i j q X ≤
+        ∑ X ∈ Cubes.domains (g j).num with loc j q ∈ X, y i j q X ≤
           C * E j * L ^ (4 * (n - i)) * PolymerGrid.D7 := fun j hj ↦ by
       have hji := Nat.le_of_lt_succ (mem_range.mp hj)
       have hE' := hE j (hji.trans hi)
@@ -185,7 +185,7 @@ theorem exists_sum_patch_second_le {L κ c₀ c₁ : ℝ} (hL : 1 < L) (hκ : ka
         omega
       refine sum_patch_le (s i j) _ (d := fun _ X ↦ (g j).linSize X) (κ := κ)
         (h := L⁻¹ ^ (i - j)) (by positivity) hC hE' hD ((hcard i hi j hji).trans_eq hcount)
-        (fun q _ ↦ (g j).sum_exp_neg_linSize_le_D7 hκ q) fun q hq X hX ↦ ?_
+        (fun q _ ↦ (g j).sum_exp_neg_linSize_le_D7 hκ (loc j q)) fun q hq X hX ↦ ?_
       obtain ⟨hX, hqX⟩ := mem_filter.mp hX
       exact hpatch (by positivity) ((g j).linSize_nonneg X) hE' (hy i hi j hji q hq X hX hqX)
     have hsub : ∑ j ∈ range (i + 1), E j ≤ T :=
@@ -214,15 +214,96 @@ theorem exists_sum_patch_second_le {L κ c₀ c₁ : ℝ} (hL : 1 < L) (hκ : ka
       ring
     _ ≤ _ := by gcongr
 
+/-- **The second family on small patches, summed over the layers and the orders** (Supplement, the
+proof of `lem:young-constants`). The layer `i ≤ n` has at most `L^{4(n - j)}` cells of order
+`j ≤ i`. The cells are cubes `q` of the grid `g j` of the domains: where the readings belong to the
+base points of a cube, `y i j q X` is their sum over the cube, at a fixed factor at most `M⁴` in
+`E j`; `exists_sum_patch_second_le_of_map` takes the base points themselves.
+The exterior exponential of the layer absorbs `L^{4(n - i)}` and the two zeros absorb
+`L^{4(i - j)}`, so that the sum is at most `B ∑_{j ≤ n} E_j`.
+
+The cell count and the alternative for each domain are assumed here (expected from
+`lem:young-constants` and Core `prop:finer-second-order`); `y` is zero at domains without a term.
+The constant precedes the grids, the exponent `θ ≤ 1 / 4` and the readings. -/
+theorem exists_sum_patch_second_le {L κ c₀ c₁ : ℝ} (hL : 1 < L) (hκ : kappaC ≤ κ / 2)
+    (hc₁ : 0 < c₁) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ {N : ℕ} [NeZero N] (g : ℕ → CubeGrid N) (n : ℕ) {θ : ℝ} {E : ℕ → ℝ},
+      θ ≤ 1 / 4 → (∀ j ≤ n, 0 ≤ E j) →
+      ∀ (s : ℕ → ∀ j, Finset (g j).Idx) (y : ℕ → ∀ j, (g j).Idx → Finset (g j).Idx → ℝ),
+      (∀ i ≤ n, ∀ j ≤ i, (#(s i j) : ℝ) ≤ L ^ (4 * (n - j))) →
+      (∀ i ≤ n, ∀ j ≤ i, ∀ q ∈ s i j, ∀ X ∈ Cubes.domains (g j).num, q ∈ X →
+        y i j q X ≤ E j * (c₀ * (1 + (g j).linSize X) * (L⁻¹ ^ (i - j)) ^ 2) ^ 2 *
+            Real.exp (-(κ * (g j).linSize X)) ∨
+          c₁ ≤ (1 + (g j).linSize X) * L⁻¹ ^ (i - j) ∧
+            y i j q X ≤ E j * Real.exp (-(κ * (g j).linSize X))) →
+      ∑ i ∈ range (n + 1), Real.exp (-(1 - θ) * (6 * (1 + Real.log L)) * (n - i : ℕ)) *
+          ∑ j ∈ range (i + 1), ∑ q ∈ s i j, ∑ X ∈ Cubes.domains (g j).num with q ∈ X,
+            y i j q X ≤
+        B * ∑ j ∈ range (n + 1), E j := by
+  obtain ⟨B, hB, h⟩ := exists_sum_patch_second_le_of_map.{0} (c₀ := c₀) hL hκ hc₁
+  refine ⟨B, hB, ?_⟩
+  intro N _ g n θ E hθ hE s
+  exact h g n hθ hE s (fun _ ↦ id)
+
+/-- The three order sums for the second family in Supplement `lem:young-constants`, restricted
+to orders through `n`. The first two indicators may overlap. The error from failure of the
+fixed chart is counted separately. -/
+theorem eventually_sum_patch_orders_le (S : ComparisonScales) {c : ℝ} (hc : 0 < c)
+    (hΛ : 0 ≤ S.logPower) (D p : ℝ) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ K : ℕ in atTop,
+      ∀ {G : ℕ → ℝ} {gbar : ℝ}, IsCouplingSlope G K c gbar →
+      ∀ n J b m : ℕ, n ≤ K → 2 * J ≤ K → b + S.intervalLength K ≤ K →
+      (m : ℝ) ≤ D * (1 + Real.log (K + 2)) ^ p →
+      ∀ V : ℝ, 0 ≤ V →
+      ∑ j ∈ range (n + 1), ((if j < J then G j ^ (2 * S.aStar) else 0) +
+        (if j ∈ Ico (b - m) b then G j ^ (2 * S.aStar) else 0) +
+        (if J ≤ j then G j ^ S.aStar * (V * S.comparisonRate K) else 0)) ≤
+        B * (1 + V) * S.comparisonRate K := by
+  obtain ⟨B, hB, hsecond⟩ := S.eventually_sum_boundary_second_le hc hΛ D p
+  refine ⟨B, hB, ?_⟩
+  filter_upwards [hsecond] with K hsecond G gbar hG n J b m hn hJ hb hm V hV
+  have hw := S.comparisonRate_nonneg K
+  have hpos {j : ℕ} (hj : j ≤ K) (a : ℝ) : 0 ≤ G j ^ a := Real.rpow_nonneg (hG.pos j hj).le a
+  -- Each indicator restricts the orders `j ≤ n` to one range of the boundary estimate.
+  have hindicator (P : ℕ → Prop) [DecidablePred P] (t : Finset ℕ) (f : ℕ → ℝ)
+      (hP : ∀ j ≤ n, P j → j ∈ t) (hf : ∀ j ∈ t, 0 ≤ f j) :
+      ∑ j ∈ range (n + 1), (if P j then f j else 0) ≤ ∑ j ∈ t, f j := by
+    rw [← sum_filter]
+    refine sum_le_sum_of_subset_of_nonneg (fun j hj ↦ ?_) fun j hj _ ↦ hf j hj
+    obtain ⟨hj, hPj⟩ := mem_filter.mp hj
+    exact hP j (Nat.le_of_lt_succ (mem_range.mp hj)) hPj
+  have hearly := hindicator (· < J) (range J) (fun j ↦ G j ^ (2 * S.aStar))
+    (fun j _ hj ↦ mem_range.mpr hj) fun j hj ↦ hpos (by have := mem_range.mp hj; omega) _
+  have hstrip := hindicator (· ∈ Ico (b - m) b) (Ico (b - m) b) (fun j ↦ G j ^ (2 * S.aStar))
+    (fun j _ hj ↦ hj) fun j hj ↦ hpos (by have := mem_Ico.mp hj; omega) _
+  have hlate := hindicator (J ≤ ·) (Icc J K) (fun j ↦ G j ^ S.aStar * (V * S.comparisonRate K))
+    (fun j hj hJj ↦ mem_Icc.mpr ⟨hJj, hj.trans hn⟩)
+    fun j hj ↦ mul_nonneg (hpos (mem_Icc.mp hj).2 _) (by positivity)
+  -- The two sums of the operation terms are not needed here.
+  have hop : 0 ≤ ∑ j ∈ range b, G j ^ (2 * S.aStar + 2) :=
+    sum_nonneg fun j hj ↦ hpos (by have := mem_range.mp hj; omega) _
+  have hop' : 0 ≤ ∑ j ∈ Icc b K, (G j ^ (S.aStar + 2) + G j ^ S.aStar) *
+      (V * S.comparisonRate K) := sum_nonneg fun j hj ↦
+    mul_nonneg (add_nonneg (hpos (mem_Icc.mp hj).2 _) (hpos (mem_Icc.mp hj).2 _)) (by positivity)
+  rw [sum_add_distrib, sum_add_distrib]
+  linarith only [hsecond hG J b m hJ hb hm V hV, hearly, hstrip, hlate, hop, hop']
+
 /-- **The second family at the boundary** (Supplement, the proof of `lem:young-constants`): with
 the readings of `exists_sum_patch_second_le`, the second family costs at most `B (1 + V) w`.
 
 The bound `E_j` of the terms of order `j` is assumed here (expected from `lem:young-constants`): a
 constant times `ĝ_j^{2 a_*}` below `J` and in the strip of `m` orders below `b`, where the
-individual bounds are used, and the inherited bound `ĝ_j^{a_*} V w` from `J` on. The choices of
+individual bounds are used, and the inherited bound `ĝ_j^{a_*} V w` from `J` on. It is asked
+uniformly in the layer `i`. For `J ≤ j` below the strip the source proves it for `n - i < H / 2`
+only. The layers `n - i ≥ H / 2` are to be treated separately by `exists_sum_patch_second_le`,
+with `y = 0` on the other layers, `θ = 1 / 4` and `E_j = ĝ_j^{2 a_*}`. The source's `θ ≤ 1 / 8`
+leaves a further factor `e^{-A H / 16}`, which makes them small.
+
+As there, the cells are cubes of the grid of the domains, and `y i j q X` is the sum of the readings
+at the base points of the cube `q`, at a fixed factor at most `M⁴`. The choices of
 `def:close-densities` are `J = K / 2` and `b = K - 4 H`, with `p = 1` for the strip. For the
 orders from `J` to the strip the source has a further error `O(K^{-p})`, not included in this
-hypothesis. -/
+hypothesis. `eventually_sum_patch_second_le_of_layer` includes the far layers and this error. -/
 theorem eventually_sum_patch_second_le (S : ComparisonScales) {L κ c c₀ c₁ C₀ : ℝ} (hL : 1 < L)
     (hκ : kappaC ≤ κ / 2) (hc : 0 < c) (hc₁ : 0 < c₁) (hC₀ : 0 ≤ C₀) (hΛ : 0 ≤ S.logPower)
     (D p : ℝ) :
@@ -247,38 +328,14 @@ theorem eventually_sum_patch_second_le (S : ComparisonScales) {L κ c c₀ c₁ 
             y i j q X ≤
         B * (1 + V) * S.comparisonRate K := by
   obtain ⟨B₁, hB₁, hpatch⟩ := exists_sum_patch_second_le (c₀ := c₀) hL hκ hc₁
-  obtain ⟨B₂, hB₂, hsecond⟩ := S.eventually_sum_boundary_second_le hc hΛ D p
+  obtain ⟨B₂, hB₂, hsecond⟩ := S.eventually_sum_patch_orders_le hc hΛ D p
   refine ⟨B₁ * (C₀ * B₂), by positivity, ?_⟩
   filter_upwards [hsecond] with K hsecond G gbar hG n J b m hn hJ hb hm θ V E hθ hV hE hE'
     N _ g s y hcard hy
-  have hw := S.comparisonRate_nonneg K
-  have hpos {j : ℕ} (hj : j ≤ K) (a : ℝ) : 0 ≤ G j ^ a := Real.rpow_nonneg (hG.pos j hj).le a
-  -- Each indicator restricts the orders `j ≤ n` to one range of the boundary estimate.
-  have hindicator (P : ℕ → Prop) [DecidablePred P] (t : Finset ℕ) (f : ℕ → ℝ)
-      (hP : ∀ j ≤ n, P j → j ∈ t) (hf : ∀ j ∈ t, 0 ≤ f j) :
-      ∑ j ∈ range (n + 1), (if P j then f j else 0) ≤ ∑ j ∈ t, f j := by
-    rw [← sum_filter]
-    refine sum_le_sum_of_subset_of_nonneg (fun j hj ↦ ?_) fun j hj _ ↦ hf j hj
-    obtain ⟨hj, hPj⟩ := mem_filter.mp hj
-    exact hP j (Nat.le_of_lt_succ (mem_range.mp hj)) hPj
-  have hearly := hindicator (· < J) (range J) (fun j ↦ G j ^ (2 * S.aStar))
-    (fun j _ hj ↦ mem_range.mpr hj) fun j hj ↦ hpos (by have := mem_range.mp hj; omega) _
-  have hstrip := hindicator (· ∈ Ico (b - m) b) (Ico (b - m) b) (fun j ↦ G j ^ (2 * S.aStar))
-    (fun j _ hj ↦ hj) fun j hj ↦ hpos (by have := mem_Ico.mp hj; omega) _
-  have hlate := hindicator (J ≤ ·) (Icc J K) (fun j ↦ G j ^ S.aStar * (V * S.comparisonRate K))
-    (fun j hj hJj ↦ mem_Icc.mpr ⟨hJj, hj.trans hn⟩)
-    fun j hj ↦ mul_nonneg (hpos (mem_Icc.mp hj).2 _) (by positivity)
-  -- The two sums of the operation terms are not needed here.
-  have hop : 0 ≤ ∑ j ∈ range b, G j ^ (2 * S.aStar + 2) :=
-    sum_nonneg fun j hj ↦ hpos (by have := mem_range.mp hj; omega) _
-  have hop' : 0 ≤ ∑ j ∈ Icc b K, (G j ^ (S.aStar + 2) + G j ^ S.aStar) *
-      (V * S.comparisonRate K) := sum_nonneg fun j hj ↦
-    mul_nonneg (add_nonneg (hpos (mem_Icc.mp hj).2 _) (hpos (mem_Icc.mp hj).2 _)) (by positivity)
   have hEsum : ∑ j ∈ range (n + 1), E j ≤ C₀ * (B₂ * (1 + V) * S.comparisonRate K) := by
     refine (sum_le_sum fun j hj ↦ hE' j (Nat.le_of_lt_succ (mem_range.mp hj))).trans ?_
-    rw [← mul_sum, sum_add_distrib, sum_add_distrib]
-    refine mul_le_mul_of_nonneg_left ?_ hC₀
-    linarith only [hsecond hG J b m hJ hb hm V hV, hearly, hstrip, hlate, hop, hop']
+    rw [← mul_sum]
+    exact mul_le_mul_of_nonneg_left (hsecond hG n J b m hn hJ hb hm V hV) hC₀
   calc
     _ ≤ B₁ * ∑ j ∈ range (n + 1), E j := hpatch g n hθ hE s y hcard hy
     _ ≤ B₁ * (C₀ * (B₂ * (1 + V) * S.comparisonRate K)) := by gcongr

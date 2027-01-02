@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ExpMulAddSub
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
+public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 
 /-!
 # Restoring the constant exponent of a stopped word
@@ -20,9 +21,9 @@ it on each word on the common support, so the pair estimate compares the actual 
 ## Implementation notes
 
 For `z = E_const^B - E_const^A`, the word of run B with the exponent of A is `exp (-z) * B`.
-We bound its distance from `B` using the individual bound on `B`, without dividing by a
-word or by the history weight `F`. On a young pair, `P` is the total volume by descent and
-`F` the history weight. The trivial pair uses `P = 0` and `F = 1`.
+We apply `Complex.norm_sub_le_norm_exp_neg_mul_sub_add` and the individual bound on `B` without
+dividing by a word or by the history weight `F`. On a young pair, `P` is the total volume by
+descent and `F` the history weight. The trivial pair uses `P = 0` and `F = 1`.
 
 ## References
 
@@ -38,24 +39,15 @@ open scoped Topology
 
 namespace CoreLean.WilsonLoop.ComparisonScales
 
-/-- Restoring the constant exponent in [WL] `eq:constant-swap` on one word costs at
-most `2 ‖z‖ ‖B‖` when the difference `z` of the exponents has norm at most one. -/
-theorem norm_sub_le_of_constSwap {z : ℂ} (hz : ‖z‖ ≤ 1) (A B : ℂ) :
-    ‖B - A‖ ≤ ‖Complex.exp (-z) * B - A‖ + 2 * ‖z‖ * ‖B‖ := by
-  rw [add_comm]
-  refine (norm_sub_le_norm_sub_add_norm_sub B (Complex.exp (-z) * B) A).trans
-    (add_le_add ?_ le_rfl)
-  rw [norm_sub_rev, ← sub_one_mul, norm_mul]
-  have h := Complex.norm_exp_sub_one_le ((norm_neg z).le.trans hz)
-  rw [norm_neg] at h
-  exact mul_le_mul_of_nonneg_right h (norm_nonneg B)
+@[deprecated (since := "2027-01-01")]
+alias norm_sub_le_of_constSwap := Complex.norm_sub_le_norm_exp_neg_mul_sub_add
 
 /-- Restore the second exponent of [WL] `eq:constant-swap` on individual words, for any
 nonnegative error `lam`. The bounds on the exponent difference and on the difference with
 a common exponent are assumed here (expected from Supplement `prop:dressed-loops-two-runs`
 with `eq:loop-numbers`). The individual bound on `B` is assumed here (expected from [WL]
 `lem:term-bound`). -/
-theorem eventually_norm_sub_le_of_constSwap (S : ComparisonScales) {C D b : ℝ}
+theorem eventually_norm_sub_le_of_constSwap (S : ComparisonScales) (C : ℝ) {D b : ℝ}
     (hD : 0 ≤ D) (hb : 0 ≤ b) :
     ∀ᶠ K : ℕ in atTop, ∀ (z A B : ℂ) (P F lam : ℝ), 0 ≤ P → 0 ≤ F → 0 ≤ lam →
       ‖z‖ ≤ D * S.loopNumber K → ‖B‖ ≤ b * F →
@@ -74,7 +66,7 @@ theorem eventually_norm_sub_le_of_constSwap (S : ComparisonScales) {C D b : ℝ}
         gcongr
         · exact le_add_of_nonneg_right hP
         · exact le_add_of_nonneg_right hlam
-  refine (norm_sub_le_of_constSwap (hz.trans hK) A B).trans
+  refine (Complex.norm_sub_le_norm_exp_neg_mul_sub_add (hz.trans hK) A B).trans
     ((add_le_add hcommon hswap).trans_eq ?_)
   ring
 
@@ -102,7 +94,7 @@ theorem eventually_norm_sub_le_of_leadingWordRate (S : ComparisonScales)
   let a := E.leadingWordCoeff c ε r * L ^ (κ * j)
   have ha : 0 ≤ a := mul_nonneg hcoeff (Real.rpow_nonneg hL₀ _)
   refine ⟨(C + 2 * D * b) * (1 + a), by positivity, ?_⟩
-  filter_upwards [S.eventually_norm_sub_le_of_constSwap (C := C) hD hb] with K hswap
+  filter_upwards [S.eventually_norm_sub_le_of_constSwap C hD hb] with K hswap
   intro z A B P F hP hF hz hB hcommon
   have hlam : 0 ≤ E.leadingWordRate c ε κ r L (K - j) := by
     rw [E.leadingWordRate_eq]

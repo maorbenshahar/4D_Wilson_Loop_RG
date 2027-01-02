@@ -133,9 +133,9 @@ integrand does not vanish near `V_n = 1`, the word is the value of the form `F i
 
 The summed family is assumed here (expected from Supplement `prop:ensemble-operation`). We also
 assume continuity of the value of `F i` at `V_n = 1`. At order zero
-`continuous_value_leading_flatField_zero` proves this for the leading form. At positive orders
-recovery still needs this continuity. Supplement `prop:flat-values` gives symmetries of the flat
-values.
+`continuous_value_leading_flatField_zero` proves this for the leading form. At every order
+`IsSummedEndpointFamily.continuousAt_value_flatField` supplies this continuity for any flat
+index. Supplement `prop:flat-values` gives symmetries of the flat values.
 
 The condition `TubeSetting.IsTestedOperationNumbers` is an extra hypothesis on a
 `ChainRunSetting`. It holds for sufficiently small couplings once the earlier constants and

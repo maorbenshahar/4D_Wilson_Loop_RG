@@ -34,10 +34,13 @@ theorem dist_mul_mul_le_add (a b a' b' : M) :
     dist (a * b) (a' * b') ≤ dist a a' + dist b b' := by
   simpa using dist_triangle (a * b) (a' * b) (a' * b')
 
+/-- Changing the outer factors of `a x b⁻¹` costs their distances, for a bi-invariant metric. -/
 theorem dist_mul_mul_inv_le (a a' b b' x : M) :
     dist (a * x * b⁻¹) (a' * x * b'⁻¹) ≤ dist a a' + dist b b' := by
   simpa using dist_mul_mul_le_add (a * x) b⁻¹ (a' * x) b'⁻¹
 
+/-- Conjugates are as close as the conjugated elements, up to twice the distance of the conjugating
+elements, for a bi-invariant metric. -/
 theorem dist_conj_conj_le (a b x y : M) :
     dist (a * x * a⁻¹) (b * y * b⁻¹) ≤ 2 * dist a b + dist x y := by
   calc dist (a * x * a⁻¹) (b * y * b⁻¹)

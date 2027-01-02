@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.CornerComparison
 import CoreLean.WilsonLoop.Proof.CornerMatch
 
 /-!
@@ -24,6 +25,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_corner_match : True := by
   -- The decay of `a_{v,w} - k_{v,w}` and the bound on `ζ_{v,w}` from these matches.
   have _ := @ClusterGas.norm_cornerExcess_le_of_rootMatch.{0, 0, 0, 0}
   have _ := @StepReferenceGases.cornerCoefficient_spec_of_rootMatch.{0, 0, 0, 0}
+  -- The same from the short clusters, each pair compared on covers of its own.
+  have _ := @StepReferenceGases.cornerCoefficient_spec_of_short_comparisons.{0, 0, 0, 0}
+  have _ := @TorusGasSequence.MatchesShort.refl.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

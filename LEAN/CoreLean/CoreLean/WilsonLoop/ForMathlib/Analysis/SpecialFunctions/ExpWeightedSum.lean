@@ -13,14 +13,16 @@ and a factor `exp (-R)` on any tail whose nonzero terms cost at least `R`
 
 When two families agree along a bijection of subsets, only their tails contribute to the
 difference (`norm_tsum_sub_tsum_le_of_equiv`), as in the proof of [WL] `eq:vacuum-factor-pair`.
+
+Mathlib candidates, next to `Mathlib/Analysis/Normed/Group/InfiniteSum.lean`.
 -/
 
 @[expose] public section
 
 variable {α β E : Type*}
 
-/-- The norm bound for each sum in [WL] `eq:vacuum-factor-pair`. Exponential weights with
-nonnegative costs dominate the unweighted norms. -/
+/-- For nonnegative costs, a bound on the sum of the exponentially weighted norms bounds
+the norm of the sum. Used for each series in [WL] `eq:vacuum-factor-pair`. -/
 theorem norm_tsum_le_of_weighted_sum [SeminormedAddCommGroup E] {x : α → E}
     {D : α → ℝ} (hD : 0 ≤ D) {B : ℝ}
     (hx : ∃ z ≤ B, HasSum (fun i ↦ ‖x i‖ * Real.exp (D i)) z) :
@@ -31,9 +33,9 @@ theorem norm_tsum_le_of_weighted_sum [SeminormedAddCommGroup E] {x : α → E}
 
 variable [NormedAddCommGroup E] [CompleteSpace E]
 
-/-- The tail estimate in [WL] `eq:vacuum-factor-pair`. If the weighted norms have sum at most
-`B`, then the series converges and its sum off `A` has norm at most `e^{-R} B` whenever every
-nonzero term off `A` has cost at least `R`. -/
+/-- If the exponentially weighted norms have sum at most `B` and costs are nonnegative, then the
+series converges. Its sum off `A` has norm at most `e^{-R} B` whenever every nonzero term off `A`
+has cost at least `R`. Used in [WL] `eq:vacuum-factor-pair`. -/
 theorem summable_and_norm_tsum_compl_le_of_weighted_sum
     (x : α → E) (A : Set α) {D : α → ℝ} (hD : 0 ≤ D) {B R : ℝ}
     (hx : ∃ z ≤ B, HasSum (fun i ↦ ‖x i‖ * Real.exp (D i)) z)
@@ -53,7 +55,8 @@ theorem summable_and_norm_tsum_compl_le_of_weighted_sum
     (Real.exp_pos _).le
 
 /-- Two series agreeing along a bijection of subsets differ by at most the two exponential
-tails if the unmatched nonzero terms have cost at least `R` ([WL] `eq:vacuum-factor-pair`). -/
+tails if the unmatched nonzero terms have cost at least `R`.
+Used in [WL] `eq:vacuum-factor-pair`. -/
 theorem norm_tsum_sub_tsum_le_of_equiv
     (x : α → E) (y : β → E) {A : Set α} {A' : Set β} (e : A ≃ A')
     (he : ∀ i : A, x i = y (e i)) {D : α → ℝ} {D' : β → ℝ} (hD : 0 ≤ D) (hD' : 0 ≤ D')

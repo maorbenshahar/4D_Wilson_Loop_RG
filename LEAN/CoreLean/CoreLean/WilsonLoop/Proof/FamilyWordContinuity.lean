@@ -26,8 +26,8 @@ places each insertion into the splitting. This also works for a group with inter
 on several loops.
 
 These statements hold at any point of any parameter space, without a topology on
-`CoreTerm.Field`. In `lem:flat-values` they are used at the reference data. Passing
-from individual summands to the sum requires a separate argument.
+`CoreTerm.Field`. They are intended for use at the reference data in `lem:flat-values`.
+Passing from individual summands to the sum requires a separate argument.
 
 ## References
 

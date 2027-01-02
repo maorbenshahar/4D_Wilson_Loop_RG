@@ -23,14 +23,16 @@ function becomes `S + ρ δ`, with `S` a bound of both functions and `δ` one of
 
 ## Implementation notes
 
-The insertions on the two tori are two functions on the same space, the disc or the pairs on the
-same set of sites. The identification by the embedding of the domain, [WL] `lem:action-two-tori`,
-is not proved here; it is needed to apply these statements.
+The insertions on the two tori are two functions on the same disc or on pairs on the same set of
+sites. We assume that the embedding identifies their arguments (expected from the proof of [WL]
+`prop:torus-consistency`(iii), where the localised field, transports and maps of arguments agree
+on the corresponding blocks).
 
-The tail bound `eq:new-tail` for pairs needs no new statement: `StepGroup.tsum_newDeviationCoeff_le`
-and `StepGroup.tsum_newDeviationCoeff_le_of_subset` allow arbitrary sizes, in particular
-`S + ρ δ`, and any products with the cube estimate `StepGroup.SizeBound`, which
-`StepGroup.exists_sizeBound_of_vertexTotals` gives for arbitrary activities.
+The tail bound `eq:new-tail` for pairs is not stated here. `StepGroup.tsum_newDeviationCoeff_le` and
+`StepGroup.tsum_newDeviationCoeff_le_of_subset` allow any sizes `S_𝒢 ≤ 3 e^{ν σ(𝒢)} B_𝒢`, for any
+products `B` with the cube estimate `StepGroup.SizeBound`, which
+`StepGroup.exists_sizeBound_of_vertexTotals` gives for arbitrary activities. For the sizes `S + ρ δ`
+the bound by `B` is assumed (expected from `cor:production-bound` for the pairs).
 
 ## References
 
@@ -52,11 +54,12 @@ namespace CoreLean.WilsonLoop
 `‖y - y'‖ ≤ δ`. When the local size `x` is less than `R`, we assume here two functions which vanish
 at `0`, have at `1` the norms of `y`, `y'` and, for their difference, of `y - y'`, and are complex
 differentiable with the same three bounds at the points `z` with `|z| x < R` (expected from
-`lem:background-gauge`, `lem:new-insertions` and `lem:action-two-tori`). Then `S + ρ δ` takes the
-place of `S` in the bound of the norm `N` of the pair.
+`lem:background-gauge`, `lem:new-insertions` and the proof of `prop:torus-consistency`(iii)).
+Then `S + ρ δ` takes the place of `S` in the bound of the norm `N` of the pair.
 
-The sizes in `StepGroup.tsum_newDeviationCoeff_le` are arbitrary, so that with `S + ρ δ` it gives
-`eq:new-tail` for the coefficients of this bound. -/
+For the coefficients of this bound `eq:new-tail` is the case `S + ρ δ` of
+`StepGroup.tsum_newDeviationCoeff_le`, which allows any sizes `S_𝒢 ≤ 3 e^{ν σ(𝒢)} B_𝒢`; for
+`S + ρ δ` this is assumed (expected from `cor:production-bound` for the pairs). -/
 theorem InsertionGroup.pairNorm_le_mul_insertionDeviation {N n M s : ℕ} [NeZero n] {g : CubeGrid n}
     {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond n)} {G : GaugeGroup N}
     (W : InsertionGroup g γ) (p : κ × ℕ) (U : GField G n)
@@ -84,9 +87,7 @@ theorem InsertionGroup.pairNorm_le_mul_insertionDeviation {N n M s : ℕ} [NeZer
     obtain ⟨f, f', h0, h0', -, -, h1, h⟩ := hf h
     exact ⟨f - f', by simp [h0, h0'], h1, fun z hz ↦ ⟨(h z hz).1.sub (h z hz).2.1,
       (h z hz).2.2.2.2⟩⟩
-  rw [pairNorm_apply]
-  refine (add_le_add (max_le h₁ h₂) (mul_le_mul_of_nonneg_left h₃ ρ.coe_nonneg)).trans_eq ?_
-  ring
+  exact (pairNorm_le_add_mul ρ h₁ h₂ h₃).trans_eq (by ring)
 
 section Carried
 
@@ -117,17 +118,17 @@ theorem PairOn.HolomorphicOn.pairNorm_sub_le_of_carried (ρ : ℝ≥0) (hG : G.L
     hh.norm_sub_le_of_carried hG hB ha hcG hcF hcurv hp hpU hpJ hq hr hη hrη hsη hdη
   have h₃ := key (hf.sub hf') fun y hy ↦ (hb y hy).2.2
   rw [Pi.sub_apply, Pi.sub_apply, sub_sub_sub_comm] at h₃
-  rw [pairNorm_apply, mul_add, mul_left_comm]
-  exact add_le_add (max_le (key hf fun y hy ↦ (hb y hy).1) (key hf' fun y hy ↦ (hb y hy).2.1))
-    (mul_le_mul_of_nonneg_left h₃ ρ.coe_nonneg)
+  exact (pairNorm_le_add_mul ρ (key hf fun y hy ↦ (hb y hy).1)
+    (key hf' fun y hy ↦ (hb y hy).2.1) h₃).trans_eq (by ring)
 
 /-- **A carried insertion on two tori after the gauge reduction**
 ([WL] `prop:torus-consistency`(iii), from `prop:one-carried` and `lem:pair-norm`(iii)). The pair
-`q'` is the carried datum and `q` the reduced one. We assume here that the two values at `q'` and
-their difference are at most `c` times those at `q` (expected from `lem:gauge-reduction` and
-`eq:covariance-law`, with `c = 2`, since the same complex gauge transformation acts on the two
-tori). Then the norm `N` of the values at `q'` is at most `c` times the sum of the norm `N` of the
-values at the real background `p` and the Schwarz term `2 η (M + ρ δ)`. -/
+`q'` is the carried datum and `q` the reduced one; `FullDressedLoopForm.HasReducedPair` has the two
+letters the other way round. We assume here that the two values at `q'` and their difference are at
+most `c` times those at `q` (expected from `lem:gauge-reduction` and `eq:covariance-law`, with
+`c = 2`, since the same complex gauge transformation acts on the two tori). Then the norm `N` of the
+values at `q'` is at most `c` times the sum of the norm `N` of the values at the real background `p`
+and the Schwarz term `2 η (M + ρ δ)`. -/
 theorem PairOn.HolomorphicOn.pairNorm_le_of_carried {c : ℝ} (ρ : ℝ≥0) (hG : G.LieInput)
     (hf : PairOn.HolomorphicOn G (stepNbhd G S β cF j a V.toConfig X) f)
     (hf' : PairOn.HolomorphicOn G (stepNbhd G S β cF j a V.toConfig X) f')
@@ -142,8 +143,11 @@ theorem PairOn.HolomorphicOn.pairNorm_le_of_carried {c : ℝ} (ρ : ℝ≥0) (hG
     (hq₃ : ‖f q' - f' q'‖ ≤ c * ‖f q - f' q‖) :
     pairNorm ℂ ρ (f q', f' q') ≤ c * (pairNorm ℂ ρ (f p, f' p) + 2 * η * (M + ρ * δ)) := by
   have hN : pairNorm ℂ ρ (f q', f' q') ≤ c * pairNorm ℂ ρ (f q, f' q) := by
-    rw [pairNorm_apply, pairNorm_apply, mul_add, mul_max_of_nonneg _ _ hc, mul_left_comm c]
-    exact add_le_add (max_le_max hq₁ hq₂) (mul_le_mul_of_nonneg_left hq₃ ρ.coe_nonneg)
+    refine (pairNorm_le_add_mul ρ
+      (hq₁.trans (mul_le_mul_of_nonneg_left (le_max_left _ ‖f' q‖) hc))
+      (hq₂.trans (mul_le_mul_of_nonneg_left (le_max_right ‖f q‖ _) hc)) hq₃).trans_eq ?_
+    rw [pairNorm_apply]
+    ring
   refine hN.trans (mul_le_mul_of_nonneg_left ?_ hc)
   have h := map_add_le_add (pairNorm ℂ ρ) (f p, f' p) (f q - f p, f' q - f' p)
   rw [Prod.mk_add_mk, add_sub_cancel, add_sub_cancel] at h

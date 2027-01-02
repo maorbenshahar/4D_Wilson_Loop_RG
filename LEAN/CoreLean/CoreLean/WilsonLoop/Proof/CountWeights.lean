@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Cluster.ActivityDifference
+public import CoreLean.WilsonLoop.Cluster.ClusterPairs
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 
 /-!
@@ -43,7 +43,7 @@ so the insertions may be replaced by `0`.
 
 open Finset
 
-open scoped ENNReal Nat Matrix.Norms.L2Operator
+open scoped ENNReal NNReal Nat Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -133,6 +133,67 @@ theorem IsDressed.countWeights (h : F.IsDressed π c b a hG) (hZ : t.label.NoLar
       fun _ _ ↦ norm_nonneg _, HardCoreGas.clusterWeight, norm_mul, Multiset.norm_prod_map]
     rfl
 
+omit [Fintype κ] in
+/-- **Count the pairs on two tori** in [WL] `prop:torus-consistency`(iii).
+On the compared groups `D`, take for `y` the insertion pair norm (`lp.pairNorm`) and
+for `Y` its production counterpart in `eq:pair-norm`. Both may be arbitrary weights.
+The two sums are assumed here (expected from `def:dressed-loop`(vi) at the old step,
+`eq:sup-clause` and `eq:production-clause`). Membership in the deviation species on
+the flat term and comparison of every member of a compared cluster are assumed here
+(expected from `prop:torus-consistency`(iii)). Injectivity and preservation of incompatibility
+in both directions on each such cluster are assumed here (expected from `lem:locality`(i)).
+All three weights vanish off the comparison. -/
+theorem countWeights_pairNorm {ι : Type*} (H : HardCoreGas ι)
+    (f : TermGroup C γ t.label.ord_le → ι) (r : ℝ≥0)
+    (D : Set (TermGroup C γ t.label.ord_le)) (T : Set (Multiset (TermGroup C γ t.label.ord_le)))
+    (Y : TermGroup C γ t.label.ord_le → ℝ≥0∞)
+    (hD : ∀ W ∈ F.groups, W ∈ D → F.IsDeviationSpecies W)
+    (hold : ∀ 𝔫, ∑' W, (F.deviationGroups 𝔫 ∩ D).indicator (fun W ↦ ENNReal.ofReal
+      (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size + extentRate c.ν Λ * W.extent)) * y W) W ≤
+        ENNReal.ofReal E)
+    (hprod : ∀ p, ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt p ∧ W ∈ D}.indicator (fun W ↦
+      ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ) * #W.2.domain) *
+        (Y W + ENNReal.ofReal (pairNorm ℂ r (F.subtracted W, H.activity (f W))))) W ≤
+          ENNReal.ofReal Q)
+    (hT : ∀ Γ ∈ T, ∀ W ∈ Γ, W ∈ D)
+    (hf : ∀ Γ ∈ T, Set.InjOn f {W | W ∈ Γ})
+    (hi : ∀ Γ ∈ T, ∀ W ∈ Γ, ∀ V ∈ Γ, H.Incompatible (f W) (f V) ↔ F.Incompatible W V) :
+    F.CountWeights c (D.indicator y)
+      (T.indicator fun Γ ↦ pairNorm ℂ r (F.clusterNumber Γ, H.clusterWeight (Γ.map f)))
+      (D.indicator fun W ↦ pairNorm ℂ r (F.subtracted W, H.activity (f W))) E Q where
+  old_le 𝔫 := by
+    refine (tsum_le_tsum fun W ↦ ?_).trans (hold 𝔫)
+    refine Set.indicator_le (fun W hW ↦ ?_) W
+    by_cases hw : W ∈ D
+    · rw [Set.indicator_of_mem (show W ∈ F.deviationGroups 𝔫 ∩ D from
+        ⟨⟨hD W hW.1 hw, hW.2⟩, hw⟩), Set.indicator_of_mem hw]
+    · rw [Set.indicator_of_notMem hw, mul_zero]
+      exact zero_le
+  made_le p := by
+    refine (tsum_le_tsum fun W ↦ ?_).trans (hprod p)
+    refine Set.indicator_le (fun W hW ↦ ?_) W
+    by_cases hw : W ∈ D
+    · rw [Set.indicator_of_mem (show W ∈ {W | W ∈ F.groups ∧ W.IsMadeAt p ∧ W ∈ D} from
+        ⟨hW.1, hW.2, hw⟩), Set.indicator_of_mem hw]
+      exact mul_le_mul' le_rfl le_add_self
+    · rw [Set.indicator_of_notMem hw, ENNReal.ofReal_zero, mul_zero]
+      exact zero_le
+  activity_nonneg := Set.indicator_nonneg fun _ _ ↦ apply_nonneg _ _
+  cluster_nonneg := Set.indicator_nonneg fun _ _ ↦ apply_nonneg _ _
+  cluster_le Γ := by
+    by_cases hΓ : Γ.map Subtype.val ∈ T
+    · rw [Set.indicator_of_mem hΓ, F.clusterNumber_map_val, Multiset.map_map]
+      have hm (W : F.madeGroups) (hW : W ∈ Γ) : W.val ∈ Γ.map Subtype.val :=
+        Multiset.mem_map.mpr ⟨W, hW, rfl⟩
+      refine F.referenceGas.pairNorm_clusterWeight_map_le H (f ∘ Subtype.val) Γ
+        (fun W hW V hV he ↦ Subtype.ext (hf _ hΓ (hm W hW) (hm V hV) he))
+        (fun W hW V hV ↦ hi _ hΓ _ (hm W hW) _ (hm V hV)) r ?_
+      intro W hW
+      rw [Set.indicator_of_mem (hT _ hΓ W (hm W hW))]
+      exact le_rfl
+    rw [Set.indicator_of_notMem hΓ]
+    exact norm_nonneg _
+
 namespace CountWeights
 
 /-- **The inputs of the root bound for the activities `w`** ([WL] `lem:root-bound`): the form
@@ -176,27 +237,17 @@ theorem rootedSumLE_member (hW : F.CountWeights c y z w E Q) (h : F.IsDressed π
   · simp
   have hu := one_le_unitConstant (by linarith [hγ.two_le] : (1 : ℝ) ≤ Λ)
   rw [ENNReal.ofReal_mul (Real.exp_pos _).le, ENNReal.ofReal_mul hK]
-  refine le_trans ?_ (mul_le_mul_right (TermGroup.tsum_cubeSet_le hk hγ (by nlinarith) hν0 hu
-    (fun W hW ↦ h.isConnected_domain W hW) (fun W hW ↦ h.geomSize_le W hW) y
-    (fun 𝔫 ↦ (tsum_le_tsum fun W ↦ ?_).trans (hW.old_le 𝔫)) Δ) _)
-  · -- the exponents at a cube, by `eq:member-share`
-    rw [← ENNReal.tsum_mul_left]
-    refine tsum_le_tsum fun W ↦ ?_
-    rw [← Set.indicator_mul_right _ fun _ ↦ ENNReal.ofReal (Real.exp (1 / 60))]
-    refine Set.indicator_le (fun W hWΔ ↦ ?_) W
-    rw [Set.indicator_of_mem (show W ∈ {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk) Λ} from
-        hWΔ.symm), ← mul_assoc (ENNReal.ofReal _), ← ENNReal.ofReal_mul (Real.exp_pos _).le,
-      mul_right_comm, ← Real.exp_add, ← Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le]
-    have hshare := W.four_mul_cubeSize_add_le hk hγ (h.isConnected_domain W hWΔ.2) hu
-      (h.geomSize_le W hWΔ.2) hν0.le hν hL
-    have hσ := mul_nonneg hν0.le W.2.size_nonneg
-    exact mul_le_mul' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (by linarith)))
-      ENNReal.ofReal_toReal_le
-  · -- the weights at a traversal, as `θ(W) ≥ 0`
-    refine Set.indicator_le (fun W hW𝔫 ↦ ?_) W
-    rw [Set.indicator_of_mem (show W ∈ F.groupsAt 𝔫 from hW𝔫)]
-    gcongr
-    linarith [h.θ_nonneg W hW𝔫.1]
+  refine le_trans ?_ (mul_le_mul_right
+    (h.tsum_weight_cubeSet_le hk hγ (y := y) hW.old_le (by nlinarith) Δ) _)
+  rw [← ENNReal.tsum_mul_left]
+  refine tsum_le_tsum fun W ↦ ?_
+  rw [← Set.indicator_mul_right _ fun _ ↦ ENNReal.ofReal (Real.exp (1 / 60))]
+  refine Set.indicator_le (fun W hWΔ ↦ ?_) W
+  rw [Set.indicator_of_mem (show W ∈ {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk) Λ} from
+      hWΔ.symm), ← mul_assoc (ENNReal.ofReal _), ← ENNReal.ofReal_mul (Real.exp_pos _).le,
+    mul_right_comm, ← Real.exp_add, ← Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le]
+  exact mul_le_mul' (ENNReal.ofReal_le_ofReal
+    (Real.exp_le_exp.mpr (h.member_exponent_le hk hγ hν hL hWΔ.2))) ENNReal.ofReal_toReal_le
 
 /-- **[WL] `prop:rooted-sums`(iii) for the numbers `z`**: on a term without large-field regions,
 under the first two conditions of `eq:count-conditions` and the smallness

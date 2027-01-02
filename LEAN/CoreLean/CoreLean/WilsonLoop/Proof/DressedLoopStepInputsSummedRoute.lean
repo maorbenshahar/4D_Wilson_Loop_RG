@@ -1,7 +1,11 @@
 module
 
+import CoreLean.WilsonLoop.Proof.BoundLoopForm
 import CoreLean.WilsonLoop.Proof.RecordedGaugeAction
 import CoreLean.WilsonLoop.Proof.RecordedStep
+import CoreLean.WilsonLoop.Proof.PendingReading
+import CoreLean.WilsonLoop.Proof.CollectedLoopLaw
+import CoreLean.WilsonLoop.Proof.SummedReadingShape
 import CoreLean.WilsonLoop.Proof.SummedRoute
 
 /-!
@@ -47,6 +51,45 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   -- [WL] `prop:step-identity`, Core `lem:step-term`. The recorded terms are gauge invariant.
   have _ := @DensityTerm.ComponentForm.GaugeAction.StateCovariant.recorded_outerVariables
   have _ := @RunData.exists_isRunInvariant_recordedRun
+  -- [WL] `sec:old-regions`. Supply the pending fields to bound groups on the summed route.
+  have _ := @RunData.fluct_recordedNext_eq_zero_of_relic
+  have _ := @PendingValue.mergeAbsorbedWith_data
+  have _ := @RunData.nextPending_outer_of_secondClass
+  have _ := @RunData.nextPending_outer_self
+  have _ := @PendingValue.mergeAbsorbed_data
+  have _ := @PendingValue.mergeAbsorbed_outer_of_notMem
+  have _ := @RunData.nextPending_of_mem_eq
+  have _ := @RunData.nextPending_of_mem_ne
+  have _ := @RunData.nextPending_outer_of_absorbed
+  have _ := @RunData.pendingReading_succ
+  have _ := @RunData.pendingReading_eq_trivial
+  -- Supplement `prop:ensemble-operation`(ii). Collect on the outer fields first, then
+  -- project to the joint law of the route. Flat terms have one key and one reading.
+  have _ := @TermExpansion.IsSummedLoop.symm.{0, 0, 0, 0, 0}
+  have _ := @TermExpansion.ae_eq_of_isSummedLoop_of_isSummedLoop.{0, 0, 0, 0, 0}
+  have _ := @TermExpansion.exists_collected.{0, 0, 0, 0, 0}
+  have _ := @ChainRunSetting.exists_isSummedLoop_readingObs
+  have _ := @ChainRunSetting.sameJointLaw_of_isSummedLoop_readingObs
+  have _ := @ChainRunSetting.retainedKey_eq_of_flatIndex
+  have _ := @ChainRunSetting.readingObs_flatField_eq_of_flatIndex
+  have _ := @ChainRunSetting.siteNbhd_component_eq_body.{0}
+  have _ := @ChainRunSetting.isReadingShape_zero
+  have _ := @ChainRunSetting.IsReadingShape.eq_of_readingObs_eq
+  have _ := @ChainRunSetting.IsReadingShape.norm_le
+  have _ := @ChainRunSetting.IsReadingShape.isEndpointFormOf_onTerm_of_flat
+  -- [WL] `sec:old-regions`, Supplement `prop:operation-groups`(v). With pending values fixed,
+  -- preserve the anchors and control the insertion on [WL] `eq:production-space`.
+  -- Recover the endpoint form on flat terms and bound the value on the support.
+  have _ := @DressedLoopForm.not_isDressed_of_insertion_ne.{0}
+  have _ := @BoundLoopForm.admissible_eq_univ.{0, 0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.isBoundDressed.{0, 0}
+  have _ := @FullDressedLoopForm.IsEndpointFormOf.isBoundFormOf.{0, 0}
+  have _ := @BoundLoopForm.IsBoundDressed.holomorphicOn_boundInsertion_productionNbhd.{0, 0}
+  have _ := @BoundLoopForm.IsBoundDressed.enorm_boundInsertion_le_madeSize.{0, 0}
+  have _ := @BoundLoopForm.IsBoundDressed.isFullyDressed.{0, 0}
+  have _ := @BoundLoopForm.IsBoundFormOf.isEndpointFormOf.{0, 0}
+  have _ := @BoundLoopForm.value_onTerm_congr.{0, 0}
+  have _ := @BoundLoopForm.IsBoundFormOf.norm_le.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

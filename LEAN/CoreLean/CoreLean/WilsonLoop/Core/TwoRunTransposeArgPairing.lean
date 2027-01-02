@@ -25,6 +25,12 @@ import CoreLean.WilsonLoop.Core.WalkReadable
 
 ## Main statements
 
+* `ParameterFamilies.gradientValue_eq_firstTransposeArg` identifies the argument of the
+  first transpose in the value entry of the gradient.
+* `ParameterFamilies.firstTransposeArg_eq_divergence` writes this argument as the sum of
+  a divergence and a bond product.
+* `TwoRunStep.IsTensorFormNear.mono` restricts the tensor form to a smaller ball and
+  enlarges the bounds in the estimate of the bond product.
 * `TwoRunStep.exists_pair_transposeArg_sub_le` compares the pairings for `μ₁` at one row.
 * `TwoRunStep.exists_pair_transposeArgs_sub_le` gives the estimates for `μ₁` and `μ₂` together.
 
@@ -79,11 +85,10 @@ theorem gradientValue_eq_firstTransposeArg (E : ParameterFamilies T hG m n κ)
         Ds2 (aC T) Φ.U (curv (aC T) hG (E.movedConfig Yc σ s Φ A')) - hessOp' (aC T) hG Φ.U A' -
         E.liftTranspose Yc σ s Φ (fderiv ℂ (E.linearise Yc σ s Φ) A')
           (E.firstTransposeArg Yc σ s Φ A') -
-        E.liftTranspose Yc σ s Φ (fderiv ℂ (fun X ↦ E.linearise Yc σ s Φ X -
-          retainedTripleSetQuadratic _ Φ.U (retainedLieProjection hG X).val
-            (retainedLieProjection hG X).val) A') Φ.J := rfl
+        E.liftTranspose Yc σ s Φ (fderiv ℂ (E.lineariseCubic Yc σ s Φ) A') Φ.J := rfl
 
-/-- The two terms paired with the lift in `μ₁` (Supplement `eq:gradient-products`). -/
+/-- The two terms paired with the lift in `μ₁` (Supplement `prop:two-run-gradients`,
+`eq:gradient-products`). -/
 theorem firstTransposeArg_eq_divergence (E : ParameterFamilies T hG m n κ)
     (Yc : Set (Tor (ellT T.L T.mT))) (σ : Finset (Tor (ellT T.L T.mT)))
     (s : Tor (ellT T.L T.mT) → ℂ) (Φ : Quad T N) (A' : Form1 N (SequenceAverages.N0 T)) :
@@ -242,25 +247,6 @@ private theorem exists_firstTransposeArg_bounds (hGc : IsClosed G.mats) (hν : �
       (fun i y hy ↦ (hY.field_le i y hy).trans (h₁.trans hsmall))
       (hY.plaq_le.mono subset_rfl hscale) (hY.plaq_moved_le.mono subset_rfl hscale) μ ν' x hi
 
-/-- Supplement `eq:tensor-form` persists on a smaller ball with larger bounds for the
-gauge, tensor and remainder. -/
-theorem IsTensorFormNear.mono {T : TwoRunStep hG ν} {g : Form1 N (SequenceAverages.N0 T.A)}
-    {v : Site (SequenceAverages.N0 T.A) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    {Υ : Form2 N (SequenceAverages.N0 T.A)} {q : Form1 N (SequenceAverages.N0 T.A)}
-    {x₀ : Site (SequenceAverages.N0 T.A)} {R R' δ δ' B B' η η' : ℝ}
-    (h : T.IsTensorFormNear g v Υ q x₀ R δ B η) (hR : R' ≤ R) (hδ : δ ≤ δ') (hB : B ≤ B')
-    (hη : η ≤ η') (hB₀ : 0 ≤ B) (hη₀ : 0 ≤ η') :
-    T.IsTensorFormNear g v Υ q x₀ R' δ' B' η' where
-  mem := h.mem
-  flat i x hx := (h.flat i x (hx.trans hR)).imp_right fun he ↦ he.trans
-    (mul_le_mul_of_nonneg_right hδ (div_nonneg (a0_pos _).le T.spacing_pos.le))
-  tensor_mem := h.tensor_mem
-  tensor_le i j x := (h.tensor_le i j x).trans (mul_le_mul_of_nonneg_right hB (a0_pos _).le)
-  value_mem i x hx := h.value_mem i x (hx.trans hR)
-  value_le i x hx := (h.value_le i x (hx.trans hR)).trans
-    ((mul_le_mul_of_nonneg_left hη hB₀).trans (mul_le_mul_of_nonneg_right hB hη₀))
-  eq i x hx := h.eq i x (hx.trans hR)
-
 open scoped Classical in
 variable (hG) in
 /-- The difference of the pairings for `μ₁` at one row in Supplement `prop:two-run-gradients`,
@@ -296,8 +282,17 @@ theorem exists_pair_transposeArg_sub_le (hGc : IsClosed G.mats) (hν : ν.IsLine
   refine ⟨min (min b (min d p)) (min (min c₁ c₂) (min c₃ 1)), by positivity,
     (C₁ + C₂) * L * W + C₃ * B, by positivity, ?_⟩
   intro T hT Yc σ s hs him hcl A' hA' hr row Z
-  obtain ⟨⟨hbα, hdα, hpα⟩, ⟨h₁, h₂⟩, h₃, -⟩ := by simpa only [le_min_iff] using hT
-  obtain ⟨⟨hbr, hdr, hpr⟩, -, -, hr₁⟩ := by simpa only [le_min_iff] using hr
+  obtain ⟨hα, hpair⟩ := le_min_iff.mp hT
+  obtain ⟨hbα, hdefα⟩ := le_min_iff.mp hα
+  obtain ⟨hdα, hpα⟩ := le_min_iff.mp hdefα
+  obtain ⟨hcurlValue, hliftOne⟩ := le_min_iff.mp hpair
+  obtain ⟨h₁, h₂⟩ := le_min_iff.mp hcurlValue
+  obtain ⟨h₃, -⟩ := le_min_iff.mp hliftOne
+  obtain ⟨hrsmall, hrpair⟩ := le_min_iff.mp hr
+  obtain ⟨hbr, hdefr⟩ := le_min_iff.mp hrsmall
+  obtain ⟨hdr, hpr⟩ := le_min_iff.mp hdefr
+  obtain ⟨-, hrLiftOne⟩ := le_min_iff.mp hrpair
+  obtain ⟨-, hr₁⟩ := le_min_iff.mp hrLiftOne
   obtain ⟨fine, coarse⟩ := bounds T hbα Yc σ s hs him A' hA' hbr
   let ρ := T.α + T.normB A'
   let M := L * ρ

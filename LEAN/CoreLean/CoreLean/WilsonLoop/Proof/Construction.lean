@@ -358,7 +358,7 @@ from `P` ([WL] `eq:beta-definition`, `ZeroCouplingSetting.historyStepBeta`); and
 `κ_j(C, χ)` are those recovered from the conditional words of the run ([WL] `eq:recover-step`),
 which determine the coefficients `μ`, `ζ` of the normalisation up to a gauge freedom which the
 normalisation does not see, on every loop of the ensembles of `thm:main`
-(`RGConstruction.IsWLConstruction.isChainLoopAt`).  The bound and the limit are therefore about
+(`RGConstruction.IsWLConstruction.isLevelChainLoopAt`).  The bound and the limit are therefore about
 the normalisation of [WL], not about free coefficients, for which the bound and the limit can be
 trivial (`CoreLean.WilsonLoop.boundOnly_trivial`).  Not yet pinned, each a debt: `β^c`, of which
 only the causality, the continuity and the bound `C₉ C_δ E^c_0 ĝ^{κ₀-4}` are pinned, for

@@ -1,22 +1,26 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.StoppedLayers
+public import CoreLean.WilsonLoop.Proof.CubeSystem
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
+public import CoreLean.WilsonLoop.Proof.StoppedLayers
 import CoreLean.WilsonLoop.Core.EnlargeCount
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
+import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 
 /-!
 # Boundary volumes at the stopping order
 
 The last paragraph of the proof of Supplement `prop:two-run-stopping` counts the volumes
 of the relics at their marks and the cubes of the twice-enlarged large-field regions.
-We bound these two sums before assigning coefficients or comparing the terms at each mark.
+Here we charge each whole relic region, which contains its marked cube.
 
 ## Main statements
 
 * `Label.sum_pointCount_relics_le` counts each relic once at its own order.
 * `Label.sum_card_enlarge_r_mul_le_historyVolume` bounds the volume of the inner cubes
   enlarged by any number of layers, with the full grid factor `(M Rᵢ)⁴`.
+* `Label.ConfinedRelics.inner_r_Z` identifies the inner cubes of `Zⱼ` with the cubes
+  meeting it at every order of the cube system.
 * `StoppingTerms.ComponentHistory.boundary_volume_le` bounds the sum of the two costs
   by `626` times the recorded component volume.
 
@@ -42,8 +46,8 @@ namespace CoreLean.WilsonLoop
 
 variable {C : CubeSystem} {n : ℕ}
 
-/-- At order `j` the relics counted at their marks in Supplement `prop:two-run-stopping`
-occupy at most the large-field region at that order. -/
+/-- At order `j` the whole relic regions, which contain the marked cubes of Supplement
+`prop:two-run-stopping`, have total point count at most that of the large-field region. -/
 theorem Label.sum_pointCount_relicsAt_le (ℓ : Label C n) (j : ℕ) :
     ∑ r ∈ ℓ.relicsAt j, C.pointCount r.1 r.2 ≤ C.pointCount j (ℓ.Z j) := by
   have hd : (↑(ℓ.relicsAt j) : Set _).PairwiseDisjoint Prod.snd :=
@@ -97,10 +101,26 @@ theorem Label.sum_card_enlarge_r_mul_le_historyVolume (ℓ : Label C n) (d : ℕ
   exact Nat.mul_le_mul_left _
     (CubeSystem.card_enlargeIter_inner_mul_le_pointCount (ℓ.succ_le_k j) _ d)
 
+/-- At every order of a confined label's cube system, the inner cubes of `Zⱼ` form the
+complement of the inner cubes of `Λⱼ`. Since `Zⱼ = Λⱼᶜ`, this complement consists of the
+cubes meeting `Zⱼ`, as in `Label.enlargedZ` and Supplement `prop:two-run-stopping`. -/
+theorem Label.ConfinedRelics.inner_r_Z {ℓ : Label C n} (h : ℓ.ConfinedRelics)
+    {j : ℕ} (hj : j ≤ C.k) :
+    (C.r j hj).inner (ℓ.Z j) = ((C.r j hj).inner (ℓ.Λ j))ᶜ := by
+  refine CubeGrid.IsUnion.inner_compl ?_
+  rcases Nat.eq_zero_or_pos j with rfl | h1
+  · rw [ℓ.Λ_zero]
+    exact CubeGrid.isUnion_univ
+  rcases le_or_gt j n with hjn | hjn
+  · exact h.1 j hjn h1
+  · rw [ℓ.Λ_of_lt j hjn]
+    exact CubeGrid.isUnion_empty
+
 /-- The volume count for the remaining boundary terms of Supplement `eq:stopped-density`.
-The relics cost at most one copy of the total history volume of [WL] `eq:history-quantities`,
-and the twice-enlarged regions with weights `Rᵢ⁴` cost at most `5⁴` copies. This holds
-for every term, without a restriction on the birth orders. -/
+The whole relic regions cost at most one copy of the total history volume of [WL]
+`eq:history-quantities`. Enlarging the inner cubes of `Zᵢ` twice and weighting by `Rᵢ⁴`
+costs at most `5⁴` copies. These are all the cubes meeting `Zᵢ` before enlargement, by
+`StoppingTerms.confined` and `Label.ConfinedRelics.inner_r_Z`. There is no birth restriction. -/
 theorem StoppingTerms.ComponentHistory.boundary_volume_le
     {W : ℂ} {L n : ℕ} {T : StoppingTerms W L n} (H : T.ComponentHistory)
     (k : T.expansion.Index) :
@@ -109,7 +129,6 @@ theorem StoppingTerms.ComponentHistory.boundary_volume_le
         ((T.cubeSystem.r (j + 1) ((T.label k).succ_le_k j)).inner ((T.label k).Z (j + 1)))) *
           T.cubeSystem.R (j + 1) ^ 4 : ℕ) : ℝ) ≤ 626 * H.totalVolume k := by
   have hL := pow_pos T.cubeSystem.L_pos 4
-  have hM : 0 < T.cubeSystem.M := pow_pos T.cubeSystem.L_pos _
   rw [← Nat.cast_add]
   calc
     _ ≤ ((626 * (T.label k).historyVolume univ : ℕ) : ℝ) := by
@@ -119,7 +138,7 @@ theorem StoppingTerms.ComponentHistory.boundary_volume_le
       · refine le_trans ?_ ((Nat.le_mul_of_pos_left _ hL).trans
           ((T.label k).sum_card_enlarge_r_mul_le_historyVolume 2))
         refine sum_le_sum fun j _ ↦ Nat.mul_le_mul_left _ ?_
-        exact Nat.pow_le_pow_left (Nat.le_mul_of_pos_left _ hM) 4
+        exact Nat.pow_le_pow_left (Nat.le_mul_of_pos_left _ T.cubeSystem.M_pos) 4
     _ = 626 * ((T.label k).historyVolume univ : ℝ) := by norm_num
     _ ≤ _ := mul_le_mul_of_nonneg_left (H.historyVolume_le_totalVolume k) (by norm_num)
 

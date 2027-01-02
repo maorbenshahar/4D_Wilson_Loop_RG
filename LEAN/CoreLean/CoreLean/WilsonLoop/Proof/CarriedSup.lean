@@ -12,8 +12,9 @@ public import CoreLean.WilsonLoop.Proof.InsertionTotal
 The sums are proved for arbitrary nonnegative sizes: Y at the present step and Z at production
 (`DressedLoopForm.tsum_excess_le_of_sizes`, `DressedLoopForm.tsum_carried_le_of_sizes`,
 `DressedLoopForm.tsum_sup_clause_le_of_sizes`). The theorems of `FullDressedLoopForm` are the case
-of the step norm and the recorded size of one form. They are meant to be used for two tori with
-the pair norms of `eq:pair-norm` as sizes, as in the third step of `prop:torus-consistency`(iii).
+of the step norm and the recorded size of one form. The general forms are meant to be used for two
+tori with the pair norms of `eq:pair-norm` as sizes, as in the third step of
+`prop:torus-consistency`(iii).
 
 `tsum_excess_le` sums over the steps of production. The production input includes θ,
 which `FullDressedLoopForm.madeWeight` alone omits. The set P is arbitrary. P may be the whole
@@ -60,6 +61,31 @@ theorem FullDressedLoopForm.sizedProductionWeight_madeSize {t : CoreTerm C G n}
     (H : FullDressedLoopForm t γ (d := d)) (c : DressedLoopConstants Λ) :
     H.sizedProductionWeight c H.madeSize = H.productionMadeWeight c := rfl
 
+/-- For the sizes at the production, `DressedLoopForm.sizedProductionWeight` is the weight of
+[WL] `eq:production-clause` in the definition of a dressed loop. -/
+theorem DressedLoopForm.sizedProductionWeight_productionSize {t : CoreTerm C G n}
+    (H : DressedLoopForm t γ (d := d)) (c : DressedLoopConstants Λ) :
+    H.sizedProductionWeight c H.productionSize = H.productionWeight c := by
+  funext W
+  rw [sizedProductionWeight, productionWeight, ← mul_assoc, ← ENNReal.ofReal_mul (exp_pos _).le,
+    ← mul_assoc (exp _), ← exp_add]
+
+/-- The summand of [WL] `eq:sup-clause` for a size Y is at most that of `eq:production-clause` for
+a size Z which bounds it. This turns the production clause for Z at the present step into the
+bound of the new groups in `DressedLoopForm.tsum_sup_clause_le_of_sizes`. -/
+theorem DressedLoopForm.supMultiplier_mul_le_sizedProductionWeight {t : CoreTerm C G n}
+    (H : DressedLoopForm t γ (d := d)) (c : DressedLoopConstants Λ)
+    {Y Z : TermGroup C γ t.label.ord_le → ℝ≥0∞} {W : TermGroup C γ t.label.ord_le}
+    (h : Y W ≤ Z W) : H.supMultiplier c W * Y W ≤ H.sizedProductionWeight c Z W := by
+  have hℓ : (1 : ℝ) ≤ W.2.domain.card := by exact_mod_cast W.2.domain_nonempty.card_pos
+  have hσ := exp_le_exp.mp (GenerationParams.exp_supSizeRate_le c.ν_pos W.2.size_nonneg)
+  rw [sizedProductionWeight, ← mul_assoc, ← ENNReal.ofReal_mul (exp_pos _).le, ← mul_assoc,
+    ← exp_add]
+  refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) h
+  refine le_trans ?_ (le_mul_of_one_le_right (exp_pos _).le hℓ)
+  rw [TermGroup.sizeWeight]
+  exact exp_le_exp.mpr (by linarith)
+
 /-- For the step norms, the weighted size is the summand of [WL] `eq:sup-clause`. -/
 theorem DressedLoopForm.supMultiplier_mul_stepNorm {t : CoreTerm C G n}
     (H : DressedLoopForm t γ (d := d)) (c : DressedLoopConstants Λ) :
@@ -101,7 +127,9 @@ variable (hy : ∀ W ∈ carriedGroups P 𝔫, y W ≤ Z W)
 
 include hy hδ in
 /-- The excess of one generation for the sizes y and Z, before changing ρ
-([WL] `prop:carried-sup`). -/
+([WL] `prop:carried-sup`). Assumed here are `hprod`, the production clause for Z at step j
+(expected from `eq:production-clause`), `hy`, that Z bounds y, and `hδ`, the bound of the relative
+sizes δ (expected from `eq:carried-sizes`). -/
 theorem tsum_generation_excess_le_of_sizes {j : ℕ} (hj : j ≤ k) {B : ℝ}
     (hprod : ∀ 𝔪 : κ × ℕ, ∑' W,
       {W | W ∈ P ∧ W.IsMadeAtStep j
@@ -147,8 +175,10 @@ variable (hL : (1 + p.β₀) ^ 6 < C.L) (hCS : 0 ≤ CS) (hρ : 0 ≤ ρ (k + 1)
 
 include hy hδ hL hCS hρ hratio hprod in
 /-- Sum the excess over the generations in [WL] `eq:carried-sup`, for any size Z at production
-which bounds y. The only production hypothesis is the weighted clause for Z at earlier steps
-(expected from `eq:production-clause`), without any recursive supremum bound. -/
+which bounds y. Assumed here are `hprod`, the weighted clause for Z at earlier steps (expected from
+`eq:production-clause`), `hy`, that Z bounds y, `hδ`, the bound of the relative sizes δ (expected
+from `eq:carried-sizes`), and `hratio`, the ratio of the ρ of two steps (expected from
+`eq:rho-ratio`). There is no recursive supremum bound among the hypotheses. -/
 theorem tsum_excess_le_of_sizes :
     ∑' W, (carriedGroups P 𝔫).indicator
         (fun W ↦ H.supMultiplier c W * FullDressedLoopForm.excess p c δ y W) W ≤
@@ -193,10 +223,16 @@ theorem tsum_excess_le_of_sizes :
 
 include hy hδ hL hCS hρ hratio hprod in
 /-- [WL] `eq:carried-sup` for arbitrary sizes: Y at the present step and Z at production, with
-`D = C_χ ρ̃_{k+1} δ̄*`. The bound of one carried group is assumed here (expected from
-`prop:one-carried`), and so are the production clause for Z (expected from `eq:production-clause`)
-and the bound of the real part y' (expected from `eq:tail-clause`). The sizes may be the
-pair norms of `eq:pair-norm`, as in the third step of [WL] `prop:torus-consistency`(iii). -/
+`D = C_χ ρ̃_{k+1} δ̄*`. Assumed here are:
+* `hstep`, the bound of one carried group (expected from `prop:one-carried`);
+* `hprod`, the production clause for Z (expected from `eq:production-clause`), and `hy`, that Z
+  bounds y;
+* `hdev`, the bound of the real part y' (expected from `eq:tail-clause`);
+* `hδ`, the bound of the relative sizes δ (expected from `eq:carried-sizes`);
+* `hratio`, the ratio of the ρ of two steps (expected from `eq:rho-ratio`).
+
+The sizes may be the pair norms of `eq:pair-norm`, as in the third step of [WL]
+`prop:torus-consistency`(iii). -/
 theorem tsum_carried_le_of_sizes {D : ℝ} (hD : 0 ≤ D)
     (hstep : ∀ W ∈ carriedGroups P 𝔫, Y W ≤ 2 * y' W + FullDressedLoopForm.excess p c δ y W)
     (hdev : ∑' W, (carriedGroups P 𝔫).indicator (fun W ↦ H.supMultiplier c W * y' W) W ≤
@@ -218,8 +254,12 @@ theorem tsum_carried_le_of_sizes {D : ℝ} (hD : 0 ≤ D)
   · rw [Set.indicator_of_notMem hW]
     exact zero_le
 
-/-- The whole [WL] `eq:sup-clause` for an arbitrary size Y, adding the groups made at the
-current step and using the smallness of the deviation contribution. -/
+/-- The last step of [WL] `eq:sup-clause` for an arbitrary size Y: the carried groups and the groups
+made at the current step together. This does not prove the clause outright. Assumed here are `hold`,
+the sum over the carried groups (the conclusion of `DressedLoopForm.tsum_carried_le_of_sizes`),
+`hnew`, the sum over the new groups (expected from `eq:production-clause` at the present step, by
+`DressedLoopForm.supMultiplier_mul_le_sizedProductionWeight`), and `hsmall`, the smallness
+`2 D ≤ ρ_{k+1}` of the deviation contribution (expected from `eq:deviation-scaling`). -/
 theorem tsum_sup_clause_le_of_sizes {D : ℝ} (hCS : 0 ≤ CS) (hρ : 0 ≤ ρ (k + 1))
     (hsmall : 2 * D ≤ ρ (k + 1))
     (hold : ∑' W, (carriedGroups P 𝔫).indicator (fun W ↦ H.supMultiplier c W * Y W) W ≤
@@ -266,8 +306,7 @@ theorem tsum_generation_production_le {j : ℕ} (hj : j ≤ k + 1) {B : ℝ}
     ∑' W, {W | W ∈ P ∧ W.1.val + 1 = j ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ (k + 1))}.indicator
       (fun W ↦ ENNReal.ofReal (exp (H.θ W + W.sizeWeight c.ν Λ)) * y W) W ≤
         (C.L : ℝ≥0∞) ^ (k + 1 - j) * ENNReal.ofReal B :=
-  DressedLoopForm.tsum_generation_production_le_of_sizes hj
-    (fun 𝔪 ↦ by rw [sizedProductionWeight_madeSize]; exact hprod 𝔪) hy
+  DressedLoopForm.tsum_generation_production_le_of_sizes hj hprod hy
 
 variable (hy : ∀ W ∈ carriedGroups P 𝔫, y W ≤ H.madeSize W)
   (hδ : ∀ W ∈ carriedGroups P 𝔫,
@@ -283,8 +322,7 @@ theorem tsum_generation_excess_le {j : ℕ} (hj : j ≤ k) {B : ℝ}
     ∑' W, {W | W ∈ P ∧ W.1.val + 1 = j ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ (k + 1))}.indicator
       (fun W ↦ H.supMultiplier c W * excess p c δ y W) W ≤
         ENNReal.ofReal (p.generationFactor C.L c.ν (k + 1 - j) * B) :=
-  DressedLoopForm.tsum_generation_excess_le_of_sizes hy hδ hj
-    fun 𝔪 ↦ by rw [sizedProductionWeight_madeSize]; exact hprod 𝔪
+  DressedLoopForm.tsum_generation_excess_le_of_sizes hy hδ hj hprod
 
 variable (hL : (1 + p.β₀) ^ 6 < C.L) (hCS : 0 ≤ CS) (hρ : 0 ≤ ρ (k + 1))
   (hratio : ∀ j ∈ Icc 1 k, ρ j ≤ (1 + p.β₀) ^ (6 * (k + 1 - j)) * ρ (k + 1))
@@ -300,8 +338,7 @@ hypothesis is the weighted clause at earlier steps, without any recursive suprem
 theorem tsum_excess_le :
     ∑' W, (carriedGroups P 𝔫).indicator (fun W ↦ H.supMultiplier c W * excess p c δ y W) W ≤
       ENNReal.ofReal (2 * p.generationConstant C.L c.ν * CS * ρ (k + 1)) :=
-  DressedLoopForm.tsum_excess_le_of_sizes hy hδ hL hCS hρ hratio
-    fun j hj 𝔪 ↦ by rw [sizedProductionWeight_madeSize]; exact hprod j hj 𝔪
+  DressedLoopForm.tsum_excess_le_of_sizes hy hδ hL hCS hρ hratio hprod
 
 include hy hδ hL hCS hρ hratio hprod in
 /-- [WL] `eq:carried-sup`, with `D = C_χ ρ̃_{k+1} δ̄*`. The three cases of `prop:one-carried`
@@ -313,8 +350,7 @@ theorem tsum_carried_sup_le {D : ℝ} (hD : 0 ≤ D)
     ∑' W, (carriedGroups P 𝔫).indicator (H.supWeight c) W ≤
       ENNReal.ofReal (2 * D + 2 * p.generationConstant C.L c.ν * CS * ρ (k + 1)) := by
   rw [← H.supMultiplier_mul_stepNorm]
-  exact DressedLoopForm.tsum_carried_le_of_sizes hy hδ hL hCS hρ hratio
-    (fun j hj 𝔪 ↦ by rw [sizedProductionWeight_madeSize]; exact hprod j hj 𝔪) hD hstep hdev
+  exact DressedLoopForm.tsum_carried_le_of_sizes hy hδ hL hCS hρ hratio hprod hD hstep hdev
 
 /-- The whole [WL] `eq:sup-clause`, adding the groups made at the current step and
 using the smallness of the deviation contribution. -/
