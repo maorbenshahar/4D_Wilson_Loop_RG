@@ -6192,6 +6192,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.HistoryCoarsening
 public import CoreLean.WilsonLoop.Proof.HistoryCoeffContinuity
 public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
+public import CoreLean.WilsonLoop.Proof.HistoryCoreRun
 public import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
 public import CoreLean.WilsonLoop.Proof.HistoryDensity
 public import CoreLean.WilsonLoop.Proof.HistoryDensityCongr
