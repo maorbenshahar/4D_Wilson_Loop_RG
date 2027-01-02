@@ -407,7 +407,7 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- holds for the step coefficients with which the word ratios have the exact factorisation
   -- (eq:exact-factorisation, thm:flat-part, prop:r-flat-part), and the recovery itself is proved.
   have _ := @FlowData.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
-  -- The inputs of eq:recover-step for the words of the run, a field of `IsWLConstruction`.
+  -- Proved inputs towards eq:recover-step (a field of `IsWLConstruction`, still open for the run).
   have _ := @ParameterConstants.TubeSetting.stepFactorRecoveryInputs
   -- The words are quotients by the positive value N_n[1](1; ℓ₀) (eq:flat-value-ratio), which the
   -- runs of the construction have at every history: they carry the conditions with which the terms

@@ -22,6 +22,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySampleObservables
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySmallness
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareGeometry
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
@@ -48,9 +49,10 @@ results from which it is to be derived, for the existence of the construction
 
 ## Implementation notes
 
-The groups are those of the inductive step `exists_isFullyDressedLoop_newLoop` which concern the
-recovery and its sources.  They are cited one by one and not through `dressedLoopStepInputs_groups`,
-which also collects results that rest on statements not yet proved.
+The groups are among those of the inductive step `exists_isFullyDressedLoop_newLoop` and concern the
+recovery and its sources; the group of its symmetries serves `cor:symmetries`(iii) and is left out.
+They are cited one by one and not through `dressedLoopStepInputs_groups`, which also collects
+results that rest on statements not yet proved.
 
 ## References
 
@@ -71,10 +73,11 @@ docstring of each group says what its results assume and what remains.  The iden
 words of a run is not proved here. -/
 theorem stepFactorRecoveryInputs : True := by
   -- [WL] `eq:recover-step`, the loops of the tests: the settings on the tori of the covers, the
-  -- level of the sampled squares, the refinements, and the observables of a single loop
-  -- (`def:loop-ensemble`).
+  -- level and the geometry of the sampled squares, the refinements, and the observables of a single
+  -- loop (`def:loop-ensemble`).
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_chain_tori
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_level
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_geometry
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_refinement
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_sample_observables
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_single_loop_observable
