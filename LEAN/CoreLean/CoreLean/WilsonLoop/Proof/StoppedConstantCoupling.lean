@@ -1,0 +1,257 @@
+module
+
+public import CoreLean.WilsonLoop.Proof.BackwardCoupling
+public import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
+import CoreLean.WilsonLoop.ForMathlib.Analysis.PowerBounds
+import CoreLean.WilsonLoop.Proof.ComparisonDecay
+
+/-!
+# The coupling cost of the local constants — Supplement `eq:stopped-density`
+
+In the proof of Supplement `prop:two-run-stopping` the local constants of the two runs differ at
+the order `j` by at most `C (ĝ_j² + ε_j²) |δ_j|` per position, where `δ_j` is the difference of the
+inverse squared couplings and `ε_j = A₀ ĝ_j (log ĝ_j⁻²)^{p₀}`. The backward sum
+`eq:coupling-backward` and `lem:young-constants` give `|δ_j| ≤ C w / ĝ_j` at the late orders, and
+the remaining factor `ĝ_j` absorbs the logarithms of `ε_j²`. Thus each position costs at most `C w`.
+
+This file proves the scalar estimate and applies it to the normalisations `z(g, ε)` of the gauge
+fixing (Core, `def:gauge-fixing`), summed over the positions of the orders.
+
+## Main statements
+
+* `IsCouplingSlope.exists_sq_add_sq_mul_abs_le`: the bounds `|δ| ≤ C B w / ĝ_n` and
+  `(ĝ_n² + ε_n²) |δ| ≤ C B w`.
+* `IsCouplingSlope.exists_sum_log_gaugeNormalisation_le`: the sum over the orders of the
+  differences of `log z(g, ε)`, with multiplicities bounded by volumes.
+* `ComparisonScales.exists_eventually_sq_add_sq_mul_abs_le`,
+  `ComparisonScales.exists_eventually_sum_log_gaugeNormalisation_le`: the same two estimates at
+  the rate `w` of `eq:comparison-scales` for the orders `K ≤ 4 n`, from the backward sum.
+
+## Implementation notes
+
+The Gaussian determinants among the local constants need a bound of their derivative in the inverse
+squared coupling by `C (ĝ² + ε²)` per position. This derivative, the count of the positions by the
+volumes and the missing domains are not treated here.
+
+## References
+
+Supplement `eq:comparison-scales`, `lem:young-constants`, `eq:coupling-backward`,
+`prop:two-run-stopping`; Core `def:admissible`, `def:gauge-fixing`, `def:local-density`.
+-/
+
+public section
+
+namespace CoreLean.WilsonLoop
+
+open Filter Finset
+
+open scoped Matrix.Norms.L2Operator
+
+/-! ### The cost per position -/
+
+/-- **The cost of a coupling difference per position** (Supplement, proof of
+`prop:two-run-stopping`: `|δ_j| ≤ C w / ĝ_j`, and "the loss `ℓ_j^{2p₀}` in `ε_j²` is absorbed by
+`ĝ_j`"). Here `ε_n = A ĝ_n (log ĝ_n⁻²)^p`. The bound on `δ` in terms of the distance from `K` is
+assumed here (expected from `eq:coupling-backward` and `lem:young-constants`), with a geometric
+part `x ≤ w`. The constant depends only on `c`, `A` and `p`. -/
+theorem IsCouplingSlope.exists_sq_add_sq_mul_abs_le {c p : ℝ} (hc : 0 < c) (A : ℝ) (hp : 0 ≤ p) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {K n : ℕ} {G : ℕ → ℝ} {gbar B x w δ : ℝ},
+      IsCouplingSlope G K c gbar → n ≤ K → 0 ≤ B → 0 ≤ w → x ≤ w →
+      |δ| ≤ B * (x + (1 + √(((K : ℝ) - n) / c)) * w) →
+      |δ| ≤ C * B * (w / G n) ∧
+        (G n ^ 2 + couplingThreshold A p (G n) ^ 2) * |δ| ≤ C * B * w := by
+  obtain ⟨M, hM₀, hM⟩ :=
+    Real.exists_one_add_log_rpow_mul_rpow_le (mul_nonneg hp zero_le_two) one_pos
+  have hD : 0 ≤ 2 + 1 / c := by positivity
+  refine ⟨(2 + 1 / c) * (1 + A ^ 2 * M), by positivity, ?_⟩
+  intro K n G gbar B x w δ h hn hB hw hx hδ
+  have hg := h.pos n hn
+  have hg₁ : G n ≤ 1 := (h.le_bound n hn).trans h.bound_le_one
+  have hl := Real.log_zpow_neg_two_nonneg hg hg₁
+  have hlog : Real.log (G n ^ (-2 : ℤ)) ^ (p * 2) * G n ≤ M := by
+    refine le_trans ?_ (hM (G n) hg hg₁)
+    rw [Real.rpow_one]
+    gcongr
+    linarith
+  -- The slope gives `√((K - n) / c) ≤ 1 / (c ĝ_n)`.
+  have hroot : 2 + √(((K : ℝ) - n) / c) ≤ (2 + 1 / c) / G n := by
+    rw [le_div_iff₀ hg]
+    linarith [h.mul_sqrt_le hn]
+  have hδ' : |δ| ≤ (2 + 1 / c) * B * (w / G n) := by
+    calc |δ| ≤ B * ((2 + √(((K : ℝ) - n) / c)) * w) :=
+          hδ.trans (mul_le_mul_of_nonneg_left (by linarith) hB)
+      _ ≤ B * ((2 + 1 / c) / G n * w) := by gcongr
+      _ = _ := by ring
+  have hfactor : G n + A ^ 2 * (Real.log (G n ^ (-2 : ℤ)) ^ (p * 2) * G n) ≤ 1 + A ^ 2 * M := by
+    gcongr
+  refine ⟨hδ'.trans ?_, ?_⟩
+  · have : 1 ≤ 1 + A ^ 2 * M := le_add_of_nonneg_right (by positivity)
+    gcongr
+    exact le_mul_of_one_le_right hD this
+  · calc _ ≤ (G n ^ 2 + couplingThreshold A p (G n) ^ 2) * ((2 + 1 / c) * B * (w / G n)) := by
+          gcongr
+      _ = (2 + 1 / c) * B * w *
+            (G n + A ^ 2 * (Real.log (G n ^ (-2 : ℤ)) ^ (p * 2) * G n)) := by
+          rw [couplingThreshold, Real.rpow_mul hl, Real.rpow_two]
+          field_simp
+      _ ≤ (2 + 1 / c) * B * w * (1 + A ^ 2 * M) := by gcongr
+      _ = _ := by ring
+
+/-! ### The normalisations of the gauge fixing -/
+
+section GaugeNormalisation
+
+variable {N : ℕ} [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
+
+omit [NeZero N] in
+/-- `z(g, ε) = 0` for `ε ≤ 0`: the neighbourhood `{‖v - id‖ < ε}` is empty. -/
+theorem gaugeNormalisation_of_nonpos (g : ℝ) {ε : ℝ} (hε : ε ≤ 0) :
+    gaugeNormalisation G g ε = 0 := by
+  have hball : gaugeBall G ε = ∅ := Set.eq_empty_of_forall_notMem fun v hv ↦
+    (norm_nonneg _).not_gt ((mem_gaugeBall.1 hv).trans_le hε)
+  rw [gaugeNormalisation_eq_integral, hball]
+  simp
+
+/-- The differences of `log z(g, ε)` between two runs, summed with multiplicities `m_i ≤ A vol_i`:
+if each `ε_i² |g_B⁻² - g_A⁻²|` is at most `D`, the sum is at most `D A V`, for a total volume at
+most `V` (Supplement, the constants in the proof of `prop:two-run-stopping`). -/
+theorem sum_mul_abs_log_gaugeNormalisation_sub_le {ι : Type*} {s : Finset ι}
+    {gA gB ε m vol : ι → ℝ} {D A V : ℝ} (hD : 0 ≤ D) (hA : 0 ≤ A) (hm : ∀ i ∈ s, 0 ≤ m i)
+    (hvol : ∀ i ∈ s, m i ≤ A * vol i) (hV : ∑ i ∈ s, vol i ≤ V)
+    (h : ∀ i ∈ s, ε i ^ 2 * |1 / gB i ^ 2 - 1 / gA i ^ 2| ≤ D) :
+    ∑ i ∈ s, m i * |Real.log (gaugeNormalisation G (gB i) (ε i)) -
+      Real.log (gaugeNormalisation G (gA i) (ε i))| ≤ D * A * V := by
+  have hterm (i : ι) (hi : i ∈ s) : |Real.log (gaugeNormalisation G (gB i) (ε i)) -
+      Real.log (gaugeNormalisation G (gA i) (ε i))| ≤ D := by
+    rcases le_or_gt (ε i) 0 with hε | hε
+    · simpa [gaugeNormalisation_of_nonpos G _ hε] using hD
+    · refine (abs_log_gaugeNormalisation_sub_le G (gA i) (gB i) (ε i) hε).trans ?_
+      linarith [h i hi, mul_nonneg (sq_nonneg (ε i)) (abs_nonneg (1 / gB i ^ 2 - 1 / gA i ^ 2))]
+  calc _ ≤ ∑ i ∈ s, A * vol i * D :=
+        sum_le_sum fun i hi ↦ mul_le_mul (hvol i hi) (hterm i hi) (abs_nonneg _)
+          ((hm i hi).trans (hvol i hi))
+    _ = D * A * ∑ i ∈ s, vol i := by rw [← sum_mul, ← mul_sum]; ring
+    _ ≤ D * A * V := by gcongr
+
+end GaugeNormalisation
+
+/-- **The cost of the normalisations of the gauge fixing** (Supplement, the constants in the proof
+of `prop:two-run-stopping`; Core `def:gauge-fixing`): the differences of `log z(g, ε_i)` at the
+couplings `g^A_i`, `g^B_i` of the two runs and the common `ε_i = A₀ ĝ_i (log ĝ_i⁻²)^p`, with
+multiplicities `m_i ≤ A vol_i`, sum to at most `C B A V w`. The bounds of the coupling differences
+are assumed here as in `IsCouplingSlope.exists_sq_add_sq_mul_abs_le`, and so is the count of
+the positions by the volumes. The constant depends only on `c`, `A₀` and `p`. -/
+theorem IsCouplingSlope.exists_sum_log_gaugeNormalisation_le {c p : ℝ} (hc : 0 < c) (A₀ : ℝ)
+    (hp : 0 ≤ p) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {N : ℕ} [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
+      {K l n : ℕ} {g gA gB x m vol : ℕ → ℝ} {gbar B w A V : ℝ},
+      IsCouplingSlope g K c gbar → n ≤ K + 1 → 0 ≤ B → 0 ≤ w →
+      (∀ i ∈ Ico l n, x i ≤ w) →
+      (∀ i ∈ Ico l n, |1 / gB i ^ 2 - 1 / gA i ^ 2| ≤
+        B * (x i + (1 + √(((K : ℝ) - i) / c)) * w)) →
+      0 ≤ A → (∀ i ∈ Ico l n, 0 ≤ m i) → (∀ i ∈ Ico l n, m i ≤ A * vol i) →
+      ∑ i ∈ Ico l n, vol i ≤ V →
+      ∑ i ∈ Ico l n, m i *
+        |Real.log (gaugeNormalisation G (gB i) (couplingThreshold A₀ p (g i))) -
+          Real.log (gaugeNormalisation G (gA i) (couplingThreshold A₀ p (g i)))| ≤
+        C * B * A * V * w := by
+  obtain ⟨C, hC, hcost⟩ := exists_sq_add_sq_mul_abs_le hc A₀ hp
+  refine ⟨C, hC, ?_⟩
+  intro N _ G _ K l n g gA gB x m vol gbar B w A V h hn hB hw hx hδ hA hm hvol hV
+  refine (sum_mul_abs_log_gaugeNormalisation_sub_le G (D := C * B * w) (by positivity) hA hm hvol
+    hV fun i hi ↦ ?_).trans_eq (by ring)
+  have hiK : i ≤ K := by have := (mem_Ico.1 hi).2; omega
+  refine le_trans ?_ (hcost h hiK hB hw (hx i hi) (hδ i hi)).2
+  gcongr
+  exact le_add_of_nonneg_left (sq_nonneg _)
+
+/-! ### At the rate of the comparison -/
+
+namespace ComparisonScales
+
+variable (S : ComparisonScales)
+
+/-- **The coupling differences at the late orders** (Supplement, proof of
+`prop:two-run-stopping`): for large `K` and all orders `n ≤ K` with `K ≤ 4 n`, in particular for
+`n ≥ l - 1`, the backward sum gives `|δ_n| ≤ C (1 + E + Z) w / ĝ_n` and
+`(ĝ_n² + ε_n²) |δ_n| ≤ C (1 + E + Z) w`, with `ε_n = A ĝ_n (log ĝ_n⁻²)^p`.
+
+Assumed here are the backward sum (expected from `eq:coupling-backward`), the bounds
+`e_i ≤ E m_i` and `z_j^pol ≤ Z w` (expected from `lem:young-constants`), and the individual bounds
+`HasSecondComparisonBounds`. The constant and the threshold for `K` precede the couplings, the
+orders and the trial constants `E`, `Z`. -/
+theorem exists_eventually_sq_add_sq_mul_abs_le (hS : 0 ≤ S.logPower) {c p t Cu Cz Cδ E₀ : ℝ}
+    (hc : 0 < c) (A : ℝ) (hp : 0 ≤ p) (ht : 0 < t) (ht' : t < 1)
+    (hu : 0 ≤ Cu) (hz : 0 ≤ Cz) (hd : 0 ≤ Cδ) (h₀ : 0 ≤ E₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ K : ℕ in atTop, ∀ {E Z : ℝ}, 0 ≤ E → 0 ≤ Z →
+      ∀ {J : ℕ} {G : ℕ → ℝ} {gbar : ℝ} {u z e δ : ℕ → ℝ},
+      IsCouplingSlope G K c gbar → 2 * J ≤ K →
+      HasSecondComparisonBounds G J K S.aStar Cu Cz u z →
+      (∀ i, 0 < i → i ≤ K →
+        e i ≤ E * comparisonWeight (S.logFactor K) t (S.comparisonRate K) G i) →
+      (∀ j ∈ Icc J K, z j ≤ Z * S.comparisonRate K) →
+      (∀ n ≤ K, |δ n| ≤ Cδ * ∑ i ∈ Ioc n K, (E₀ * e i + u i * z i)) →
+      ∀ n ≤ K, K ≤ 4 * n →
+        |δ n| ≤ C * (1 + E + Z) * (S.comparisonRate K / G n) ∧
+        (G n ^ 2 + couplingThreshold A p (G n) ^ 2) * |δ n| ≤
+          C * (1 + E + Z) * S.comparisonRate K := by
+  obtain ⟨B, hB, hback⟩ :=
+    exists_abs_coupling_sub_le_of_secondBounds hc S.two_lt_aStar ht ht' hu hz hd h₀
+  obtain ⟨C, hC, hcost⟩ := IsCouplingSlope.exists_sq_add_sq_mul_abs_le hc A hp
+  refine ⟨C * B, by positivity, ?_⟩
+  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_of_nonneg ht.le ht'] with K hK
+  intro E Z hE hZ J G gbar u z e δ h hJ hX he hlate hδ n hn hKn
+  have hw := S.comparisonRate_nonneg K
+  rcases hn.eq_or_lt with rfl | hlt
+  · -- At the last common order the backward sum is empty.
+    have hzero : |δ n| = 0 := le_antisymm (by simpa using hδ n le_rfl) (abs_nonneg _)
+    have hg := h.pos n le_rfl
+    rw [hzero, mul_zero]
+    constructor <;> positivity
+  · have hbound := (hback hE hZ h hJ (S.logFactor_nonneg K) (S.rpow_le_comparisonRate hS K) hX he
+      hlate (fun i hi ↦ hδ i hi.le) n hlt).1
+    simpa only [mul_assoc] using hcost h hn (by positivity) hw (hK n hKn hn) hbound
+
+/-- **The normalisations of the gauge fixing at the late orders** (Supplement, the constants in the
+proof of `prop:two-run-stopping`): for large `K` the differences of `log z(g, ε_i)` of the two runs
+at the orders `l ≤ i < n ≤ K + 1`, `K ≤ 4 l`, sum to at most `C (1 + E + Z) A V w`. The
+multiplicities are at most `A vol_i`, with total volume at most `V`. The assumptions on the
+coupling differences `1 / (g^B_i)² - 1 / (g^A_i)²` are those of
+`exists_eventually_sq_add_sq_mul_abs_le`. -/
+theorem exists_eventually_sum_log_gaugeNormalisation_le (hS : 0 ≤ S.logPower)
+    {c p t Cu Cz Cδ E₀ : ℝ} (hc : 0 < c) (A₀ : ℝ) (hp : 0 ≤ p) (ht : 0 < t) (ht' : t < 1)
+    (hu : 0 ≤ Cu) (hz : 0 ≤ Cz) (hd : 0 ≤ Cδ) (h₀ : 0 ≤ E₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ K : ℕ in atTop, ∀ {E Z : ℝ}, 0 ≤ E → 0 ≤ Z →
+      ∀ {N : ℕ} [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
+      {J l n : ℕ} {g gA gB u z e m vol : ℕ → ℝ} {gbar A V : ℝ},
+      IsCouplingSlope g K c gbar → 2 * J ≤ K →
+      HasSecondComparisonBounds g J K S.aStar Cu Cz u z →
+      (∀ i, 0 < i → i ≤ K →
+        e i ≤ E * comparisonWeight (S.logFactor K) t (S.comparisonRate K) g i) →
+      (∀ j ∈ Icc J K, z j ≤ Z * S.comparisonRate K) →
+      (∀ i ≤ K, |1 / gB i ^ 2 - 1 / gA i ^ 2| ≤
+        Cδ * ∑ j ∈ Ioc i K, (E₀ * e j + u j * z j)) →
+      K ≤ 4 * l → n ≤ K + 1 →
+      0 ≤ A → (∀ i ∈ Ico l n, 0 ≤ m i) → (∀ i ∈ Ico l n, m i ≤ A * vol i) →
+      ∑ i ∈ Ico l n, vol i ≤ V →
+      ∑ i ∈ Ico l n, m i *
+        |Real.log (gaugeNormalisation G (gB i) (couplingThreshold A₀ p (g i))) -
+          Real.log (gaugeNormalisation G (gA i) (couplingThreshold A₀ p (g i)))| ≤
+        C * (1 + E + Z) * A * V * S.comparisonRate K := by
+  obtain ⟨C, hC, hcost⟩ :=
+    S.exists_eventually_sq_add_sq_mul_abs_le hS hc A₀ hp ht ht' hu hz hd h₀
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [hcost] with K hK
+  intro E Z hE hZ N _ G _ J l n g gA gB u z e m vol gbar A V h hJ hX he hlate hδ hl hn hA hm
+    hvol hV
+  have hw := S.comparisonRate_nonneg K
+  refine (sum_mul_abs_log_gaugeNormalisation_sub_le G (D := C * (1 + E + Z) * S.comparisonRate K)
+    (by positivity) hA hm hvol hV fun i hi ↦ ?_).trans_eq (by ring)
+  obtain ⟨hli, hin⟩ := mem_Ico.1 hi
+  refine le_trans ?_ (hK hE hZ h hJ hX he hlate hδ i (by omega) (by omega)).2
+  gcongr
+  exact le_add_of_nonneg_left (sq_nonneg _)
+
+end ComparisonScales
+
+end CoreLean.WilsonLoop
