@@ -55,6 +55,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySampleObservables
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySmallness
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVertexTotals
@@ -846,6 +847,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_field_background
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_loop
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_value
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_continuity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pair_root_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
