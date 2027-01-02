@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Proof.HistoryReduction
 import CoreLean.WilsonLoop.Proof.InnerRegularLayers
 import CoreLean.WilsonLoop.Proof.LabelMassFibres
 import CoreLean.WilsonLoop.Proof.LayerComponentCost
+import CoreLean.WilsonLoop.Proof.MatchedRun
 import CoreLean.WilsonLoop.Proof.OperationLabelMass
 import CoreLean.WilsonLoop.Proof.RGExistence
 import CoreLean.WilsonLoop.Proof.RegularValues
@@ -460,6 +461,8 @@ theorem exists_eventually_hasHistorySummedRuns_of_hasDensities (G : GaugeGroup N
   have _ := @StepFrame.IsOperationOf.sameLabelMasses
   -- A map matching retained marks to summed indices preserves the histories by descent
   -- (`eq:history-quantities`). The label and fibre mass identities still need the induction.
+  -- Induct on the law at each key. Preservation through a step and its operation remains open.
+  have _ := @ParameterConstants.TubeSetting.isMatchedRun_of_step
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
   have _ := @StepFrame.Run.descentRegions_Z_eq_stepSites_index
   have _ := @ParameterConstants.TubeSetting.HistoryRun.sameHistoryMasses_of_fibres_of_index_eq
@@ -479,6 +482,8 @@ theorem exists_eventually_hasSummedRuns_of_hasDensities (G : GaugeGroup N)
       ∃ k : SummedRunConstants, P.ForallWLConstructionsBelow T C eMc O Hc
         (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasSummedRuns k) := by
   have := hsimple.neZero
+  -- A matched run would give the label masses directly, without the histories by descent.
+  have _ := @ParameterConstants.TubeSetting.IsMatchedRun.sameLabelMasses
   exact (exists_eventually_hasHistorySummedRuns_of_hasDensities G hsimple Λstar L hΛ hOdd hL).mono
     fun _ _ _ _ _ _ _ _ _ ⟨k, hk⟩ ↦ ⟨k, hk.mono fun _ _ h ↦ h.hasSummedRuns⟩
 

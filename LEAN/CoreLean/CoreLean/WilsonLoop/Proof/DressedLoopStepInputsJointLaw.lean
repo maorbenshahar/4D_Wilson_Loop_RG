@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 import CoreLean.WilsonLoop.Proof.SummedLoopVersion
 import CoreLean.WilsonLoop.Proof.RetainedMarksFlat
 import CoreLean.WilsonLoop.Proof.OuterReading
+import CoreLean.WilsonLoop.Proof.MatchedRun
 
 /-!
 # Inputs of the summed loop — Supplement `prop:ensemble-operation`
@@ -33,6 +34,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @CoreTerm.measurable_blockBackground
   have _ := @MarkedDensity.SameJointLaw.sameLabelMasses
   have _ := @MarkedDensity.not_sameJointLaw_one_zero
+  -- Core `eq:r-exponentiation`. Compare the runs with the fluctuations recorded.
+  have _ := @isMatchedRun_of_step
+  have _ := @IsMatchedRun.sameLabelMasses
   -- The live data and the block field from the background, and the converse.
   have _ := @Label.measurable_liveData
   have _ := @CoreTerm.BackgroundHasData.liveData_averages
