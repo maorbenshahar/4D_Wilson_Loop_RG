@@ -27,6 +27,7 @@ import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
+import CoreLean.WilsonLoop.Core.DivergenceDefect
 import CoreLean.WilsonLoop.Core.FormDefect
 import CoreLean.WilsonLoop.Core.FormDefectCurvature
 import CoreLean.WilsonLoop.Core.FormGalerkin
@@ -383,6 +384,7 @@ theorem twoRunInputs_scalar_defect_sources : True := by
   have _ := @WalkLocal.mem_tcube_of_dist_le
   have _ := @exists_scalarDefect_sources_of_onLocalCubes
   have _ := @Lattices.SeqDom.IsLocalShift.averagingPart_eq
+  have _ := @exists_hasDivergenceDefect
   have _ := @exists_formDefect_sources
   have _ := @OnFormCubes.formDefect_mono_rate
   have _ := @exists_formDefect_sources_for_galerkin
