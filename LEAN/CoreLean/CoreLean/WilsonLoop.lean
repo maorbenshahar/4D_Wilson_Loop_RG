@@ -4425,6 +4425,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 public import CoreLean.WilsonLoop.Core.TwoRunStep
+public import CoreLean.WilsonLoop.Core.TwoRunTransposeArgPairing
 public import CoreLean.WilsonLoop.Core.TwoRunTransposeBounds
 public import CoreLean.WilsonLoop.Core.TwoRunUnitMaps
 public import CoreLean.WilsonLoop.Core.TwoRunValuePairing
