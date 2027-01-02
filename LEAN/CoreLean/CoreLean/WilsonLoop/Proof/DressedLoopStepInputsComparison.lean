@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCutCurvature
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
 import CoreLean.WilsonLoop.Proof.PairMixedShells
@@ -317,6 +318,7 @@ theorem twoRunInputs_history_comparison : True := by
   -- plaquettes and on the bonds in the gauge of coordinate paths, and the second-order expansions.
   have _ := @GField.norm_curv_exteriorDiff_le
   have _ := @List.norm_sum_sub_one_le_of_prod_eq_one.{0}
+  have _ := @twoRunInputs_cut_curvature
   -- Supplement `eq:joint-mass`, `eq:attached-distance`: the larger product, the sum with one
   -- changed member and the distances of the tensors over the compatible families.
   have _ := @Finset.sum_max_prod_le.{0}
