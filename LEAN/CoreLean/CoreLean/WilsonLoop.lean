@@ -2481,6 +2481,7 @@ public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.MeanTransportBridge
 public import CoreLean.WilsonLoop.Core.MeanTransportClose
 public import CoreLean.WilsonLoop.Core.MeanTransportDilation
+public import CoreLean.WilsonLoop.Core.MeanTransportLipschitz
 public import CoreLean.WilsonLoop.Core.MeanTransportNearOne
 public import CoreLean.WilsonLoop.Core.MeanTransportSymm
 public import CoreLean.WilsonLoop.Core.MeanTransportTests

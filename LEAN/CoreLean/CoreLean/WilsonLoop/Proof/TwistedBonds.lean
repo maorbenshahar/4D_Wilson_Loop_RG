@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
+public import CoreLean.WilsonLoop.Core.MeanTransportLipschitz
 public import CoreLean.WilsonLoop.Core.PlainChainReading
 public import CoreLean.WilsonLoop.Core.TranslatedTransports
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.BiInvariant
@@ -37,15 +38,18 @@ number of moves (`eq:frame-error`).
   C⋆-ring; the forms `…_of_isU` are for unitary matrices in `GL(N, ℂ)`.
 * `norm_step_anchor_sub`, `norm_anchor_sub_le`, `norm_Ad_inv_sub_Ad_mul_inv_le`: the discrepancy of
   the rotations, and the boundary fields in the coordinates of the integration variables.
+* `norm_opTwist_sub_le_of_blockTransport`, `norm_anchor_sub_le_of_blockTransport`: the estimates at
+  an operation, with the discrepancy of the averages on a block in place of `‖κ_A s - s̄ κ_B‖`.
 * `norm_sub_Ad_le_of_boundaryBond`, `norm_boundaryBond_sub_le`: the conversion between `Z` and `h`.
 * `norm_sub_Ad_le_add_sum`: `eq:frame-error`.
 
 ## Implementation notes
 
 All estimates are at real arguments, where the configurations and the transformations are unitary.
-The discrepancies of the averages and of the transformations enter as they are: the bound of
-`‖κ_A s - s̄ κ_B‖` by the discrepancy of the averages on a block (from Core, `eq:argument-gauge`)
-is not proved here.
+In `norm_opTwist_sub_le` and `norm_anchor_sub_le` the discrepancies of the averages and of the
+transformations enter as they are. The term `‖κ_A s - s̄ κ_B‖` is bounded by the discrepancy of the
+averages on a block in `RetainedGauge.norm_blockTransport_mul_sub_le`, for the transports of Core,
+`eq:argument-gauge`, on their chart; the theorems with the suffix `_of_blockTransport` use it.
 
 ## References
 
@@ -368,6 +372,73 @@ theorem norm_restart_twist_sub_le_of_isU {T₁ T₁' C₁ C₂ p p' σ σ' : GLN
   simpa only [← Unitary.val_toUnits_apply, map_mul, map_inv, map_one, toUnits_mk] using h
 
 end IsU
+
+/-! ### The transformations to the gauge of the argument -/
+
+section Transport
+
+open BlockPaths AxialReference RetainedGauge
+
+variable {n : ℕ} [NeZero n] {V W : Config N n} {y : Site n} {h : ℕ} {δ : ℝ}
+  {t : RetainedGauge.TransportRule}
+
+/-- **The discrepancy at an operation, from that of the averages on a block** (Supplement, before
+`eq:frame-error`): `norm_opTwist_sub_le_of_isU` with `κ₁`, `κ₂` the transports of the averages `V`,
+`W` of the two runs from the centre `y` of a block to its point `x`, the first end of the bond
+(Core, `eq:argument-gauge`), and with the values at `x` and at `y` of the alignment `s` for `s` and
+`σ`. The term `‖κ₁ s(x) - s(y) κ₂‖` is replaced by `388 h δ`. On the bonds of the block the averages
+are unitary and, after the change of gauge `s`, within `δ` of each other. For the mean rule the
+chart of the transports is assumed here for both runs. -/
+theorem norm_opTwist_sub_le_of_blockTransport {s : Site n → GLN}
+    (hV : ∀ μ z, Bm y h z → Bm y h (z + unit n μ) → IsU (V μ z))
+    (hW : ∀ μ z, Bm y h z → Bm y h (z + unit n μ) → IsU (W μ z))
+    (hs : ∀ z, Bm y h z → IsU (s z)) (hn : 4 * h + 2 ≤ n)
+    (hVc : t = .mean → MeanTransportChartAt V y h)
+    (hWc : t = .mean → MeanTransportChartAt W y h)
+    (hd : ∀ μ z, Bm y h z → Bm y h (z + unit n μ) →
+      ‖((V μ z : GLN) : Mat) - (W.gauge s μ z : GLN)‖ ≤ δ) (x : Pts h)
+    {T₁ T₁' Z₁ Z₂ P₁ P₂ C₁ C₂ s' p p' σ' : GLN} (hT₁ : IsU T₁) (hT₁' : IsU T₁') (hZ₁ : IsU Z₁)
+    (hZ₂ : IsU Z₂) (hP₁ : IsU P₁) (hP₂ : IsU P₂) (hC₁ : IsU C₁) (hC₂ : IsU C₂) (hs' : IsU s')
+    (hp : IsU p) (hp' : IsU p') (hσ' : IsU σ') (T₂ T₂' : GLN) :
+    ‖((opTwist T₁ T₁' (blockTransport t V y h x) Z₁ P₁ C₁ : GLN) : Mat) -
+      (T₁ * p * T₂⁻¹ * opTwist T₂ T₂' (blockTransport t W y h x) Z₂ P₂ C₂ *
+        (T₁' * p' * T₂'⁻¹)⁻¹ : GLN)‖ ≤
+    ‖(Z₁ : Mat) - (s (ofs y (offP h x)) * Z₂ * s'⁻¹ : GLN)‖ +
+      ‖(P₁ : Mat) - (s (ofs y (offP h x)) * P₂ * s'⁻¹ : GLN)‖ +
+      ‖(C₁ : Mat) - (s y * C₂ * σ'⁻¹ : GLN)‖ + 776 * h * δ +
+      3 * ‖(p : Mat) - s y‖ + ‖(p' : Mat) - σ'‖ := by
+  have hy : Bm y h y := by simpa only [ofs_zero] using bm_ofs (y := y) hn (inM_zero h)
+  have hmain := norm_opTwist_sub_le_of_isU hT₁ hT₁' (isU_blockTransport t hV hn hVc x)
+    (isU_blockTransport t hW hn hWc x) hZ₁ hZ₂ hP₁ hP₂ hC₁ hC₂
+    (hs _ (bm_ofs hn (offP_inM h x))) hs' hp hp' (hs y hy) hσ' T₂ T₂'
+  linarith [norm_blockTransport_mul_sub_le t hV hW hs hn hVc hWc hd x]
+
+/-- **The discrepancy of the rotations at an operation, from that of the averages on a block**
+(Supplement, the paragraph on boundary fields in the coordinates of the integration variables):
+`norm_anchor_sub_le` with its term `‖κ₁ s₀ - σ κ₂‖` replaced by `388 h δ`. Here `κ₁`, `κ₂` are the
+transports from `y` to `x`, and `s₀`, `σ` the values of `s` at `x` and at `y`; the hypotheses on the
+block are those of `norm_opTwist_sub_le_of_blockTransport`. -/
+theorem norm_anchor_sub_le_of_blockTransport {s : Site n → GLN}
+    (hV : ∀ μ z, Bm y h z → Bm y h (z + unit n μ) → IsU (V μ z))
+    (hW : ∀ μ z, Bm y h z → Bm y h (z + unit n μ) → IsU (W μ z))
+    (hs : ∀ z, Bm y h z → IsU (s z)) (hn : 4 * h + 2 ≤ n)
+    (hVc : t = .mean → MeanTransportChartAt V y h)
+    (hWc : t = .mean → MeanTransportChartAt W y h)
+    (hd : ∀ μ z, Bm y h z → Bm y h (z + unit n μ) →
+      ‖((V μ z : GLN) : Mat) - (W.gauge s μ z : GLN)‖ ≤ δ) (x : Pts h)
+    (T₁ T₂ κ₁ κ₂ g₁ g₂ s₀ p σ a : unitary Mat)
+    (hκ₁ : (κ₁ : Mat) = blockTransport t V y h x) (hκ₂ : (κ₂ : Mat) = blockTransport t W y h x)
+    (hs₀ : (s₀ : Mat) = s (ofs y (offP h x))) (hσ : (σ : Mat) = s y) :
+    ‖((T₁ * p * T₂⁻¹ * (T₂ * κ₂ * g₂) : unitary Mat) : Mat) - (T₁ * κ₁ * g₁ * a : unitary Mat)‖ ≤
+      ‖((s₀ * g₂ : unitary Mat) : Mat) - (g₁ * a : unitary Mat)‖ + ‖(p : Mat) - σ‖ +
+        388 * h * δ := by
+  have hκ := norm_blockTransport_mul_sub_le t hV hW hs hn hVc hWc hd x
+  rw [Units.val_mul, Units.val_mul, ← hκ₁, ← hκ₂, ← hs₀, ← hσ] at hκ
+  have hmain := norm_anchor_sub_le T₁ T₂ κ₁ κ₂ g₁ g₂ s₀ p σ a
+  simp only [Submonoid.coe_mul] at hmain ⊢
+  linarith
+
+end Transport
 
 /-! ### The conversion between the bond variable and the boundary field -/
 
