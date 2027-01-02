@@ -4330,6 +4330,7 @@ public import CoreLean.WilsonLoop.Core.TranslatedTransports
 public import CoreLean.WilsonLoop.Core.TranslationCovariance
 public import CoreLean.WilsonLoop.Core.TransportCorrectionDifference
 public import CoreLean.WilsonLoop.Core.TransportFirstOrder
+public import CoreLean.WilsonLoop.Core.TransportPatchFields
 public import CoreLean.WilsonLoop.Core.TransportedData
 public import CoreLean.WilsonLoop.Core.TransportedGauge
 public import CoreLean.WilsonLoop.Core.TransverseBlochField
