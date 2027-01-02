@@ -117,8 +117,8 @@ theorem IsMatchedRun.sameLabelMasses {𝔇 : RunData S.cubeSystem G} {β : ℕ �
 /-- Induction on the order in [WL] `thm:densities`. Preservation of the recorded law
 through a step and its operation is assumed here (expected from Core `thm:inductive`,
 `thm:r-operation` and `eq:r-exponentiation`). The integral identities in `StepFrame.IsStepOf`
-and `StepFrame.IsOperationOf` test only the block field `V`. They do not supply this step,
-and the history still omits `A'^out` (Core `lem:step-term`). -/
+and `StepFrame.IsOperationOf` test only the block field `V`, so they do not supply this step for
+the law which includes the recorded outer variables. -/
 theorem isMatchedRun_of_step {𝔇 : RunData S.cubeSystem G} {β : ℕ → (ℕ → ℝ) → ℝ} {x : ℕ → ℝ}
     {R : S.HistoryRun G} {K : DensityConstructionConstants} {O : ROperationConstants}
     (h : R.IsWL x K O)

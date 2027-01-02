@@ -23,8 +23,9 @@ public import CoreLean.WilsonLoop.Proof.SummedEndpointFamily
 
 ## Implementation notes
 
-The induction uses transport of tests on the raw run. Transport through each of the two maps
-and the existence of dressed routes with uniform constants remain open.
+The induction uses transport of tests along the run of the history, which records `A′` before the
+collar tests (`RunData.fresh`, `RunData.next`). Transport through each of the two
+maps and the existence of dressed routes with uniform constants remain open.
 
 ## References
 
@@ -90,7 +91,7 @@ theorem carriedLoop_succ_eq_nextLoop_freshLoop
 @[deprecated (since := "2027-01-01")]
 alias carriedLoop_succ' := carriedLoop_succ_eq_nextLoop_freshLoop
 
-/-- **Transport through the step on the current raw run.** Assumed here for [WL] `sec:assembly`
+/-- **Transport through the step of the run.** Assumed here for [WL] `sec:assembly`
 and Supplement `prop:ensemble-operation`(ii), expected from Core `thm:step-density`,
 `lem:step-term` and `lem:step-gluing`.
 
@@ -105,7 +106,7 @@ theorem exists_transports_fresh (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumb
   have _ := @TermExpansion.Transports.of_kernel.{0, 0, 0, 0, 0, 1, 1, 0, 0, 0}
   sorry
 
-/-- **Transport through the operation on the current raw run.** Assumed here for Supplement
+/-- **Transport through the operation of the run.** Assumed here for Supplement
 `prop:ensemble-operation`(ii), expected from Core `thm:r-operation` and `lem:operation-seeds`.
 
 The collar tests of Core `def:preparatory-tests`(iv) read the actual outer variable.
@@ -284,11 +285,12 @@ theorem summedLoopFor_of_summedDressFor {C : PreCouplingConstants L}
 [WL] `thm:inductive-step`, `cor:dressed-every-step`, `sec:assembly` and Supplement
 `prop:ensemble-operation`(ii).
 
-Given the two transports, this is equivalent to the former statement of `exists_summedLoopFor`.
-`ChainRunSetting.IsSummedRoute.sameJointLaw` proves the induction on laws used in
-`summedLoopFor_of_summedDressFor`. Conversely, take the carried loop at zero and choose a
-summed witness at each positive order. Transport of equal laws then gives the collection
-condition at each step.
+The summed loop at each step must have the law of (V, U, A′, pending) of the loop carried from the
+previous step, for each label and each set of marks (`ChainRunSetting.IsSummedRoute.collect`,
+`MarkedDensity.SameRouteLaw`). Supplement `prop:ensemble-operation` reads the outer fields and the
+pending variables, so equality of the laws of (V, U) is not enough. Given the two transports, this
+statement implies `exists_summedLoopFor` (`summedLoopFor_of_summedDressFor`) and is stronger. The
+converse is not known, since a summed loop there only has the law of (V, U) of the carried loop.
 
 `ChainRunSetting.IsSummedShape` still requires the old dressed class on every term. It has
 no pending argument and requires insertion covariance under every gauge transformation.

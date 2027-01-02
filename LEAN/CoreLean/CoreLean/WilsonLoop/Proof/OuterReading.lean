@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.RunOuterVariables
 
 /-!
-# Reading the outer fields of a raw term — [WL] `sec:collar-groups`
+# Reading the outer fields of a term — [WL] `sec:collar-groups`
 
 ## Main definitions
 

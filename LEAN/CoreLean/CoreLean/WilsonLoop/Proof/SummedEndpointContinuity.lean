@@ -29,8 +29,9 @@ loop `W'`. This is why the choice of a supported term enters the evaluation alon
 
 The continuity theorem for a chain run uses positivity of the production radii through order
 `n ≤ Z.k`. It also uses `RunData.outerVariables_run_eq_zero` starting from
-`Density.outerVariables_initialTerm`. This vanishing holds for the current recursion at every
-field, including at order zero. The step of Core `def:step-operation` adds an outer variable.
+`Density.outerVariables_initialTerm`. This vanishing holds at every field of a term without large
+fields, including at order zero. On other terms the outer variable recorded in the step of Core
+`def:step-operation` survives on the outer bonds.
 
 ## References
 
@@ -54,8 +55,8 @@ variable {N L : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 block field at `V_n = 1` ([WL] `eq:dressed-loop`, `lem:flat-values`). The ensemble enters only
 through the run bounds. The paths and representations of the form are arbitrary.
 
-The proof uses `RunData.outerVariables_run_eq_zero`, which gives `A' = 0` for the terms of
-the present run. Core `lem:step-term` adds an outer variable. -/
+The proof uses `RunData.outerVariables_run_eq_zero`, which gives `A' = 0` for the terms of the run
+without large fields. The label of a flat term has no outer bonds. -/
 theorem continuousAt_value_flatField_of_isFullyDressed
     {κ : Type*} [DecidableEq κ] [Fintype κ] {d : κ → ℕ}
     {γ : κ → List (Bond Z.scales.size)} {π : ∀ i, UnitaryRep G (d i)}
@@ -81,7 +82,7 @@ variable {Λ : ℝ} {c : DressedRunConstants Λ PC.A₁ PC.p₀}
 /-- Continuity at `V_n = 1` for each flat form of a summed family ([WL] `eq:dressed-loop`,
 `lem:flat-values`). Only the strong class of the individual form is used. As in
 `continuousAt_value_flatField_of_isFullyDressed`, the proof relies on
-`RunData.outerVariables_run_eq_zero` for the present run (`A' = 0`). -/
+`RunData.outerVariables_run_eq_zero` on the flat term (`A' = 0`). -/
 theorem IsSummedEndpointFamily.continuousAt_value_flatField
     (h : Z.IsSummedEndpointFamily c hq E hG κ₀ n hn F W')
     (i : (Z.density n hn).FlatIndex hn) :

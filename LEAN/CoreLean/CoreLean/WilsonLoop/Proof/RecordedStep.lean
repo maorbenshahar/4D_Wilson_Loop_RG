@@ -21,7 +21,7 @@ recording. The operation that follows reads the record in the tests of the stage
 ## Implementation notes
 
 The step uses `CoreTerm.stepFluct` on the fields of `Density.stepOpt`. We keep the
-component forms of the raw terms. Their splitting groups the old fields and the new
+component forms of the terms before recording. Their splitting groups the old fields and the new
 outer variables by component. The cut is made only after integrating out the first class.
 
 ## References
@@ -217,9 +217,10 @@ abbrev recordedOldComponents (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.
 /-- Integrals of Core `thm:r-operation`(v). Only indices whose recorded fresh terms have
 construction data (`HasROperationData`) are kept. The change-of-variables clause tests
 `operationGaugeFactor`, which reads the recorded `outerVariables` through `Label.stageOuterTest`
-(Core `def:preparatory-tests`(iv)), so the index set need not be that of `RunData.next`.
-Before switching the run, the analogue of `hasROperationData_historyDensity` for the recorded
-fresh density is owed (Core `thm:r-operation`(i)). -/
+(Core `def:preparatory-tests`(iv)), so the index set need not be that of the operation on the
+step before recording. For a history `TubeSetting.hasROperationData_historyDensity` gives the data
+at every fresh term (Core `thm:r-operation`(i)). Its proof uses the open
+`TubeSetting.exists_isStageChainRoom_historyDensity`. -/
 abbrev recordedNextData (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
     (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) :=
   Density.constructionROperationData (𝔇.recordedFreshForm f hk a) (𝔇.op (n + 1))
