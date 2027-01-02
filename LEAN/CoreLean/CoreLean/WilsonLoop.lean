@@ -5960,6 +5960,7 @@ public import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 public import CoreLean.WilsonLoop.Proof.ConstructionLateChoices
 public import CoreLean.WilsonLoop.Proof.ConstructionRadius
 public import CoreLean.WilsonLoop.Proof.ConstructionRateInterval
+public import CoreLean.WilsonLoop.Proof.ConstructionRecursion
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
 public import CoreLean.WilsonLoop.Proof.ConvexBound
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
