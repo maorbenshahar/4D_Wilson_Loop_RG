@@ -50,6 +50,7 @@ import CoreLean.WilsonLoop.Proof.StoppedDensityRate
 import CoreLean.WilsonLoop.Proof.StoppedLayerAction
 import CoreLean.WilsonLoop.Proof.StoppedLayers
 import CoreLean.WilsonLoop.Proof.StoppedFirstSum
+import CoreLean.WilsonLoop.Proof.StoppedPairEstimate
 import CoreLean.WilsonLoop.Proof.StoppedWordSwap
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
@@ -299,6 +300,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.PairPresentation.lf_comparison_of_exponents
   have _ := @StoppingTerms.PairPresentation.estimate_of_exponents
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_mixed_tests
+  -- On a presented young pair in `sec:cauchy-proof`, combine the assumed layer and word
+  -- bounds of `prop:two-run-stopping` and `prop:dressed-loops-two-runs` with `eq:constant-swap`.
+  have _ := @ComparisonScales.eventually_pair_estimate_of_layers_constSwap
   -- Each excess of the trivial pair uses the sharp bound of its own run.
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_majorants
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_softProduct.{0}
