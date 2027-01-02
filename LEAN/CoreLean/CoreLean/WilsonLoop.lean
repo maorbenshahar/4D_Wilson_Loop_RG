@@ -6212,6 +6212,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
 public import CoreLean.WilsonLoop.Proof.HistoryMassBound
 public import CoreLean.WilsonLoop.Proof.HistoryMatching
 public import CoreLean.WilsonLoop.Proof.HistoryMatchingUnique
+public import CoreLean.WilsonLoop.Proof.HistoryMomentCovers
 public import CoreLean.WilsonLoop.Proof.HistoryNumeratorAtStopping
 public import CoreLean.WilsonLoop.Proof.HistoryNumeratorScale
 public import CoreLean.WilsonLoop.Proof.HistoryPairRates

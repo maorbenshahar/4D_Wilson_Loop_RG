@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.HistoryFluctBound
 import CoreLean.WilsonLoop.Proof.RecoveryChainTori
+import CoreLean.WilsonLoop.Proof.HistoryMomentCovers
 
 /-!
 # Step tori for the recovery of the loop factor
@@ -33,6 +34,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_chain_tori : True := b
   have _ := @exists_isStepSetting_of_isLevel
   have _ := @isChainLoopAt_cellNum
   have _ := @isLevelChainLoopAt_cellNum
+  -- Before choosing the flow of [WL] `def:construction`, get continuity and the bound
+  -- of `prop:coefficients` for the same βc as in the densities on the covers.
+  have _ := @ParameterConstants.RunFamily.HasMomentCovers.isCollectedCoeff
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
