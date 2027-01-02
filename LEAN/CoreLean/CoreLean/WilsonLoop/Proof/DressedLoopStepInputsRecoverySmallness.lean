@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.ConstructionLateChoices
+import CoreLean.WilsonLoop.Proof.ConstructionRateInterval
 import CoreLean.WilsonLoop.Proof.RecoverySmallness
 
 /-!
@@ -26,6 +27,9 @@ the representation they are so at all the steps for small `γ`.  What remains fo
 step: the bounds of the exponents by these numbers (`lem:coefficients`, `eq:operation-root`,
 `eq:flat-remainder`, `eq:r-flat-remainder`), with constants nondecreasing in `c_𝒞`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_smallness : True := by
+  -- [WL] `app:conditions`, stage 3. Before choosing the window bound in `def:construction`,
+  -- ensure both rate bounds and the block exponent threshold throughout the rate interval.
+  have _ := @WLThresholds.exists_rate_interval
   -- `d = L⁴ M R_j ≤ L⁵ M R_{j+1}`.
   have _ := @squareUnit_succ_le
   have _ := @PreCouplingConstants.eventually_ref_recovery_log_bounds
