@@ -21,9 +21,11 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 ## Main statements
 
 * `ContinuousMultilinearMap.pairNorm_le` and `ContinuousMultilinearMap.lp_pairNorm_le`
-  preserve the operator norm bound. `Multiset.pairNorm_prod_map_le` is the case of a product
-  over a multiset in a normed commutative algebra. `FormalMultilinearSeries.pairNorm_sum_le` gives
-  the series estimate, including the boundary of convergence of the majorant.
+  preserve the operator norm bound. `pairNorm_le_add_mul` and `lp.pairNorm_le_add_mul`
+  bound the norms by bounds on the values and on their difference.
+  `Multiset.pairNorm_prod_map_le` is the case of a product over a multiset in a normed
+  commutative algebra. `FormalMultilinearSeries.pairNorm_sum_le` gives the series estimate,
+  including the boundary of convergence of the majorant.
   `lp.pairNorm_tsum_mul_pow_le` gives the power series estimate for bounded functions.
 * `LinearMap.lp_pairNorm_le₂` and `lp.pairNorm_smul_le` give the two-factor estimate for
   contractive bilinear maps and scalar multiplication.
@@ -149,6 +151,15 @@ abbrev lp.pairNorm (R : ℝ≥0) (e : S → T) :
 @[simp] theorem lp.pairNorm_apply (e : S → T) (f : lp (fun _ : S ↦ E) ∞)
     (g : lp (fun _ : T ↦ E) ∞) :
     lp.pairNorm 𝕜 R e (f, g) = max ‖f‖ ‖g‖ + R * ⨆ s, ‖f s - g (e s)‖ := rfl
+
+/-- Uniform bounds on the two functions and on their difference at corresponding points bound
+`𝒩` ([WL] `eq:pair-norm`): the two suprema are taken separately. -/
+theorem lp.pairNorm_le_add_mul {e : S → T} {f : lp (fun _ : S ↦ E) ∞}
+    {g : lp (fun _ : T ↦ E) ∞} {α δ : ℝ} (hα : 0 ≤ α) (hδ : 0 ≤ δ) (hf : ∀ s, ‖f s‖ ≤ α)
+    (hg : ∀ t, ‖g t‖ ≤ α) (hfg : ∀ s, ‖f s - g (e s)‖ ≤ δ) :
+    lp.pairNorm 𝕜 R e (f, g) ≤ α + R * δ :=
+  add_le_add (max_le (lp.norm_le_of_forall_le hα hf) (lp.norm_le_of_forall_le hα hg))
+    (mul_le_mul_of_nonneg_left (lp.norm_le_of_forall_le hδ hfg) R.coe_nonneg)
 
 /-- Evaluating both functions at corresponding points costs at most `𝒩`
 ([WL] `eq:pair-norm`, `lem:pair-norm`(i)). -/
@@ -310,6 +321,17 @@ private theorem weighted_le_prod [DecidableEq ι] {a d : ι → ℝ} (ha : ∀ i
     (Finset.prod_add_mul_sum_le_prod_add_mul _ (fun i _ ↦ ha i) (fun i _ ↦ hd i)
       R.coe_nonneg) (norm_nonneg _)
 
+/-- The telescoping bound `ContinuousMultilinearMap.norm_image_sub_le'` with bounds `a i` of
+both arguments and `d i` of their difference ([WL] `lem:pair-norm`(ii)). -/
+theorem norm_image_sub_le_of_le [DecidableEq ι] {x y : ∀ i, E i} {a d : ι → ℝ}
+    (hx : ∀ i, ‖x i‖ ≤ a i) (hy : ∀ i, ‖y i‖ ≤ a i) (hxy : ∀ i, ‖x i - y i‖ ≤ d i) :
+    ‖m x - m y‖ ≤ ‖m‖ * ∑ i, ∏ j, if j = i then d i else a j := by
+  refine (m.norm_image_sub_le' x y).trans (mul_le_mul_of_nonneg_left (sum_le_sum fun i _ ↦
+    prod_le_prod₀ (fun j _ ↦ by split <;> positivity) fun j _ ↦ ?_) (norm_nonneg _))
+  split
+  · exact hxy i
+  · exact max_le (hx j) (hy j)
+
 /-- Multilinear maps obey their usual operator norm bound on pairs of values
 ([WL] `lem:pair-norm`(ii), with the factor `‖m‖` retained). -/
 theorem pairNorm_le (x y : ∀ i, E i) :
@@ -352,13 +374,10 @@ theorem lp_pairNorm_le (e : S → T) (f : ∀ i, lp (fun _ : S ↦ E i) ∞)
     (m.norm_mapBounded_le g fun _ ↦ le_max_right _ _)) ?_
   refine lp.norm_le_of_forall_le (mul_nonneg (norm_nonneg _)
     (sum_nonneg fun i _ ↦ prod_nonneg fun j _ ↦ by split <;> first | exact hd i | exact ha j))
-    fun s ↦ (m.norm_image_sub_le' (fun i ↦ f i s) (fun i ↦ g i (e s))).trans ?_
-  refine mul_le_mul_of_nonneg_left (sum_le_sum fun i _ ↦ prod_le_prod₀
-    (fun j _ ↦ by split <;> positivity) fun j _ ↦ ?_) (norm_nonneg _)
-  split
-  · exact lp.norm_apply_le_norm ENNReal.top_ne_zero (f i - lp.funLeftₗ 𝕜 e (g i)) s
-  · exact max_le_max (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _)
-      (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _)
+    fun s ↦ m.norm_image_sub_le_of_le
+      (fun i ↦ (lp.norm_apply_le_norm ENNReal.top_ne_zero (f i) s).trans (le_max_left _ _))
+      (fun i ↦ (lp.norm_apply_le_norm ENNReal.top_ne_zero (g i) (e s)).trans (le_max_right _ _))
+      fun i ↦ lp.norm_apply_le_norm ENNReal.top_ne_zero (f i - lp.funLeftₗ 𝕜 e (g i)) s
 
 end ContinuousMultilinearMap
 

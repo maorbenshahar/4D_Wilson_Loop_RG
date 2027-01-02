@@ -26,6 +26,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroupInsertionPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsInsertionContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMarkedSizePair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairedCovers
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootPairs
@@ -878,6 +879,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_level
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_symmetry
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_word_symmetry
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_size_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vacuum_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vertex_totals
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_geometry
