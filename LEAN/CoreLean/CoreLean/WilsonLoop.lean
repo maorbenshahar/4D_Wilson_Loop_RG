@@ -842,6 +842,7 @@ public import CoreLean.WilsonLoop.Core.CloseFieldAverages
 public import CoreLean.WilsonLoop.Core.CloseOldFamilies
 public import CoreLean.WilsonLoop.Core.CloseTransports
 public import CoreLean.WilsonLoop.Core.CoarseAverage
+public import CoreLean.WilsonLoop.Core.CoarseCorrectionGauge
 public import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 public import CoreLean.WilsonLoop.Core.CoarseCubes
 public import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
