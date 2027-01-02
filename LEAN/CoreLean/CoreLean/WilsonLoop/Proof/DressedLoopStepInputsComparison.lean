@@ -210,8 +210,11 @@ theorem twoRunInputs_history_comparison : True := by
   -- Sum the missing flat operation values in Supplement `eq:stopped-density` at the
   -- source or collection scale, given the per-order bounds for the paired readings.
   have _ := @Label.norm_sum_le_historyVolume_of_collection.{0}
+  -- Divide each run by its own trivial-term constant before comparing the pair
+  -- in `thm:lf-comparison` and `sec:cauchy-proof`.
+  have _ := @StoppingTerms.WeightedPushforward.smulMeasure
+  have _ := @StoppingTerms.PairPresentation.ofWeightedPushforward
   -- The excesses of `eq:three-piece` and the comparison on the common support.
-  have _ := @StoppingTerms.PairPresentation.ofMapWeighted
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
   have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
   have _ := @StoppingTerms.PairPresentation.lf_comparison_of_exponents

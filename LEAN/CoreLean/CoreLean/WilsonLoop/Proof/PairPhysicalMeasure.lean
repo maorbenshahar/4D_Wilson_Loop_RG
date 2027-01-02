@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.PairPresentation
+public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.MapWithDensity
 
 /-!
@@ -14,12 +15,13 @@ of Supplement `def:matched-terms` (ii) can have different source spaces.
 
 * `StoppingTerms.WeightedPushforward` records one term's map, density factors and word
   together with the hypotheses of `StoppingTerms.integrable_and_integral_eq_of_map_weighted`.
-* `StoppingTerms.WeightedPushforward.integrals` gives the mass and numerator as integrals
-  against the common measure.
+* `StoppingTerms.WeightedPushforward.mass_eq_integral` and
+  `StoppingTerms.WeightedPushforward.termNumerator_eq_integral` express the mass and
+  numerator as integrals against the common measure.
+* `StoppingTerms.WeightedPushforward.smulMeasure` scales the rest of the density with the run.
 * `StoppingTerms.PairPresentation.ofWeightedPushforward` pairs two such records for [WL]
   `eq:three-piece` and `sec:cauchy-proof`. The space, measure, tests, rests and words are
-  the supplied data by definition. `StoppingTerms.PairPresentation.ofMapWeighted` accepts
-  the same data as separate arguments.
+  the supplied data by definition.
 
 ## Implementation notes
 
@@ -28,9 +30,10 @@ by the mass of the term. Only the weighted measure of each source term needs to 
 The common measure need not be finite or σ-finite. The maps need only be almost everywhere
 measurable and may identify different fields.
 
-Each map identity uses the weighted measure of the input term. For [WL] `thm:lf-comparison`
-and `sec:cauchy-proof`, one passes `StoppingTerms.smulMeasure` for each run to divide by the
-constant of its own trivial term. There is no further hypothesis on normalisation.
+Each map identity uses the unnormalised term measure `(Re F)⁺ τ`. For [WL]
+`thm:lf-comparison` and `sec:cauchy-proof`, apply `WeightedPushforward.smulMeasure`
+to each record with the inverse of its run's positive trivial-term constant before
+pairing them. This leaves the common measure, tests and words unchanged.
 
 ## Physical inputs
 
@@ -47,7 +50,7 @@ constant of its own trivial term. There is no further hypothesis on normalisatio
 @[expose] public section
 
 open MeasureTheory
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 namespace CoreLean.WilsonLoop.StoppingTerms
 
@@ -105,31 +108,97 @@ structure WeightedPushforward {W : ℂ} {L n : ℕ} (A : StoppingTerms W L n)
   /-- The map from the fields of this term to the common variables. -/
   φ : (A.expansion.term i).Field → Ω
   /-- The product of the tests and indicators. -/
-  t : Ω → ℝ
+  test : Ω → ℝ
   /-- The remaining factor of the density. -/
-  u : Ω → ℝ
+  rest : Ω → ℝ
   /-- The conditional word. -/
-  v : Ω → ℂ
-  ht : 0 ≤ᵐ[μ] t
-  hu : 0 ≤ᵐ[μ] u
-  hm : AEMeasurable (fun x ↦ t x * u x) μ
-  hφ : AEMeasurable φ (A.expansion.term i).weighted
+  word : Ω → ℂ
+  test_nonneg : 0 ≤ᵐ[μ] test
+  rest_nonneg : 0 ≤ᵐ[μ] rest
+  aemeasurable_density : AEMeasurable (fun x ↦ test x * rest x) μ
+  aemeasurable_map : AEMeasurable φ (A.expansion.term i).weighted
+  /-- The pushforward of the unnormalised term measure has density `test * rest`. -/
   map_eq : (A.expansion.term i).weighted.map φ =
-    μ.withDensity (fun x ↦ ENNReal.ofReal (t x * u x))
-  hv : AEStronglyMeasurable v ((A.expansion.term i).weighted.map φ)
-  hi : Integrable (v ∘ φ) (A.expansion.term i).weighted
-  numerator_eq : A.termNumerator i = ∫ y, v (φ y) ∂(A.expansion.term i).weighted
+    μ.withDensity (fun x ↦ ENNReal.ofReal (test x * rest x))
+  aestronglyMeasurable_word : AEStronglyMeasurable word ((A.expansion.term i).weighted.map φ)
+  integrable_word_comp : Integrable (word ∘ φ) (A.expansion.term i).weighted
+  /-- Integrating the pullback of the word recovers the term numerator. -/
+  numerator_eq : A.termNumerator i = ∫ y, word (φ y) ∂(A.expansion.term i).weighted
+
+namespace WeightedPushforward
+
+variable {W : ℂ} {L n : ℕ} {A : StoppingTerms W L n} {i : A.expansion.Index}
+  {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- The integrable density and weighted word give the mass and numerator of [WL]
 `eq:term-integral` and `eq:term-expectation`, even when the term has zero mass. -/
-theorem WeightedPushforward.integrals
-    {W : ℂ} {L n : ℕ} {A : StoppingTerms W L n} {i : A.expansion.Index}
-    {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} (p : A.WeightedPushforward i μ) :
-    Integrable (fun x ↦ p.t x * p.u x) μ ∧ Integrable (fun x ↦ (p.t x * p.u x) • p.v x) μ ∧
-      A.mass i = (∫ x, p.t x * p.u x ∂μ) ∧
-      A.termNumerator i = ∫ x, (p.t x * p.u x) • p.v x ∂μ :=
-  integrable_and_integral_eq_of_map_weighted μ p.φ p.t p.u p.v p.ht p.hu p.hm p.hφ
-    p.map_eq p.hv p.hi p.numerator_eq
+theorem integrals (p : A.WeightedPushforward i μ) :
+    Integrable (fun x ↦ p.test x * p.rest x) μ ∧
+      Integrable (fun x ↦ (p.test x * p.rest x) • p.word x) μ ∧
+      A.mass i = (∫ x, p.test x * p.rest x ∂μ) ∧
+      A.termNumerator i = ∫ x, (p.test x * p.rest x) • p.word x ∂μ :=
+  integrable_and_integral_eq_of_map_weighted μ p.φ p.test p.rest p.word p.test_nonneg
+    p.rest_nonneg p.aemeasurable_density p.aemeasurable_map p.map_eq
+    p.aestronglyMeasurable_word p.integrable_word_comp p.numerator_eq
+
+/-- The density in [WL] `eq:term-integral` is integrable against the common measure. -/
+theorem integrable_density (p : A.WeightedPushforward i μ) :
+    Integrable (fun x ↦ p.test x * p.rest x) μ := p.integrals.1
+
+/-- The weighted word in [WL] `eq:term-expectation` is integrable on the common space. -/
+theorem integrable_density_smul_word (p : A.WeightedPushforward i μ) :
+    Integrable (fun x ↦ (p.test x * p.rest x) • p.word x) μ := p.integrals.2.1
+
+/-- The term mass in common variables, as in [WL] `eq:term-integral`. -/
+theorem mass_eq_integral (p : A.WeightedPushforward i μ) :
+    A.mass i = ∫ x, p.test x * p.rest x ∂μ := p.integrals.2.2.1
+
+/-- The numerator of [WL] `eq:term-expectation` in common variables. -/
+theorem termNumerator_eq_integral (p : A.WeightedPushforward i μ) :
+    A.termNumerator i = ∫ x, (p.test x * p.rest x) • p.word x ∂μ := p.integrals.2.2.2
+
+/-- Scaling a run multiplies the rest of its density by the same scalar. For the
+normalisation of [WL] `thm:lf-comparison` and `sec:cauchy-proof`, take `c` to be the inverse
+of the positive constant of the run's trivial term. -/
+@[simps]
+noncomputable def smulMeasure (p : A.WeightedPushforward i μ) (c : ℝ≥0) (hc : c ≠ 0) :
+    (A.smulMeasure c hc).WeightedPushforward i μ :=
+  have hweighted : ((A.smulMeasure c hc).expansion.term i).weighted =
+      (c : ℝ≥0∞) • (A.expansion.term i).weighted :=
+    (A.expansion.term i).weighted_smulMeasure c
+  have hmap : ((A.smulMeasure c hc).expansion.term i).weighted.map p.φ =
+      (c : ℝ≥0∞) • (A.expansion.term i).weighted.map p.φ :=
+    (congrArg (Measure.map p.φ) hweighted).trans (Measure.map_smul _ p.aemeasurable_map)
+  { φ := p.φ
+    test := p.test
+    rest := fun x ↦ (c : ℝ) * p.rest x
+    word := p.word
+    test_nonneg := p.test_nonneg
+    rest_nonneg := p.rest_nonneg.mono fun _ hx ↦ mul_nonneg c.coe_nonneg hx
+    aemeasurable_density := by
+      simp_rw [mul_left_comm (p.test _) (c : ℝ)]
+      exact p.aemeasurable_density.const_mul _
+    aemeasurable_map := by
+      rw [hweighted]
+      exact p.aemeasurable_map.mono_ac Measure.smul_absolutelyContinuous
+    map_eq := by
+      refine hmap.trans ?_
+      rw [p.map_eq, ← withDensity_smul' _ _ ENNReal.coe_ne_top]
+      congr 1
+      funext x
+      rw [Pi.smul_apply, smul_eq_mul, mul_left_comm (p.test x), ENNReal.ofReal_mul c.coe_nonneg,
+        ENNReal.ofReal_coe_nnreal]
+    aestronglyMeasurable_word :=
+      hmap.symm ▸ p.aestronglyMeasurable_word.mono_ac Measure.smul_absolutelyContinuous
+    integrable_word_comp := by
+      rw [hweighted]
+      exact p.integrable_word_comp.smul_measure ENNReal.coe_ne_top
+    numerator_eq := by
+      rw [termNumerator_smulMeasure, p.numerator_eq, hweighted]
+      change _ = ∫ y, p.word (p.φ y) ∂((c : ℝ≥0∞) • (A.expansion.term i).weighted)
+      rw [integral_smul_measure, ENNReal.coe_toReal, Complex.real_smul] }
+
+end WeightedPushforward
 
 /-- Present two terms on the common measure of [WL] `sec:shells` from their supplied
 weighted pushforwards. Each term keeps its own test, rest and word for `eq:three-piece`
@@ -139,34 +208,33 @@ noncomputable def PairPresentation.ofWeightedPushforward
     {i : A.expansion.Index} {j : B.expansion.Index} {Ω : Type} [MeasurableSpace Ω]
     {μ : Measure Ω} (a : A.WeightedPushforward i μ) (b : B.WeightedPushforward j μ) :
     A.PairPresentation B i j :=
-  have hA := a.integrals
-  have hB := b.integrals
   { Ω := Ω
     μ := μ
-    testA := a.t
-    testB := b.t
-    restA := a.u
-    restB := b.u
-    wordA := a.v
-    wordB := b.v
-    testA_nonneg := a.ht
-    testB_nonneg := b.ht
-    restA_nonneg := a.hu
-    restB_nonneg := b.hu
-    integrable_massA := hA.1
-    integrable_massB := hB.1
-    integrable_numeratorA := hA.2.1
-    integrable_numeratorB := hB.2.1
-    mass_left := hA.2.2.1
-    mass_right := hB.2.2.1
-    termNumerator_left := hA.2.2.2
-    termNumerator_right := hB.2.2.2 }
+    testA := a.test
+    testB := b.test
+    restA := a.rest
+    restB := b.rest
+    wordA := a.word
+    wordB := b.word
+    testA_nonneg := a.test_nonneg
+    testB_nonneg := b.test_nonneg
+    restA_nonneg := a.rest_nonneg
+    restB_nonneg := b.rest_nonneg
+    integrable_massA := a.integrable_density
+    integrable_massB := b.integrable_density
+    integrable_numeratorA := a.integrable_density_smul_word
+    integrable_numeratorB := b.integrable_density_smul_word
+    mass_left := a.mass_eq_integral
+    mass_right := b.mass_eq_integral
+    termNumerator_left := a.termNumerator_eq_integral
+    termNumerator_right := b.termNumerator_eq_integral }
 
 /-- `PairPresentation.ofWeightedPushforward` with separate arguments. The two maps,
 densities, word integrability and numerator identities are assumed here (expected from
 Supplement `def:matched-terms` (ii), `lem:matched-terms` and [WL] `eq:term-expectation`,
 `sec:shells`, `thm:lf-comparison`, `sec:cauchy-proof`). Each map identity uses its input
 term's weighted measure, with no further normalisation hypothesis. -/
+@[deprecated PairPresentation.ofWeightedPushforward +typeChanged (since := "2027-01-01")]
 noncomputable def PairPresentation.ofMapWeighted
     (φA : (A.expansion.term i).Field → Ω) (tA uA : Ω → ℝ) (vA : Ω → ℂ)
     (htA : 0 ≤ᵐ[μ] tA) (huA : 0 ≤ᵐ[μ] uA)
@@ -189,28 +257,28 @@ noncomputable def PairPresentation.ofMapWeighted
     A.PairPresentation B i j :=
   PairPresentation.ofWeightedPushforward (μ := μ)
     { φ := φA
-      t := tA
-      u := uA
-      v := vA
-      ht := htA
-      hu := huA
-      hm := hmA
-      hφ := hφA
+      test := tA
+      rest := uA
+      word := vA
+      test_nonneg := htA
+      rest_nonneg := huA
+      aemeasurable_density := hmA
+      aemeasurable_map := hφA
       map_eq := heA
-      hv := hvA
-      hi := hiA
+      aestronglyMeasurable_word := hvA
+      integrable_word_comp := hiA
       numerator_eq := hnA }
     { φ := φB
-      t := tB
-      u := uB
-      v := vB
-      ht := htB
-      hu := huB
-      hm := hmB
-      hφ := hφB
+      test := tB
+      rest := uB
+      word := vB
+      test_nonneg := htB
+      rest_nonneg := huB
+      aemeasurable_density := hmB
+      aemeasurable_map := hφB
       map_eq := heB
-      hv := hvB
-      hi := hiB
+      aestronglyMeasurable_word := hvB
+      integrable_word_comp := hiB
       numerator_eq := hnB }
 
 end CoreLean.WilsonLoop.StoppingTerms
