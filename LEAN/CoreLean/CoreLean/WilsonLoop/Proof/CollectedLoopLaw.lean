@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.SummedLoopVersion
+import CoreLean.WilsonLoop.Proof.StoppingTermsBasic
 
 /-!
 # Choosing the values of a summed loop — Supplement `prop:ensemble-operation`(ii)
@@ -77,14 +78,13 @@ theorem IsSummedLoop.congr_ae (h : 𝔈.IsSummedLoop k obs W W') (hm : ∀ i, Me
 /-- **Collection** for Supplement `prop:ensemble-operation`(ii). Assume that on the nonzero set
 of the integrand, `f` is bounded, measurable after extension by zero, and agrees almost
 everywhere with a summed loop. Use `f` there and the prescribed bounded measurable loop `r`
-elsewhere. The support condition `hs` holds by `ExpansionTerm.ae_weighted_of_integrand_ne_zero`. -/
+elsewhere. The weighted measure gives the zero set of the integrand measure zero. -/
 theorem exists_collected
     (h : 𝔈.IsSummedLoop k obs W W') {f r : ∀ i, (𝔈.term i).Field → ℂ}
     (hf : ∀ i, Measurable ({y | (𝔈.term i).integrand y ≠ 0}.indicator (f i)))
     (hr : ∀ i, Measurable (r i)) {B : ℝ}
     (hfB : ∀ i y, (𝔈.term i).integrand y ≠ 0 → ‖f i y‖ ≤ B) (hrB : ∀ i y, ‖r i y‖ ≤ B)
-    (e : ∀ i, ∀ᵐ y ∂(𝔈.term i).weighted, (𝔈.term i).integrand y ≠ 0 → f i y = W' i y)
-    (hs : ∀ i, ∀ᵐ y ∂(𝔈.term i).weighted, (𝔈.term i).integrand y ≠ 0) :
+    (e : ∀ i, ∀ᵐ y ∂(𝔈.term i).weighted, (𝔈.term i).integrand y ≠ 0 → f i y = W' i y) :
     ∃ v, 𝔈.IsSummedLoop k obs W v ∧ (∀ i y, (𝔈.term i).integrand y ≠ 0 → v i y = f i y) ∧
       ∀ i y, (𝔈.term i).integrand y = 0 → v i y = r i y := by
   classical
@@ -104,7 +104,9 @@ theorem exists_collected
       exact hrB i y
     · rw [hon i y hy]
       exact hfB i y hy
-  · filter_upwards [e i, hs i] with y he hy
+  · have hs : ∀ᵐ y ∂(𝔈.term i).weighted, (𝔈.term i).integrand y ≠ 0 :=
+      ExpansionTerm.ae_weighted_of_integrand_ne_zero fun _ h ↦ h
+    filter_upwards [e i, hs] with y he hy
     exact (hon i y hy).trans (he hy)
 
 end CoreLean.WilsonLoop.TermExpansion
