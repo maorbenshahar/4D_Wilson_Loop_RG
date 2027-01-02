@@ -27,8 +27,9 @@ reference gas on a torus; the line and corner coefficients are in
   `eq:allocation`).
 * `ClusterGas.RootBounded g D C`: `Σ_{Γ : b ∈ J_Γ} |Φ(Γ)| e^{D(Γ)} ≤ C` at every `b` (the second
   bound of `eq:root-bound`).
-* `ClusterGas.AgreeOn g₁ g₂ S`: the clusters within `S` of two gases correspond, with the same
-  positions and weights (`lem:locality`(i), as `lem:coefficients`(ii) uses it).
+* `ClusterGas.AgreeOn g₁ g₂ S` matches all clusters within `S` with equal positions and weights.
+  On a whole ray this is a sufficient condition stronger than `lem:locality`(i).
+  See `ClusterGas.RootMatch` for the comparison in `lem:coefficients`(ii).
 * `HardCoreGas.toClusterGas`: the clusters of a hard-core gas with `J_Γ = ⋃_{𝒢 ∈ Γ} J_𝒢`.
 
 ## Main statements
@@ -332,10 +333,11 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
   Iff.rfl
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-/-- **Two gases agree on a set of positions** (the generic form of [WL] `lem:locality`(i) as the
-proof of `lem:coefficients`(ii) uses it): the clusters of `g₁` within `S` correspond to the
-clusters of `g₂` within `S`, with the same positions and the same weights. For the bent path
-`B_{v,w}` and the line `ℓ_w`, `S = {b ≥ 0}` is the outgoing ray. -/
+/-- **Two gases agree on a set of positions** if their clusters within `S` correspond with
+the same positions and weights. For the bent path `B_{v,w}` and the line `ℓ_w`, agreement on
+the outgoing ray `S = {b ≥ 0}` is a sufficient condition stronger than [WL] `lem:locality`(i).
+The network of a cluster with all positions on that ray may reach the other ray. See
+`ClusterGas.RootMatch` for the comparison at each traversal in `lem:coefficients`(ii). -/
 def AgreeOn (g₁ : ClusterGas K ι E) (g₂ : ClusterGas K' ι E) (S : Set ι) : Prop :=
   ∃ e : g₁.clustersWithin S ≃ g₂.clustersWithin S,
     ∀ Γ, g₂.positions (e Γ) = g₁.positions Γ ∧ g₂.weight (e Γ) = g₁.weight Γ

@@ -10,7 +10,7 @@ import CoreLean.WilsonLoop.Proof.InverseSquare
 ## Main statements
 
 * `weightedAction_invCouplingSq_add_sum` telescopes the position-dependent coupling
-  against arbitrary action coefficients, retaining the sum of the coupling defects.
+  against arbitrary action coefficients, retaining the residual at each step.
 * `DensityCouplings.neg_action_sub_counterterms` gives the action identity in the proof
   of Supplement `prop:two-run-stopping` when the late defects vanish and the early cutoffs
   are one.
@@ -38,9 +38,17 @@ namespace CoreLean.WilsonLoop
 
 open Finset
 
+/-- Core `eq:coupling-defect` with the inverse squares of [WL] `eq:position-coupling`. -/
+theorem DensityCouplings.couplingDefect_eq_inv_sq {N : ℕ} {C : CubeSystem}
+    (D : DensityCouplings N C) (n : ℕ) :
+    D.couplingDefect n = (D.coupling n ^ 2)⁻¹ - (D.coupling (n + 1) ^ 2)⁻¹ -
+      D.β (n + 1) - D.βc (n + 1) := by
+  rw [couplingDefect, zpow_neg_two_eq_inv_sq, zpow_neg_two_eq_inv_sq]
+
 /-- Telescope [WL] `eq:position-coupling` against the action terms of `eq:regular-part`.
-With an arbitrary coefficient `b (j + 1)`, the correction at each step is minus the
-defect of Core `eq:coupling-defect` times the action weighted by the new cutoff. -/
+The correction at each step is minus `(g_j⁻² − g_{j+1}⁻² − b_{j+1})` times the action
+weighted by the new cutoff. For `b = β + βᶜ` the residual in parentheses is the defect
+`c_{j+1}` of Core `eq:coupling-defect`. -/
 theorem weightedAction_invCouplingSq_add_sum {N m : ℕ} [NeZero m]
     (g b : ℕ → ℝ) (φ : ℕ → Site m → ℝ) (U : Config N m) {l n : ℕ} (hl : l ≤ n) :
     weightedAction (invCouplingSq g φ n) U +
@@ -78,7 +86,7 @@ theorem DensityCouplings.neg_action_sub_counterterms {N : ℕ} {C : CubeSystem}
   have hzero (j : ℕ) (hj : j ∈ Ico l n) :
       (D.coupling j ^ 2)⁻¹ - (D.coupling (j + 1) ^ 2)⁻¹ -
         (D.β (j + 1) + D.βc (j + 1)) = 0 := by
-    simpa only [couplingDefect, zpow_neg_two_eq_inv_sq, sub_add_eq_sub_sub] using hd j hj
+    simpa only [couplingDefect_eq_inv_sq, sub_add_eq_sub_sub] using hd j hj
   rw [← neg_add', weightedAction_invCouplingSq_add_sum D.coupling (fun j ↦ D.β j + D.βc j) φ U hl,
     sum_eq_zero fun j hj ↦ by rw [hzero j hj, Complex.ofReal_zero, zero_mul],
     sub_zero, hconst, weightedAction_smul, weightedAction_one, neg_mul]

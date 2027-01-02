@@ -36,6 +36,10 @@ variable {C C' : CubeSystem} (hC : C.IsShift C')
 
 include hC
 
+/-- The block size `M` is the same in both runs ([WL] `lem:shared-parameters`(i)). -/
+theorem M_eq : C'.M = C.M := by
+  rw [M, M, hC.L_eq, hC.eM_eq]
+
 section CollectionOrder
 
 variable {R R' : CollectionRadii} {j : ℕ}
@@ -50,11 +54,10 @@ include hb h₀ h₁ h₂
 at shared orders, assuming the radius equalities of [WL] `lem:shared-parameters`(i). -/
 theorem isDepth_succ_iff (D : ℕ) :
     R'.IsDepth C' (j + 1) D ↔ R.IsDepth C j D := by
-  have hM : C'.M = C.M := by rw [M, M, hC.L_eq, hC.eM_eq]
   obtain ⟨hb₀, hb₁₂⟩ := Prod.mk.inj hb
   obtain ⟨hb₁, hb₂⟩ := Prod.mk.inj hb₁₂
   constructor <;> intro h <;> exact
-    { M_mul_R_le := by simpa only [hM, hC.R_succ, hC.L_eq] using h.M_mul_R_le
+    { M_mul_R_le := by simpa only [hC.M_eq, hC.R_succ, hC.L_eq] using h.M_mul_R_le
       ρbar₀_le := by simpa only [hC.L_eq, hb₀, h₀] using h.ρbar₀_le
       ρbar₁_le := by simpa only [hC.L_eq, hb₁, h₁] using h.ρbar₁_le
       ρbar₂_le := by simpa only [hC.L_eq, hb₂, h₂] using h.ρbar₂_le }

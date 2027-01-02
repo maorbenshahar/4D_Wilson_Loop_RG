@@ -7,16 +7,14 @@ public import CoreLean.WilsonLoop.Proof.ReferenceGas
 # Matches of the short clusters of two limit gases — the corner coefficient
 
 In the proof of [WL] `lem:coefficients`(ii) the density of the bent path at the traversal `b` is
-compared with that of a line. Only the clusters at `b` whose network has diameter less than `|b|`
-correspond in the two gases (`lem:locality`(i)); the others are costly (`eq:network-diameter`). This
+compared with that of a line. The clusters at `b` whose network has diameter less than `|b|`
+correspond in the two gases (`lem:locality`(i)). The others are costly (`eq:network-diameter`). This
 file turns such a correspondence, given with equal weights on large tori, into a
 `ClusterGas.RootMatch` of the limit gases, the hypothesis of
 `StepReferenceGases.cornerCoefficient_spec_of_rootMatch`.
 
 ## Main statements
 
-* `TorusGasSequence.frequently_torusWeight_ne_zero`: a cluster with a nonzero limit weight has a
-  nonzero weight on infinitely many tori.
 * `TorusGasSequence.nonempty_rootMatch_limitGas`: the match of the limit gases at two roots from a
   correspondence of the clusters of size less than `r`.
 
@@ -35,12 +33,6 @@ universe u u' v w
 namespace CoreLean.WilsonLoop.TorusGasSequence
 
 variable {K : Type v} {ι : Type w}
-
-/-- If the limit weight of a cluster is nonzero, its weight is nonzero on infinitely many tori. No
-convergence is needed: if the weights were eventually `0`, their limit would be `0`. -/
-theorem frequently_torusWeight_ne_zero (S : TorusGasSequence.{u} K ι) {Γ : K}
-    (h : S.limitWeight Γ ≠ 0) : ∃ᶠ m in atTop, S.torusWeight m Γ ≠ 0 := fun h0 =>
-  h (tendsto_const_nhds.congr' (h0.mono fun _ hm => (not_not.1 hm).symm)).limUnder_eq
 
 /-- **A match of two limit gases from their short clusters** ([WL] `lem:coefficients`(ii)): let the
 clusters of size less than `r` at the roots `b` and `b'` correspond, with the same number of
@@ -65,8 +57,7 @@ theorem nonempty_rootMatch_limitGas {K' ι' : Type*} (S : TorusGasSequence.{u} K
     Nonempty (S.limitGas.RootMatch T.limitGas b b' D D' (c * r) 0) := by
   refine ⟨.ofWeightEq e (fun _ h => h.1) (fun _ h => h.1) hcard (fun Γ => ?_)
     (fun Γ h hb h0 => ?_) (fun Γ h hb h0 => ?_)⟩
-  · simp only [limitGas_weight, limitWeight, ClusterGas.limWeight, limUnder,
-      Filter.map_congr (hw Γ)]
+  · exact S.limitWeight_eq_of_eventuallyEq T (hw Γ)
   · have hr : r ≤ size Γ := not_lt.1 fun hlt => h ⟨hb, hlt⟩
     exact (mul_le_mul_of_nonneg_left hr hc).trans (hD Γ hb (S.frequently_torusWeight_ne_zero h0))
   · have hr : r ≤ size' Γ := not_lt.1 fun hlt => h ⟨hb, hlt⟩

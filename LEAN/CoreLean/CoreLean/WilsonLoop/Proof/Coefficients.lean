@@ -136,9 +136,9 @@ theorem norm_cornerCoeff_le (gB : ClusterGas K ℤ E) (gIn : ClusterGas K₁ ℤ
 
 /-! ### The decay of the excess of the bent path -/
 
-/-- **Clusters which cross the corner are costly** (the generic form of [WL]
-`eq:network-diameter` as the proof of `lem:coefficients`(ii) uses it): the weight `D` is
-nonnegative, and a cluster with positions `b' < 0 ≤ b` has `c|b| ≤ D(Γ)` and `c|b'| ≤ D(Γ)`.
+/-- **Clusters which cross the corner are costly**. This consequence of [WL]
+`eq:network-diameter` is used for gases which agree on the rays. The weight `D` is nonnegative,
+and a cluster with positions `b' < 0 ≤ b` has `c|b| ≤ D(Γ)` and `c|b'| ≤ D(Γ)`.
 
 In [WL] `D = a°` and `c = 2c^T_E`: the network of such a cluster, on the bent path or on a line,
 contains the sites of the traversals `b` and `b'`, at distance at least `max(|b|, |b'|)` from
