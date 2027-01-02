@@ -18,12 +18,15 @@ import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 * `FormsLocal` compares groups and local scalar terms away from changes in the marks.
 * `ChainRunSetting.IsReadingShape` specifies one form per retained key, evaluated on
   `readingTerm` with the outer fields of the history.
+* `ChainRunSetting.IsSummedReadingFamily` adds the sums of the carried loop to this shape.
 
 ## Main statements
 
 The leading forms give `isReadingShape_zero`. On the supports, the key and `readingObs`
 determine the loop. The same form works on the original term, which stores the outer
-fields, and `IsReadingShape.isSummedShape` gives the shape of a summed family.
+fields. A route with this shape gives a summed family at each order
+(`IsSummedRoute.isSummedReadingFamily`). The estimates for endpoint families apply by
+`IsSummedReadingFamily.isSummedEndpointFamily`.
 `exists_isSummedLoop_readingObs` gives a conditional version for these observables.
 `exists_isSummedLoop_of_measurable` is the version for any measurable observables.
 `sameJointLaw_of_isSummedLoop_readingObs` gives the joint law used in the induction.
@@ -330,6 +333,71 @@ theorem IsReadingShape.isEndpointFormOf_onTerm_of_flat
       (W' i) :=
   h.isEndpointFormOf_onTerm i.1
 
+section Families
+
+variable (Z c hq E hG κ₀ n hn)
+
+/-- A summed loop of [WL] `cor:dressed-every-step` at one order. Its forms read the
+outer fields. The identity of sums in Supplement `prop:ensemble-operation`(ii) is tested
+here only on the retained key, block field and background. -/
+structure IsSummedReadingFamily
+    (F : ∀ i, FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim))
+    (W' : ∀ i, ((Z.density n hn).term i).Field → ℂ) : Prop
+    extends Z.IsReadingShape c hq E hG κ₀ n hn F W' where
+  /-- The sums over each retained key, tested on the block field and background. -/
+  isSummedLoop : (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+    (Z.retainedKey n hn) (Z.blockBackground n hn) (Z.ensembleLoop hq E n hn) W'
+
+/-- The leading words at order zero give a summed family without any transport of laws
+([WL] `def:dressed-loop`, `cor:dressed-every-step`). -/
+theorem isSummedReadingFamily_zero [NeZero L] (rg : RGConstruction G L) (h : 0 ≤ Z.k) :
+    Z.IsSummedReadingFamily c hq E hG (rg.ensembleStepFactor Z.setting.K q Z.gbar E 0) 0 h
+      (fun _ ↦ .leading _ _) (Z.ensembleLoop hq E 0 h) :=
+  ⟨Z.isReadingShape_zero c hq E hG rg h,
+    (Z.isSummedEndpointFamily_zero c hq E hG rg h).isSummedLoop⟩
+
+variable {Z c hq E hG κ₀ n hn}
+  {F : ∀ i, FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+    (d := fun j ↦ (E.loops.get j).2.dim)}
+  {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+
+/-- The inclusion of regular groups in [WL] `prop:old-regions`(ii) is unchanged when
+the forms are read on the original terms. -/
+theorem IsReadingShape.exists_regularPartIn_onTerm
+    (h : Z.IsReadingShape c hq E hG κ₀ n hn F W') (i : (Z.density n hn).Index) :
+    ∃ p, ((Z.density n hn).term p).label.NoLargeFields ∧
+      ((F i).onTerm ((Z.density n hn).term i)).RegularPartIn
+        ((F p).onTerm ((Z.density n hn).term p)) := by
+  obtain ⟨p, hp, hR⟩ := h.exists_regularPartIn i
+  exact ⟨p, hp, hR.regularGroups_subset, hR.insertion_eq, hR.subtracted_eq, hR.perInsertionCoeff_eq,
+    hR.madeSize_eq⟩
+
+/-- From a route as in [WL] `cor:dressed-every-step`, take the loop at one order and
+project its law to the observables used for summation. The projection uses the two open
+transport statements through `IsSummedRoute.sameJointLaw`. -/
+theorem IsSummedRoute.isSummedReadingFamily
+    {v : ∀ n (hn : n ≤ Z.k), ∀ i, ((Z.marked n hn).density.term i).Field → ℂ}
+    (h : Z.IsSummedRoute hq E v)
+    (hF : Z.IsReadingShape c hq E hG κ₀ n hn F (v n hn)) :
+    Z.IsSummedReadingFamily c hq E hG κ₀ n hn F (v n hn) :=
+  ⟨hF, TermExpansion.isSummedLoop_iff_sameKeyLaw.2 ⟨(h.isBoundedLoop n hn).1,
+    (h.isBoundedLoop n hn).2, (h.sameJointLaw Z hq E n hn).symm⟩⟩
+
+/-- The original terms store the outer fields. Hence the same loop and forms serve in
+[WL] `lem:term-bound` on every term, including terms with large fields. The sums and the
+common value on flat terms for `eq:flat-value-ratio` are unchanged. -/
+theorem IsSummedReadingFamily.isSummedEndpointFamily
+    (h : Z.IsSummedReadingFamily c hq E hG κ₀ n hn F W') :
+    Z.IsSummedEndpointFamily c hq E hG κ₀ n hn
+      (fun i ↦ (F i).onTerm ((Z.density n hn).term i)) W' where
+  isSummedLoop := h.isSummedLoop
+  isEndpointFormOf := h.toIsReadingShape.isEndpointFormOf_onTerm
+  exists_regularPartIn := h.toIsReadingShape.exists_regularPartIn_onTerm
+  eq_on_flat := h.eq_on_flat
+
+end Families
+
 /-- A loop with forms reading the outer fields has the shape of a summed family in [WL]
 `def:dressed-loop`, `sec:assembly`, with the same data on the original terms. -/
 theorem IsReadingShape.isSummedShape
@@ -338,10 +406,7 @@ theorem IsReadingShape.isSummedShape
     (h : Z.IsReadingShape c hq E hG κ₀ n hn F W') :
     Z.IsSummedShape c hq E hG κ₀ n hn (fun i ↦ (F i).onTerm ((Z.density n hn).term i)) W' where
   isEndpointFormOf := h.isEndpointFormOf_onTerm
-  exists_regularPartIn i :=
-    have ⟨p, hp, hR⟩ := h.exists_regularPartIn i
-    ⟨p, hp, hR.regularGroups_subset, hR.insertion_eq, hR.subtracted_eq, hR.perInsertionCoeff_eq,
-      hR.madeSize_eq⟩
+  exists_regularPartIn := h.exists_regularPartIn_onTerm
   eq_on_flat := h.eq_on_flat
 
 /-! ### Collection with the outer fields -/

@@ -91,8 +91,6 @@ theorem continuous_value_leading_flatField_zero (Z : PC.ChainRunSetting G P eMc 
   conv_lhs => rw [← hV]
   exact congrArg (κ₀ * GField.leadingWord _ _ ·) (Density.backgroundField_initialTerm _ _).symm
 
-namespace IsSummedEndpointFamily
-
 variable {Λ : ℝ} {Z : PC.ChainRunSetting G P eMc O Hc} {c : DressedRunConstants Λ PC.A₁ PC.p₀}
   {q : ℕ} {hq : Z.setting.K - q ≤ Z.setting.mT + Z.k}
   {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
@@ -101,6 +99,36 @@ variable {Λ : ℝ} {Z : PC.ChainRunSetting G P eMc O Hc} {c : DressedRunConstan
   {F : ∀ i, FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
     (d := fun j ↦ (E.loops.get j).2.dim)}
   {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+
+omit [ConnectedSpace G.carrier] in
+/-- The almost-everywhere identity before evaluating [WL] `eq:flat-value-ratio`.
+Only the sums of Supplement `prop:ensemble-operation`(ii) and a common loop value
+on flat terms are needed. -/
+theorem ae_flatNumerator_eq_of_isSummedLoop
+    (h : (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+      (Z.retainedKey n hn) (Z.blockBackground n hn) (Z.ensembleLoop hq E n hn) W')
+    (he : ∀ i j : (Z.density n hn).FlatIndex hn, ∀ V,
+      W' i ((Z.density n hn).flatField hn
+        (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) =
+      W' j ((Z.density n hn).flatField hn
+        (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) j V))
+    (i : (Z.density n hn).FlatIndex hn) :
+    ∀ᵐ V ∂haarField G (Z.setting.cubeSystem.cellNum n),
+      (Z.density n hn).flatNumerator hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn)
+          (Z.ensembleLoop hq E n hn) V =
+        (Z.density n hn).flatSum hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) V *
+          W' i ((Z.density n hn).flatField hn
+            (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) := by
+  have hF := Z.setting.integrable_historyDensity Z.runData Z.run.β Z.run.x Z.isRunData
+    Z.isOperationNumbers Z.isHistory hn fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn)
+  exact (Z.density n hn).ae_flatNumerator_eq_flatSum_mul hn _
+    (Z.setting.isPositive_historyDensity Z.runData Z.run.β Z.run.x n hn) hF
+    (Z.setting.measurable_carriedLoop _ _ _ _ _ n hn)
+    ⟨1, Z.norm_ensembleLoop_le_one hq E n hn⟩ h measurable_fst (fun _ _ ↦ rfl)
+    (s := {κ | κ.1 = Label.top Z.setting.cubeSystem n hn}) (fun _ ↦ Iff.rfl)
+    fun j V _ ↦ he j i V
+
+namespace IsSummedEndpointFamily
 
 omit [ConnectedSpace G.carrier] in
 /-- **The flat numerator is the flat sum times the summed loop** ([WL] `eq:flat-value-ratio`;
@@ -115,15 +143,8 @@ theorem ae_flatNumerator_eq
           (Z.ensembleLoop hq E n hn) V =
         (Z.density n hn).flatSum hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) V *
           W' i ((Z.density n hn).flatField hn
-            (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) := by
-  have hF := Z.setting.integrable_historyDensity Z.runData Z.run.β Z.run.x Z.isRunData
-    Z.isOperationNumbers Z.isHistory hn fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn)
-  exact (Z.density n hn).ae_flatNumerator_eq_flatSum_mul hn _
-    (Z.setting.isPositive_historyDensity Z.runData Z.run.β Z.run.x n hn) hF
-    (Z.setting.measurable_carriedLoop _ _ _ _ _ n hn)
-    ⟨1, Z.norm_ensembleLoop_le_one hq E n hn⟩ h.isSummedLoop measurable_fst (fun _ _ ↦ rfl)
-    (s := {κ | κ.1 = Label.top Z.setting.cubeSystem n hn}) (fun _ ↦ Iff.rfl)
-    fun j V _ ↦ h.eq_on_flat j i V
+            (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) :=
+  ae_flatNumerator_eq_of_isSummedLoop h.isSummedLoop h.eq_on_flat i
 
 /-- **The conditional word is the value of the dressed form of a supported flat term** ([WL]
 `eq:flat-value-ratio`, `lem:flat-values`; Supplement `prop:ensemble-operation`,
