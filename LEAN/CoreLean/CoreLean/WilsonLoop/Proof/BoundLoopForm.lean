@@ -32,6 +32,8 @@ single family of forms of `DressedLoopForm`. We test the common size and summabi
 conditions on every fibre over an attained pending value, with uniform constants.
 For pending values attained on the support, the joint domain contains the production
 space and the same made size bounds the frozen production supremum plus the subtraction.
+The production space depends on `realConf`, which has no lower bound before the current
+step on terms with large fields. So we ask the same near the background of each such field.
 We require holomorphy in the pair at fixed outer fields on this domain.
 Measurability of the pending map is separate from measurability of insertions.
 
@@ -321,6 +323,16 @@ structure IsBoundDressed (pend : t.Field → RelicRegion C → R) (hp : Measurab
   boundProductionSup_add_le : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty →
     ∀ x, t.integrand x ≠ 0 →
       (F.frozen (pend x)).productionSup c bs W + ‖F.subtracted W‖ₑ ≤ F.madeSize W
+  /-- At every later step the domain of a bound group contains the pairs near the background
+  of each field of the support ([WL] `eq:space-of-step`, `prop:old-regions`(iv)). -/
+  stepNbhd_subset_boundDomain : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty → ∀ x, t.integrand x ≠ 0 →
+    ∀ q ∈ stepNbhd G C.toScales c.βd c.cF k (bs k).stepRadius (t.backgroundConfig x)
+      (W.2.dependenceSet (8 * C.M)), (q, t.outerVariables x) ∈ F.boundDomain (pend x) W
+  /-- The made size also bounds the insertion there ([WL] `prop:old-regions`(iv)). -/
+  enorm_boundInsertion_add_le : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty → ∀ x, t.integrand x ≠ 0 →
+    ∀ q ∈ stepNbhd G C.toScales c.βd c.cF k (bs k).stepRadius (t.backgroundConfig x)
+      (W.2.dependenceSet (8 * C.M)),
+      ‖F.boundInsertion (pend x) W q (t.outerVariables x)‖ₑ + ‖F.subtracted W‖ₑ ≤ F.madeSize W
   smul_mem_boundDomain : ∀ W ∈ F.groups, (F.relicsOf W).Nonempty → ∀ x, t.integrand x ≠ 0 →
     ∀ v ∈ F.admissible W, ∀ q ∈ F.boundDomain (pend x) W,
       (GaugeTransform.map G.carrier.subtype v • q.1,
@@ -415,6 +427,8 @@ theorem FullDressedLoopForm.IsFullyDressed.isBoundDressed (h : F.IsFullyDressed 
   mem_boundDomain _ _ h := (Finset.not_nonempty_empty h).elim
   productionSpace_subset_boundDomain _ _ h := (Finset.not_nonempty_empty h).elim
   boundProductionSup_add_le _ _ h := (Finset.not_nonempty_empty h).elim
+  stepNbhd_subset_boundDomain _ _ h := (Finset.not_nonempty_empty h).elim
+  enorm_boundInsertion_add_le _ _ h := (Finset.not_nonempty_empty h).elim
   smul_mem_boundDomain _ _ h := (Finset.not_nonempty_empty h).elim
   boundInsertion_gauge _ _ h := (Finset.not_nonempty_empty h).elim
   holomorphicOn_boundInsertion _ _ h := (Finset.not_nonempty_empty h).elim
