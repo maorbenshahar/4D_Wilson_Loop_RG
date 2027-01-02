@@ -9,6 +9,7 @@ import CoreLean.LocalUnitsAverages
 import CoreLean.PropagatorsCorGaugeTrivialPointwise
 import CoreLean.PropagatorsCorParameterOrder
 import CoreLean.SFGaugeOps
+import CoreLean.WilsonLoop.Core.BlockInverseForm
 import CoreLean.WilsonLoop.Core.CriticalPathLinear
 import CoreLean.WilsonLoop.Core.FinerNumbers
 import CoreLean.WilsonLoop.Core.GaugeIdentityComponent
@@ -171,6 +172,16 @@ theorem IsSmallNear.exists_regular_gauge (h : IsSmallNear S G V Ω α) (hG : G.L
         Nat.mul_comm 2 i, pow_mul]
       exact diff i μ ν x hx hx' hi
 
+open Classical in
+/-- Point entries of the compressed data inverse on sites, as used in Supplement
+`prop:data-operators`, are the corresponding entries on the determining indices. -/
+theorem blockSiteInverse_apply_single {y w : Fine[S]} (hy : y ∈ detB S.toDomSeq)
+    (hw : w ∈ detB S.toDomSeq) (Z : Mat) :
+    blockSiteInverse hG S D V (Pi.single w Z) y =
+      blockInvD S hG (fun _ ↦ True) logM V 1 D (Pi.single (toBP S w hw) Z) (toBP S y hy) :=
+  blockOnSites_single_apply (S := S) (blockInvD S hG (fun _ ↦ True) logM V 1 D)
+    ⟨y, hy⟩ ⟨w, hw⟩ Z
+
 namespace HasScalarRunBounds
 
 /-- Reblocking does not change either operator or the distance in `prop:data-operators`. -/
@@ -223,9 +234,10 @@ private theorem of_agree (h : HasScalarRunBounds S hG W D r C)
     have hc := fun g ↦ (Gp_supp S hG W 1 D (fun _ ↦ True) logM g).2
     rw [hgp, ← hc, hp, hc]
     exact h.divergence w hw f M hM hs hf y hy x hx
-  · unfold blockSiteInverse
-    rw [blockInvD_local hG he hq]
-    exact h.data
+  · intro y hy w hw Z
+    rw [blockSiteInverse_apply_single hy hw, blockInvD_local hG he hq,
+      ← blockSiteInverse_apply_single hy hw]
+    exact h.data y hy w hw Z
 
 variable {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
 
@@ -252,12 +264,9 @@ private theorem norm_blockSiteInverse_gauge (hG : G.LieInput)
     · simp [Pi.single_eq_of_ne h, Ad]
   have he := hc (Pi.single b X)
   rw [hsingle] at he
-  change ‖extB S (blockInvD S hG (fun _ ↦ True) logM (W.gauge u) 1 D
-    (RpL S (Pi.single w.val Z))) y.val‖ =
-    ‖extB S (blockInvD S hG (fun _ ↦ True) logM W 1 D (RpL S (Pi.single w.val X))) y.val‖
-  rw [restrict_single_det S _ w.property, restrict_single_det S _ w.property, he]
-  simp only [b, extB, dite_eq_left y.property, WalkFamilies.uB_toBP u y.property,
-    GaugeGroup.opNorm_Ad (hu y.val)]
+  rw [blockSiteInverse_apply_single y.property w.property,
+    blockSiteInverse_apply_single y.property w.property, he]
+  simp only [b, X, WalkFamilies.uB_toBP u y.property, GaugeGroup.opNorm_Ad (hu y.val)]
 
 /-- Transport the scalar bounds of `prop:data-operators` by Core `thm:propagators`(iii). -/
 private theorem gauge (h : HasScalarRunBounds S hG W D r C)
@@ -401,8 +410,7 @@ theorem exists_hasScalarRunBounds [CompactSpace G.carrier] (hG : G.LieInput) (L 
   let T := retainedBaseReblock S m hmS cells
   have hTL : T.L = L := hSL
   have hTR : 21 * L ≤ T.R := by
-    change 21 * L ≤ S.R * S.L ^ (S.mM - m)
-    rw [hSL]
+    rw [retainedBaseReblock_R, hSL]
     calc
       21 * L ≤ L ^ 2 := by nlinarith
       _ ≤ L ^ (S.mM - m) := Nat.pow_le_pow_right (by omega) (by omega)
