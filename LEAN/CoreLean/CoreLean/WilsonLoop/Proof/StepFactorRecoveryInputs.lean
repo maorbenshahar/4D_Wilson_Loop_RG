@@ -34,6 +34,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariantInsertion
 
 /-!
 # Inputs of the recovery of the step factor — [WL] `eq:recover-step`
@@ -121,6 +122,7 @@ theorem stepFactorRecoveryInputs : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_size_pair
   -- [WL] `prop:r-flat-part`, `eq:operation-root`: the clusters with a group of the `𝐑`-operation.
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_covariant_insertion
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
