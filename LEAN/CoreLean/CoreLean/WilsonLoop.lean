@@ -6169,6 +6169,7 @@ public import CoreLean.WilsonLoop.Proof.FlatSumWord
 public import CoreLean.WilsonLoop.Proof.FlatTermOrigin
 public import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 public import CoreLean.WilsonLoop.Proof.FlowData
+public import CoreLean.WilsonLoop.Proof.FluctDifferenceFamily
 public import CoreLean.WilsonLoop.Proof.FluctDifferenceTerms
 public import CoreLean.WilsonLoop.Proof.FluctLevelFamilies
 public import CoreLean.WilsonLoop.Proof.FluctThreshold
