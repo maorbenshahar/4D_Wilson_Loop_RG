@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupNetwork
 public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 
 /-!
@@ -21,7 +22,8 @@ densities, `CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`
 The results on the chain at a pair and on the components are in a second list,
 `CoreLean.WilsonLoop.componentAttachments` (`Proof/ComponentAttachments.lean`), which this one
 cites.  It also cites the proved results of [WL] at the stopping step which the current route
-does not use, `CoreLean.WilsonLoop.stoppingAttachments` (`Proof/StoppingAttachments.lean`).
+does not use, `CoreLean.WilsonLoop.stoppingAttachments` (`Proof/StoppingAttachments.lean`),
+and the network diameter estimate for the corner coefficient in [WL] `lem:coefficients`(ii).
 
 A result leaves the list when a cited result or a stated step uses it.  The theorem itself says
 nothing.
@@ -594,6 +596,9 @@ theorem coreAttachments : True := by
   have _ := componentAttachments
   -- the results of [WL] at the stopping step off the current route
   have _ := stoppingAttachments
+  -- [WL] `eq:network-diameter` for the costs in `TorusGasSequence.nonempty_rootMatch_limitGas`
+  have _ :=
+    @ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_step_group_network
   trivial
 
 end CoreLean.WilsonLoop
