@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.PairPresentation
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.MapWithDensity
 
 /-!
 # Presenting two stopping terms by weighted pushforwards
@@ -74,23 +74,18 @@ theorem integrable_and_integral_eq_of_map_weighted
     (hn : A.termNumerator i = ∫ y, v (φ y) ∂(A.expansion.term i).weighted) :
     Integrable (fun x ↦ t x * u x) μ ∧ Integrable (fun x ↦ (t x * u x) • v x) μ ∧
       A.mass i = (∫ x, t x * u x ∂μ) ∧ A.termNumerator i = ∫ x, (t x * u x) • v x ∂μ := by
-  have hfin : ∀ᵐ x ∂μ, ENNReal.ofReal (t x * u x) < ∞ :=
-    .of_forall fun _ ↦ ENNReal.ofReal_lt_top
+  have hw : 0 ≤ᵐ[μ] fun x ↦ t x * u x := by
+    filter_upwards [ht, hu] with x htx hux
+    exact mul_nonneg htx hux
   -- Transport an observable with values in a real normed space, for use with ℝ and ℂ.
   have transport {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
       (g : Ω → E) (hg : AEStronglyMeasurable g ((A.expansion.term i).weighted.map φ))
       (hgi : Integrable (g ∘ φ) (A.expansion.term i).weighted) :
       Integrable (fun x ↦ (t x * u x) • g x) μ ∧
         (∫ y, g (φ y) ∂(A.expansion.term i).weighted) = ∫ x, (t x * u x) • g x ∂μ := by
-    have hmap := (integrable_map_measure hg hφ).mpr hgi
-    have hint := (integral_map hφ hg).symm
-    rw [he, integrable_withDensity_iff_integrable_smul₀' hm.ennreal_ofReal hfin] at hmap
-    rw [he, integral_withDensity_eq_integral_toReal_smul₀ hm.ennreal_ofReal hfin] at hint
-    have hsmul : (fun x ↦ (ENNReal.ofReal (t x * u x)).toReal • g x) =ᵐ[μ]
-        fun x ↦ (t x * u x) • g x := by
-      filter_upwards [ht, hu] with x htx hux
-      rw [ENNReal.toReal_ofReal (mul_nonneg htx hux)]
-    exact ⟨hmap.congr hsmul, hint.trans (integral_congr_ae hsmul)⟩
+    obtain ⟨hiff, hint⟩ :=
+      Measure.integrable_comp_iff_and_integral_comp_of_map_eq_withDensity hφ hw hm he g hg
+    exact ⟨hiff.mp hgi, hint⟩
   -- The source integral of one is the mass, even for a term of mass zero.
   have := (A.expansion.term i).isFiniteMeasure_weighted
     (A.expansion.mass_ne_top A.totalMass_ne_top i)
