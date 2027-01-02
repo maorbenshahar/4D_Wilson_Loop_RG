@@ -27,7 +27,7 @@ public section
 
 namespace CoreLean.WilsonLoop
 
-/-- The bounds of one run in the proof of Supplement `prop:data-operators`, for the open estimates
+/-- The bounds of one run in the proof of Supplement `prop:data-operators`, for the estimates
 `exists_scalarPropagator_bounds` and `exists_formGalerkin_estimates` on the local cubes.
 
 Cited by `twoRunInputs_data_operators`. -/
