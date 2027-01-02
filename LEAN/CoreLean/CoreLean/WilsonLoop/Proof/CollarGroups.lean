@@ -7,9 +7,9 @@ public import CoreLean.WilsonLoop.Proof.RegionAttachment
 
 ## Main statements
 
-* `StepGroup.tsum_reachesRegion_le` sums the groups made at a traversal which reach a set `Z`. The
-  bound decays with the distance of the traversal to `Z`.
-* `StepGroup.IsAtCollar.reachesRegion`: a group at the collar reaches the collar.
+* `StepGroup.tsum_isAttachedToRegion_le` sums the groups made at a traversal which are attached to
+  a set `Z`. The bound decays with the distance of the traversal to `Z`.
+* `StepGroup.IsAtCollar.isAttachedToRegion`: a group at the collar is attached to the collar.
 * `StepGroup.tsum_isAtCollar_le` and `StepGroup.tsum_isAtCollar_le_of_le` bound the sum over the
   groups at the collar, before and after the total of the count is estimated.
 
@@ -17,8 +17,10 @@ public import CoreLean.WilsonLoop.Proof.RegionAttachment
 
 Nothing is subtracted from the insertion of a group at the collar, so the size `S` is compared with
 the product majorant `B` itself. The cube estimate `SizeBound` (expected from `prop:collar-count`)
-and `S ≤ B` (expected from `eq:group-sup`) are hypotheses. The groups are those of `StepGroup`,
-which have no collar occurrences and no exterior tensors.
+and `S ≤ B` (expected from `eq:group-sup`) are hypotheses. The groups are those of `StepGroup`.
+Collar occurrences (`eq:collar-occurrences`) can be read among the links of a marked polymer, by
+expanding at the reference data of the term without large-field regions. Exterior tensors are not
+covered.
 
 ## References
 
@@ -38,13 +40,13 @@ variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] [Finite κ] {γ : κ →
   {k : ℕ} {hk : k + 1 ≤ C.k} {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
   {F : DressedLoopForm t γ (d := d)} {P : Finset (Finset (C.pi (k + 1) hk).Idx)}
 
-/-- The pointwise step of [WL] `eq:collar-bound`. For a group which reaches `Z`, a quarter of the
+/-- The pointwise step of [WL] `eq:collar-bound`. For a group attached to `Z`, a quarter of the
 extent weight pays the decay, and `θ + ν σ ≤ (5/2) ν σ` leaves the summand of
 `eq:size-bound-new`. -/
 theorem weightedSize_le_attachmentDecay_mul {ν νe θ B : ℝ} {S : ℝ≥0∞} {p : κ × ℕ}
     {Z : Finset (Site C.size)} (A : StepGroup hk F P) (hν : 0 ≤ ν) (hνe : 0 ≤ νe)
     (hA : A.IsMadeAt (.inl p))
-    (hZ : A.toInsertionGroup.ReachesRegion C.M (boxConstant * C.M) Z)
+    (hZ : A.toInsertionGroup.IsAttachedToRegion C.M (boxConstant * C.M) Z)
     (hθ : θ ≤ ν * A.toInsertionGroup.size C.M / 16) (hS : S ≤ ENNReal.ofReal B) :
     A.weightedSize θ ν (3 / 4 * νe) S ≤
       ENNReal.ofReal (attachmentDecay γ (C.L ^ (k + 1)) C.M νe p Z) *
@@ -70,16 +72,17 @@ theorem weightedSize_le_attachmentDecay_mul {ν νe θ B : ℝ} {S : ℝ≥0∞}
 variable {m : ℕ} [NeZero m] {h : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {Λ : ℝ} {a : ℕ}
   {ν νe T : ℝ} {B θ : StepGroup hk F P → ℝ} {S : StepGroup hk F P → ℝ≥0∞}
 
-/-- [WL] `eq:collar-bound` for the groups made at the traversal `p` which reach an arbitrary set
-`Z`, with the total `T` of the count. The cube estimate `hB` is assumed here (expected from
-`prop:collar-count`), and so is `hS` (expected from `eq:group-sup`). -/
-theorem tsum_reachesRegion_le (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ a)
+/-- [WL] `eq:collar-bound` for the groups made at the traversal `p` which are attached to an
+arbitrary set `Z`, with the total `T` of the count. The cube estimate `hB` is assumed here
+(expected from `prop:collar-count`), and so is `hS` (expected from `eq:group-sup`). -/
+theorem tsum_isAttachedToRegion_le (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ a)
     (hB : SizeBound ν νe T B) (hν : 0 ≤ ν) (hνe : 0 ≤ νe) (p : κ × ℕ) (Z : Finset (Site C.size))
     (hθ : ∀ A, A.IsMadeAt (.inl p) → θ A ≤ ν * A.toInsertionGroup.size C.M / 16)
-    (hS : ∀ A, A.IsMadeAt (.inl p) → A.toInsertionGroup.ReachesRegion C.M (boxConstant * C.M) Z →
-      S A ≤ ENNReal.ofReal (B A)) :
+    (hS : ∀ A, A.IsMadeAt (.inl p) →
+      A.toInsertionGroup.IsAttachedToRegion C.M (boxConstant * C.M) Z →
+        S A ≤ ENNReal.ofReal (B A)) :
     ∑' A : StepGroup hk F P, {A | A.IsMadeAt (.inl p) ∧
-        A.toInsertionGroup.ReachesRegion C.M (boxConstant * C.M) Z}.indicator
+        A.toInsertionGroup.IsAttachedToRegion C.M (boxConstant * C.M) Z}.indicator
       (fun A ↦ A.weightedSize (θ A) ν (3 / 4 * νe) (S A)) A ≤
         ENNReal.ofReal (2 * Real.exp (2 * ν) / ν * T) *
           ENNReal.ofReal (attachmentDecay γ (C.L ^ (k + 1)) C.M νe p Z) := by
@@ -88,16 +91,24 @@ theorem tsum_reachesRegion_le (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ a
   · rintro A ⟨hA, hZ⟩
     exact A.weightedSize_le_attachmentDecay_mul hν hνe hA hZ (hθ A hA) (hS A hA hZ)
 
-/-- A group at the collar reaches the collar, as a cube of its domain lies there
-([WL] `def:interior-groups`, used in `prop:collar-groups`(iii)). -/
-theorem IsAtCollar.reachesRegion {A : StepGroup hk F P} {Λ : Finset (Site C.size)} {q : ℕ}
-    (h : A.IsAtCollar Λ q) (M R₀ : ℕ) :
-    A.toInsertionGroup.ReachesRegion M R₀
+/-- A group at the collar is attached to the collar ([WL] `def:interior-groups`, used in
+`prop:collar-groups`(iii)). A cube of its domain lies there, and every comparison region contains
+the domain. -/
+theorem IsAtCollar.isAttachedToRegion {A : StepGroup hk F P} {Λ : Finset (Site C.size)} {q : ℕ}
+    (h : A.IsAtCollar Λ q) :
+    A.toInsertionGroup.IsAttachedToRegion C.M (boxConstant * C.M)
       ((C.pi (k + 1) hk).unionSites (collarCubes (C.pi (k + 1) hk) Λᶜ (2 * q))) := by
   obtain ⟨c, hc, hc'⟩ := isAtCollar_iff.1 h
   obtain ⟨x, -, rfl⟩ := CubeGrid.mem_meeting_iff_exists_cubeOf_eq.1 hc'
-  exact not_disjoint_iff.2
-    ⟨x, mem_union_left _ (CubeGrid.mem_unionSites.2 hc), CubeGrid.mem_unionSites.2 hc'⟩
+  obtain ⟨𝔫, h𝔫⟩ : (A.toInsertionGroup.traversals C.M).Nonempty :=
+    A.toInsertionGroup.places_nonempty.image _
+  have hR : 0 < boxConstant * C.M * ((C.pi (k + 1) hk).side / C.M) := by
+    have := C.L_pos
+    rw [C.pi_side, CubeSystem.M, Nat.mul_div_cancel_left _ (pow_pos C.L_pos _)]
+    unfold boxConstant
+    positivity
+  exact ⟨𝔫, h𝔫, x, InsertionGroup.unionSites_domain_subset_comparisonRegion h𝔫 hR
+    (CubeGrid.mem_unionSites.2 hc), CubeGrid.mem_unionSites.2 hc'⟩
 
 /-- [WL] `eq:collar-bound` with the total `T` of the count: the groups at the collar of `Λ'` made at
 the traversal `p`, with the decay in the distance of `p` to the collar. The cube estimate `hB` is
@@ -115,11 +126,12 @@ theorem tsum_isAtCollar_le (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ a)
   refine hB.tsum_indicator_le_of_isMadeAt hγ (.inl p) ?_ ?_
   · exact fun _ hA ↦ hA.1
   · rintro A ⟨hA, hcoll⟩
-    exact A.weightedSize_le_attachmentDecay_mul hν hνe hA (hcoll.reachesRegion _ _) (hθ A hA)
+    exact A.weightedSize_le_attachmentDecay_mul hν hνe hA hcoll.isAttachedToRegion (hθ A hA)
       (hS A hA hcoll)
 
 /-- [WL] `eq:collar-bound` with the constant `8 e^{2ν} E' / ν`. Here `E'` stands for the total of
-the polymer vertices at the collar (`eq:collar-total`), and `hT` is assumed (expected from the
+the polymer vertices at the collar (`eq:collar-total`), with the factor `3⁴` for the possible
+centres if exterior tensors are to be counted. The estimate `hT` is assumed (expected from the
 remark after `prop:collar-count`, for small coupling), as are `hB` (expected from
 `prop:collar-count`) and `hS` (expected from `eq:group-sup`). -/
 theorem tsum_isAtCollar_le_of_le {E' : ℝ} (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ a)

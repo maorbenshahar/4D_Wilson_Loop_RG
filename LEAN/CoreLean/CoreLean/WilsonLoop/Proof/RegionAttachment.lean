@@ -10,13 +10,10 @@ public import CoreLean.WilsonLoop.Proof.RootedSums
 ## Main definitions
 
 * `InsertionGroup.IsAttachedToRegion` tests the comparison regions at production.
-* `InsertionGroup.ReachesRegion` also admits the domain of the group in this test.
 * `attachmentDecay` expresses the decay of [WL] `eq:region-attached` in fine units.
 
 ## Main statements
 
-* `InsertionGroup.ReachesRegion.exp_le_mul_attachmentDecay` pays the decay with the distance to
-  the region by one quarter of the extent weight of a group.
 * `InsertionGroup.tsum_attached_le` spends one quarter of the extent weight on a
   subfamily, allowing groups made at different steps.
 * `DressedLoopForm.IsDressed.tsum_attached_carried_le` sums the old supremum clause
@@ -87,48 +84,25 @@ theorem not_isAttachedToRegion_empty (W : InsertionGroup g γ) (M R₀ : ℕ) :
     ¬W.IsAttachedToRegion M R₀ ∅ := by
   simp [IsAttachedToRegion]
 
-/-- The domain of the group or one of its comparison regions at a production traversal meets `Z`.
-This unites attachment to a region ([WL] `sec:new-region`, before `prop:region-attached`) with a
-domain which has a cube in the collar (`def:interior-groups`). It is all that the decay of
-`eq:region-attached` and `eq:collar-bound` uses. -/
-def ReachesRegion (W : InsertionGroup g γ) (M R₀ : ℕ) (Z : Finset (Site n)) : Prop :=
-  ¬Disjoint (g.unionSites W.domain ∪ (W.traversals M).biUnion (W.comparisonRegion M R₀)) Z
-
-/-- Enlargement of the region preserves reaching it. -/
-theorem ReachesRegion.mono (h : W.ReachesRegion M R₀ Z) {Z' : Finset (Site n)} (hZ : Z ⊆ Z') :
-    W.ReachesRegion M R₀ Z' :=
-  fun hd ↦ h (hd.mono_right hZ)
-
-@[simp]
-theorem not_reachesRegion_empty (W : InsertionGroup g γ) (M R₀ : ℕ) :
-    ¬W.ReachesRegion M R₀ ∅ := by
-  simp [ReachesRegion]
-
-/-- A group attached to the region in the sense of [WL] `prop:region-attached` reaches it. -/
-theorem IsAttachedToRegion.reachesRegion (h : W.IsAttachedToRegion M R₀ Z) :
-    W.ReachesRegion M R₀ Z := by
-  obtain ⟨m, hm, x, hx, hxZ⟩ := h
-  exact not_disjoint_iff.2 ⟨x, mem_union_right _ (mem_biUnion.2 ⟨m, hm, hx⟩), hxZ⟩
-
-/-- The distance in the proofs of [WL] `prop:region-attached` and `prop:collar-groups`(iii). A
-production traversal in `p` gives the centre of the extent ball, which contains the domain and
-all the comparison regions. The one which meets `Z` may belong to another traversal. -/
-theorem ReachesRegion.setDist_le_extentRadius (h : W.ReachesRegion M R₀ Z)
+/-- [WL] `prop:region-attached`. A production traversal in `p` gives the centre
+of the extent ball. The comparison region meeting `Z` may belong to another traversal. -/
+theorem IsAttachedToRegion.setDist_le_extentRadius (h : W.IsAttachedToRegion M R₀ Z)
     (hs' : 0 < s') (hd : g.side / M ∣ s') (hp : p ∈ W.traversalsAt s') :
     setDist (traversalSites γ s' p) Z ≤ W.extentRadius M R₀ := by
-  obtain ⟨x, hx, hxZ⟩ := not_disjoint_iff.1 h
+  obtain ⟨m, hm, x, hx, hxZ⟩ := h
   have hs := Nat.pos_of_dvd_of_pos hd hs'
   obtain ⟨q, hq, hqp⟩ := W.exists_mem_traversalsAt_liesIn hs hd hp
-  have hx' := W.extentRadius_spec (M := M) (R₀ := R₀) hq hx
+  have hx' := W.extentRadius_spec (M := M) (R₀ := R₀) hq
+    (mem_union_right _ (mem_biUnion.2 ⟨m, hm, hx⟩))
   obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx'
   have hyp := traversalSites_subset_of_liesIn γ hs hd hqp hy
   refine (Finset.inf_le (f := fun y ↦ infDinf y Z) hyp).trans ((infDinf_le hxZ).trans ?_)
   rw [dinf_comm]
   exact_mod_cast hxy
 
-/-- [WL] `prop:region-attached`, `prop:collar-groups`(iii). The fine distance is finite and,
-measured in units of the later step and divided by `M`, is bounded by the extent at production. -/
-theorem ReachesRegion.le_extent (h : W.ReachesRegion M R₀ Z)
+/-- [WL] `prop:region-attached`. The fine distance is finite and, measured in
+units of the later step and divided by `M`, is bounded by the extent at production. -/
+theorem IsAttachedToRegion.le_extent (h : W.IsAttachedToRegion M R₀ Z)
     (hs' : 0 < s') (hd : g.side / M ∣ s') (hp : p ∈ W.traversalsAt s') :
     ∃ r : ℕ, setDist (traversalSites γ s' p) Z = r ∧
       (r : ℝ) / s' / M ≤ W.extent M R₀ := by
@@ -142,9 +116,9 @@ theorem ReachesRegion.le_extent (h : W.ReachesRegion M R₀ Z)
   · exact_mod_cast Nat.pos_of_dvd_of_pos hd hs'
   · exact_mod_cast Nat.le_of_dvd hs' hd
 
-/-- Pointwise payment of the distance factor of [WL] `eq:region-attached`, `eq:collar-bound`.
+/-- Pointwise payment of the distance factor from [WL] `eq:region-attached`.
 The remaining exponent `a` can include both the interaction and the size. -/
-theorem ReachesRegion.exp_le_mul_attachmentDecay (h : W.ReachesRegion M R₀ Z)
+theorem IsAttachedToRegion.exp_le_mul_attachmentDecay (h : W.IsAttachedToRegion M R₀ Z)
     (hs' : 0 < s') (hd : g.side / M ∣ s') (hp : p ∈ W.traversalsAt s')
     {νe : ℝ} (hν : 0 ≤ νe) (a : ℝ) :
     Real.exp (a + 3 / 4 * νe * W.extent M R₀) ≤
@@ -156,30 +130,6 @@ theorem ReachesRegion.exp_le_mul_attachmentDecay (h : W.ReachesRegion M R₀ Z)
     ring
   rw [he]
   linarith [mul_le_mul_of_nonneg_left hle hν]
-
-/-- [WL] `prop:region-attached`. A production traversal in `p` gives the centre
-of the extent ball. The comparison region meeting `Z` may belong to another traversal. -/
-theorem IsAttachedToRegion.setDist_le_extentRadius (h : W.IsAttachedToRegion M R₀ Z)
-    (hs' : 0 < s') (hd : g.side / M ∣ s') (hp : p ∈ W.traversalsAt s') :
-    setDist (traversalSites γ s' p) Z ≤ W.extentRadius M R₀ :=
-  h.reachesRegion.setDist_le_extentRadius hs' hd hp
-
-/-- [WL] `prop:region-attached`. The fine distance is finite and, measured in
-units of the later step and divided by `M`, is bounded by the extent at production. -/
-theorem IsAttachedToRegion.le_extent (h : W.IsAttachedToRegion M R₀ Z)
-    (hs' : 0 < s') (hd : g.side / M ∣ s') (hp : p ∈ W.traversalsAt s') :
-    ∃ r : ℕ, setDist (traversalSites γ s' p) Z = r ∧
-      (r : ℝ) / s' / M ≤ W.extent M R₀ :=
-  h.reachesRegion.le_extent hs' hd hp
-
-/-- Pointwise payment of the distance factor from [WL] `eq:region-attached`.
-The remaining exponent `a` can include both the interaction and the size. -/
-theorem IsAttachedToRegion.exp_le_mul_attachmentDecay (h : W.IsAttachedToRegion M R₀ Z)
-    (hs' : 0 < s') (hd : g.side / M ∣ s') (hp : p ∈ W.traversalsAt s')
-    {νe : ℝ} (hν : 0 ≤ νe) (a : ℝ) :
-    Real.exp (a + 3 / 4 * νe * W.extent M R₀) ≤
-      Real.exp (a + νe * W.extent M R₀) * attachmentDecay γ s' M νe p Z :=
-  h.reachesRegion.exp_le_mul_attachmentDecay hs' hd hp hν a
 
 /-- [WL] `prop:region-attached`, both lines. Restrict a weighted sum at `p` to
 attached groups. The grid may vary with the index and the factor `f` is arbitrary.
