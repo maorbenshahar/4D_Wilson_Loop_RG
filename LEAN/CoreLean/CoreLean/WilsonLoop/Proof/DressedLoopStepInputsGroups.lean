@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeights
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDeviationPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsEmbeddingCost
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFieldBackground
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFamilyMajorant
@@ -871,6 +872,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vacuum_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vertex_totals
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_geometry
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_deviation_pair
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
