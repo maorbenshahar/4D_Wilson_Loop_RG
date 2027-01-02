@@ -31,6 +31,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @TermExpansion.SameKeyLaw.refl.{0, 0, 0, 0, 0}
   have _ := @TermExpansion.SameKeyLaw.symm.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @TermExpansion.SameKeyLaw.trans.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @TermExpansion.SameKeyLaw.comp_obs.{0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @CoreTerm.measurable_blockBackground
   have _ := @MarkedDensity.SameJointLaw.sameLabelMasses
   have _ := @MarkedDensity.not_sameJointLaw_one_zero

@@ -459,13 +459,14 @@ theorem exists_eventually_hasHistorySummedRuns_of_hasDensities (G : GaugeGroup N
   -- with one operation index have one label. The steps and the induction remain.
   have _ := @StepFrame.IsStepOf.isFresh_indexing
   have _ := @StepFrame.IsOperationOf.sameLabelMasses
-  -- A map matching retained marks to summed indices preserves the histories by descent
-  -- (`eq:history-quantities`). The label and fibre mass identities still need the induction.
-  -- Induct on the law at each key. Preservation through a step and its operation remains open.
-  have _ := @ParameterConstants.TubeSetting.isMatchedRun_of_step
+  -- Retained marks determine the history by descent ([WL] `eq:history-quantities`).
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
+  -- In the summed run the index recovers each region of that history.
   have _ := @StepFrame.Run.descentRegions_Z_eq_stepSites_index
+  -- Match retained marks to indices. The map must preserve labels and sum masses over fibres.
   have _ := @ParameterConstants.TubeSetting.HistoryRun.sameHistoryMasses_of_fibres_of_index_eq
+  -- Induction on the recorded law still needs preservation through each step and operation.
+  have _ := @ParameterConstants.TubeSetting.isMatchedRun_of_step
   sorry
 
 /-- **The constructions with the densities of the Core have summed runs** ([WL] `thm:densities`,
