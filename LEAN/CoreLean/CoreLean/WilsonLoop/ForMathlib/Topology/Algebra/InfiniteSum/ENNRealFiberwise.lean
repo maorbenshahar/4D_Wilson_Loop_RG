@@ -5,12 +5,12 @@ public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 /-!
 # Sums in `ℝ≥0∞` grouped by fibres
 
-`ENNReal.tsum_subtype_tsum_fiber_mul` regroups a weighted series when both the restriction
-and the weight depend only on the image of the index, as in [WL] `prop:large-field-weight`.
-
 `Σ_{x ∈ s} φ (g x) ≤ Σ'_t N t φ t` in `ℝ≥0∞` if at most `N t` points of `s` have the index
 `g x = t` (`Finset.sum_comp_le_tsum`): `Finset.sum_comp` groups the sum by the values of `g`.
 Counts by shells (`g x` the shell of `x`) take this form.
+
+`ENNReal.tsum_subtype_tsum_fiber_mul` regroups a weighted series when both the restriction
+and the weight depend only on the image of the index, as in [WL] `prop:large-field-weight`.
 
 Mathlib candidates, for `Mathlib/Topology/Algebra/InfiniteSum/ENNReal.lean`.
 -/
