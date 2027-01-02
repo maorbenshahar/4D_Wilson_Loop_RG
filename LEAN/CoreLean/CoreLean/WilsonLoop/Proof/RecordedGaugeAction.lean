@@ -82,7 +82,7 @@ vanish at the bonds which start there (Core `thm:r-operation`(i)). -/
 theorem outerFluct_apply_eq_zero (A : ScaleForms N C.size) {x : Site C.size}
     (hx : x ∈ ρ.firstNbhd) (i : ℕ) (μ : Fin 4) :
     (ℓ.rLabel ρ hLR).outerFluct A i μ x = 0 := by
-  refine ite_eq_right fun ⟨hi, h⟩ ↦ h ⟨ρ.mem_rLabel_Λ_of_dinf_le hx (by simp) hi.2, ?_⟩
+  refine ite_eq_right fun ⟨hi, h, _⟩ ↦ h ⟨ρ.mem_rLabel_Λ_of_dinf_le hx (by simp) hi.2, ?_⟩
   exact ρ.mem_rLabel_Λ_of_dinf_le hx
     ((RetainedSmallField.dinf_add_nsmul_unit_le _ _ _).trans
       (Nat.pow_le_pow_right C.L_pos (by omega))) hi.2
