@@ -5793,6 +5793,7 @@ public import CoreLean.WilsonLoop.Proof.AmplitudeRatio
 public import CoreLean.WilsonLoop.Proof.AnchorExtension
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensor
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
+public import CoreLean.WilsonLoop.Proof.ArcGroupTensorPair
 public import CoreLean.WilsonLoop.Proof.ArcWindow
 public import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
@@ -5948,6 +5949,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsArcGroupTensorPair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
