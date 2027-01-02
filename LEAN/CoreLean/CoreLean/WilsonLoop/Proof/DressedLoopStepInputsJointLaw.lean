@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFreshKernel
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRetainedOperation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
 import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 import CoreLean.WilsonLoop.Proof.SummedLoopVersion
@@ -75,6 +76,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @RunData.operationFactor_fresh_eq_background
   have _ := @RunData.operationFactor_run_eq_background
   have _ := @Label.stageOuterTest_zero_eq_one_and_eq_zero
+  -- The block field, the live data and the outer variables after an operation.
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_operation
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
