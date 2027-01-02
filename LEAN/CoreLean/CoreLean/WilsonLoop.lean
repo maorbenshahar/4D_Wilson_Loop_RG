@@ -3004,6 +3004,7 @@ public import CoreLean.WilsonLoop.Core.PartialPolarisation
 public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.PartsBoundary
 public import CoreLean.WilsonLoop.Core.PathFlatten
+public import CoreLean.WilsonLoop.Core.PenaltyIndependence
 public import CoreLean.WilsonLoop.Core.PeriodicSymbol
 public import CoreLean.WilsonLoop.Core.PhiBoxLayers
 public import CoreLean.WilsonLoop.Core.PieceClusters
