@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsArcGroupTensorPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCarriedPointwise
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCount
@@ -907,6 +908,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vertex_totals
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_geometry
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_deviation_pair
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_carried_pointwise
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_arc_group_tensor_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_totals_stopping
   trivial

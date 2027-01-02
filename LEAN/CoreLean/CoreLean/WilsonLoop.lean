@@ -5847,6 +5847,7 @@ public import CoreLean.WilsonLoop.Proof.BranchRadius
 public import CoreLean.WilsonLoop.Proof.CarriedCastLE
 public import CoreLean.WilsonLoop.Proof.CarriedConjugation
 public import CoreLean.WilsonLoop.Proof.CarriedDisc
+public import CoreLean.WilsonLoop.Proof.CarriedPointwise
 public import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
@@ -5978,6 +5979,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsArcGroupTensorPair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCarriedPointwise
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
