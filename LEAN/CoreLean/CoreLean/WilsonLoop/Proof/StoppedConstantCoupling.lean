@@ -199,7 +199,7 @@ theorem exists_eventually_sq_add_sq_mul_abs_le (hS : 0 ≤ S.logPower) {c p t Cu
     exists_abs_coupling_sub_le_of_secondBounds hc S.two_lt_aStar ht ht' hu hz hd h₀
   obtain ⟨C, hC, hcost⟩ := IsCouplingSlope.exists_sq_add_sq_mul_abs_le hc A hp
   refine ⟨C * B, by positivity, ?_⟩
-  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_of_nonneg ht.le ht'] with K hK
+  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_comparisonRate ht.le ht'] with K hK
   intro E Z hE hZ J G gbar u z e δ h hJ hX he hlate hδ n hn hKn
   have hw := S.comparisonRate_nonneg K
   rcases hn.eq_or_lt with rfl | hlt
@@ -210,7 +210,7 @@ theorem exists_eventually_sq_add_sq_mul_abs_le (hS : 0 ≤ S.logPower) {c p t Cu
     constructor <;> positivity
   · have hbound := (hback hE hZ h hJ (S.logFactor_nonneg K) (S.rpow_le_comparisonRate hS K) hX he
       hlate (fun i hi ↦ hδ i hi.le) n hlt).1
-    simpa only [mul_assoc] using hcost h hn (by positivity) hw (hK n hKn hn) hbound
+    simpa only [mul_assoc] using hcost h hn (by positivity) hw (hK n hKn) hbound
 
 /-- **The normalisations of the gauge fixing at the late orders** (Supplement, the constants in the
 proof of `prop:two-run-stopping`): for large `K` the differences of `log z(g, ε_i)` of the two runs
