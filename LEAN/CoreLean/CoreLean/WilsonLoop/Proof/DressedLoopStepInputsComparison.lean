@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.AlignedBoundaryReading
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.BackwardCoupling
 import CoreLean.WilsonLoop.Proof.BirthComparison
@@ -360,6 +361,11 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Complex.norm_sub_le_eight_mul.{0, 0, 0}
   -- The same third of the ball for the transports of Core `lem:boundary-transport` along steps.
   have _ := @MoveConst.norm_le_third_of_steps
+  -- Supplement `eq:boundary-radius` at a real paired reading, from `eq:frame-axial`: the cost of
+  -- replacing the boundary fields of run A by the aligned fields of run B, given the aligned
+  -- discrepancies, or those of the bond variables, of the averages and of the rotations.
+  have _ := @norm_sub_le_of_aligned_boundary.{0, 0, 0}
+  have _ := @norm_sub_le_of_aligned_boundary_bonds.{0, 0, 0}
   -- The equation `dF = O(η²)` in the proof of Supplement `eq:cut-holder`, given the bounds on the
   -- plaquettes and on the bonds in the gauge of coordinate paths, and the second-order expansions.
   have _ := @GField.norm_curv_exteriorDiff_le
