@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.ShiftedCollection
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
+import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedDensityRate
 import CoreLean.WilsonLoop.Proof.StoppedLayers
@@ -166,6 +167,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- its rate against `eq:cauchy-sequence`.
   have _ := @StoppingTerms.ComponentHistory.abs_sub_le_stoppedDensityRate
   have _ := @ComparisonScales.stoppedDensityRate_le_cauchyRate
+  -- In Supplement `prop:two-run-stopping`, cancel the counterterms above `l` in run A
+  -- and above `l + 1` in run B before comparing the real parts of the actions.
+  have _ := @DensityCouplings.neg_action_sub_counterterms
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- Match the collection orders and contracted domains in Supplement
