@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Proof.BackwardCoupling
 import CoreLean.WilsonLoop.Proof.BirthComparison
 import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
+import CoreLean.WilsonLoop.Proof.BranchPropagation
 import CoreLean.WilsonLoop.Proof.BackwardCouplingFlow
 import CoreLean.WilsonLoop.Proof.CollectionVolume
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
@@ -172,6 +173,10 @@ the charges and of the sums of the charges are hypotheses of the general summati
 When the charges are the masses, the assumed `prop:large-field-weight` bounds their weighted
 sums over the nontrivial young terms.
 
+Supplement `sec:composition-comparisons`: the discrepancy of the fields of the two runs stays
+exponentially small along a retained history. The estimates inside each move, the bound for the
+number of moves and the lower bound for the least index read are hypotheses.
+
 For the all-small-field pair, [WL] `eq:three-piece`, `lem:soft-shells` and
 `prop:stopping-shells` bound the two excesses before division. The comparison of the tested
 quantities and the sharp mass bounds on each run are hypotheses of the soft product estimate.
@@ -210,6 +215,12 @@ theorem twoRunInputs_history_comparison : True := by
   -- Sum the missing flat operation values in Supplement `eq:stopped-density` at the
   -- source or collection scale, given the per-order bounds for the paired readings.
   have _ := @Label.norm_sum_le_historyVolume_of_collection.{0}
+  -- The discrepancy through all moves of a retained history in Supplement
+  -- `sec:composition-comparisons`, given the estimates inside each move, and the same count in the
+  -- distance `D_θ` in the proof of `prop:two-run-density-step`.
+  have _ := @ComparisonScales.eventually_forall_propagation_le_exp_of_triangular
+  have _ := @ComparisonScales.eventually_exp_mul_exponent_le_rpow
+  have _ := @le_mul_one_add_pow_of_triangular
   -- The excesses of `eq:three-piece` and the comparison on the common support.
   have _ := @StoppingTerms.PairPresentation.ofMapWeighted
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
