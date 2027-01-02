@@ -350,8 +350,8 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Complex.norm_le_third_of_chain.{0}
   have _ := @Complex.norm_sub_le_eight_mul.{0, 0, 0}
   -- Supplement `eq:boundary-radius` at a real paired reading, from `eq:frame-axial`: the cost of
-  -- replacing the boundary fields of run A by the aligned fields of run B, given the discrepancies
-  -- of the fields, or of the bond variables and averages, and of the rotations.
+  -- replacing the boundary fields of run A by the aligned fields of run B, given the aligned
+  -- discrepancies, or those of the bond variables, of the averages and of the rotations.
   have _ := @norm_sub_le_of_aligned_boundary.{0, 0, 0}
   have _ := @norm_sub_le_of_aligned_boundary_bonds.{0, 0, 0}
   -- The equation `dF = O(η²)` in the proof of Supplement `eq:cut-holder`, given the bounds on the
