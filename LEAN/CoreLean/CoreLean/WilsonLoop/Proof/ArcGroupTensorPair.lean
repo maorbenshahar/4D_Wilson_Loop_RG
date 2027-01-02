@@ -24,14 +24,16 @@ the difference of the tensors is the coefficient of the difference of the produc
 `IsArcFamily.norm_coeff_le_of_memberDomain` applies to it as to a single product.
 
 Both tensors are formed over the smaller torus: `I` is the family of insertions there, and `I'` is
-the family of the partners on the larger torus, read at the lifts of the fields. Both have the same
-transports. That the corresponding transports of the two tori agree is assumed here (expected from
-[WL] `lem:action-two-tori`).
+the family of the partners on the larger torus, read at the lifts of the fields. That the loops,
+arcs, block, localised field and transports of the group are the same on the two tori is assumed
+here (expected from the proof of [WL] `prop:torus-consistency`(iii): the factors which the step
+makes are the same functions on `ℓ` and `ℓ^♯`; for the localised field and the transports it cites
+`sec:localisation-expansion` and `prop:old-regions`(i), (iv)).
 
 ## References
 
 [WL] `lem:tensor-members`, `lem:tensor-size`, `lem:pair-norm`, `eq:pair-norm`,
-`prop:torus-consistency`(iii).
+`prop:torus-consistency`(iii), `sec:localisation-expansion`, `prop:old-regions`(i), (iv).
 -/
 
 @[expose] public section
@@ -178,10 +180,14 @@ transports, as used in `prop:torus-consistency`(iii). Let `M W` bound both inser
 member `W` on the domain of the moves, and let `δ W` bound their difference there. The first claim
 bounds the difference of the two tensors, with the factor `δ` at one member and `M` at the others.
 The second bounds the norm `pairNorm` of [WL] `eq:pair-norm` of the two tensors, with `M + r δ` in
-place of the suprema of `eq:tensor-members`.
+place of the suprema of `eq:tensor-members`. It bounds this norm at one field; for the supremum
+norm, the supremum of the partner over the larger torus comes from
+`norm_groupTensor_le_prod_members` there, together with the first claim.
 
 The hypotheses are those of `norm_groupTensor_le_prod_members` for each of the two families. That
-the transports on the two tori agree is assumed here (expected from `lem:action-two-tori`). -/
+the loops, arcs, block, localised field and transports of the group are the same on the two tori is
+assumed here (expected from the proof of `prop:torus-consistency`(iii), which cites
+`sec:localisation-expansion` and `prop:old-regions`(i), (iv)). -/
 theorem pairNorm_groupTensor_le_prod_members {d : κ → ℕ} {H : LocalisationField G n m g.Idx}
     {Δ : Fin 4 → Site n → g.Idx} {Δ' : Fin 4 → Site m → g.Idx}
     (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ Δ') (hG : G.LieInput) (η : ℂ)
