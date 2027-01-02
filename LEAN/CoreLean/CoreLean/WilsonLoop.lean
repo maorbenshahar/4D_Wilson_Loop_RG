@@ -5968,6 +5968,7 @@ public import CoreLean.WilsonLoop.Proof.CrossTotalRun
 public import CoreLean.WilsonLoop.Proof.CrossWrapping
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CubeSets
+public import CoreLean.WilsonLoop.Proof.CubeSystem
 public import CoreLean.WilsonLoop.Proof.CubesAlongArc
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.CurvatureHolder

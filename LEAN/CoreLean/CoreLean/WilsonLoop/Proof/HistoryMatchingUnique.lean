@@ -6,13 +6,15 @@ public import CoreLean.WilsonLoop.Proof.TwoRunHistoryEstimates
 /-!
 # Uniqueness of the matching of descent histories
 
-## Main definitions
-
 The indices of `historyTerms` record the label and each final component's birth order and
 history volume. For `descentHistory` the counts continue through relics of treatments of
 the second class. `PreservesHistory` requires a birth one order later in run B, at the same
-shared scale, and equality of the two volumes. `HasMatchedHistoryPairEstimates` asks for the
-trivial and young pair estimates for one such matching.
+shared scale, and equality of the two volumes.
+
+## Main definitions
+
+* `HasMatchedHistoryPairEstimates` asks for the trivial and young pair estimates for one
+  history-preserving matching with the same two normalisations.
 
 ## Main statements
 

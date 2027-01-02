@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.RelativeAverageReduce
 public import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
+import CoreLean.RelativeAverageReduce
 
 /-!
 # The gauge group in the unitary matrices, and the chart `h ↦ e^{ih}`
