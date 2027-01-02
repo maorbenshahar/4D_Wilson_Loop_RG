@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.ConstructionLateChoices
 import CoreLean.WilsonLoop.Proof.ConstructionRateInterval
+import CoreLean.WilsonLoop.Proof.ConstructionRadius
 import CoreLean.WilsonLoop.Proof.RecoverySmallness
 
 /-!
@@ -32,6 +33,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_smallness : True := by
   have _ := @WLThresholds.exists_rate_interval
   -- `d = L⁴ M R_j ≤ L⁵ M R_{j+1}`.
   have _ := @squareUnit_succ_le
+  -- [WL] `app:constants`, stages 3 and 4. For `def:construction` it remains to bound
+  -- both regular-term radii below by the reciprocal of `L^(L^(m / 2))`.
+  have _ := @WLThresholds.eventually_radius_le
   have _ := @PreCouplingConstants.eventually_ref_recovery_log_bounds
   have _ := @PreCouplingConstants.exists_stoppingCouplingBound_recovery_log_bounds
   have _ := @PreCouplingConstants.eventually_recovery_log_bounds
