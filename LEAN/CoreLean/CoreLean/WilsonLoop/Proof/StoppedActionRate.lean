@@ -74,7 +74,7 @@ The bound on the difference of inverse squares is assumed here (expected from [W
 estimate in the proof of `prop:two-run-stopping` and from `prop:two-minima`, respectively).
 The threshold precedes the choice of tube, history, actions and nonnegative volume `V`. -/
 theorem eventually_abs_action_sub_le {c t b : ℝ}
-    (hc : 0 < c) (ht : 0 ≤ t) (ht' : t < 1) (hb : 0 ≤ b) :
+    (hc : 0 < c) (ht : 0 ≤ t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ {𝔠 : TubeClass} (R : Tube 𝔠) {x : ℕ → ℝ},
       R.t ≤ K → R.b' ≤ b → R.IsHistory K K x →
       ∀ l : ℕ, l + S.intervalLength K = K →
@@ -84,8 +84,6 @@ theorem eventually_abs_action_sub_le {c t b : ℝ}
       |A'| ≤ C * V → |A' - A| ≤ C * Real.exp (-c * K) * V →
       |y * A' - x l * A| ≤
         (1 + B) * C * V * ((1 + S.intervalLength K) * S.comparisonRate K) := by
-  -- Keep the named hypothesis for callers. The history estimate no longer needs it.
-  have _ := hb
   filter_upwards [S.eventually_stopped_coupling_le ht ht',
     S.eventually_history_mul_exp_le (b := b) hc]
     with K hcoupling hhistory 𝔠 R x hcut hslope hx l hl A A' y B C V hB hC hV hδ hA' hdiff

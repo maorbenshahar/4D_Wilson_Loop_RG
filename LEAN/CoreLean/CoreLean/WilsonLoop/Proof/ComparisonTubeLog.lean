@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.ComparisonDecay
 public import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.TubeUpper
 
@@ -16,9 +17,9 @@ and `w = S.comparisonRate R.K`.
 
 * `ParameterConstants.TubeSetting.log_ref_le_log_cutoff` bounds the reference logarithm by
   a multiple of `1 + log (K + 2)`.
-* `ParameterConstants.TubeSetting.log_ref_rpow_le_mul` and `pow_le_exp_neg_of_le_four_mul`
-  bound the two factors of the geometric error in [WL] `eq:tested-quantities` and
-  Supplement `eq:fresh-distance`.
+* `ParameterConstants.TubeSetting.log_ref_rpow_le_mul` bounds the logarithmic factor of
+  the geometric error in [WL] `eq:tested-quantities` and Supplement `eq:fresh-distance`.
+  The other factor is bounded by `pow_le_exp_neg_of_le_four_mul` in `ComparisonDecay`.
 * `ParameterConstants.TubeSetting.error_le_comparisonWeight` absorbs the geometric error of
   the first comparison into the next weight.
 * `ParameterConstants.exists_collection_lag_le_log` bounds the lag `n + 1 - j` of orders in
@@ -32,7 +33,8 @@ parameter `R.tube.t = ḡ⁻²`.
 
 ## References
 
-[WL] `def:tube`, `eq:tube-class`, `eq:tube-couplings`. Supplement `eq:fresh-distance`,
+[WL] `def:tube`, `eq:tube-class`, `eq:tube-couplings`, `eq:tested-quantities`.
+Supplement `eq:fresh-distance`,
 `prop:two-run-density-step`, `eq:first-comparison`, `eq:comparison-scales`,
 `lem:young-constants`. Core `lem:collection-depth`.
 -/
@@ -69,7 +71,7 @@ theorem ParameterConstants.TubeSetting.log_ref_le_log_cutoff
     (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_two) (zero_le_one.trans hb))
 
 /-- For the reference coupling of [WL] `eq:tube-couplings`, the logarithmic power
-in `eq:tested-quantities` is bounded by a power of a linear function of the cutoff.
+in [WL] `eq:tested-quantities` is bounded by a power of a linear function of the cutoff.
 The bound holds at every order, including orders beyond the cutoff. -/
 theorem ParameterConstants.TubeSetting.log_ref_rpow_le_mul
     {b p : ℝ} (hp : 0 ≤ p) (ht : R.tube.t ≤ R.K) (hb : C.bUpp ≤ b) (n : ℕ) :
@@ -92,21 +94,6 @@ theorem ParameterConstants.TubeSetting.log_ref_rpow_le_mul
     _ ≤ (1 + Real.log (2 + b)) * (3 * R.K) :=
       mul_le_mul_of_nonneg_right (add_le_add_right hslope 1) (by positivity)
     _ = _ := by rw [mul_left_comm, mul_assoc]
-
-/-- The geometric factor in [WL] `eq:tested-quantities` and Supplement `eq:fresh-distance`
-decays exponentially in the cutoff for `K ≤ 4 n`, including when `q = 0`. -/
-theorem pow_le_exp_neg_of_le_four_mul {q : ℝ} (hq : 0 ≤ q) (hq' : q < 1)
-    {K n : ℕ} (hn : K ≤ 4 * n) :
-    q ^ n ≤ Real.exp (-((1 - q) / 4 * K)) := by
-  have hn' : (K : ℝ) ≤ 4 * n := by exact_mod_cast hn
-  have hqexp : q ≤ Real.exp (-(1 - q)) := by
-    simpa only [sub_sub_cancel] using Real.one_sub_le_exp_neg (1 - q)
-  calc
-    q ^ n ≤ Real.exp (-(1 - q)) ^ n := pow_le_pow_left₀ hq hqexp n
-    _ = Real.exp (n * -(1 - q)) := (Real.exp_nat_mul _ _).symm
-    _ ≤ _ := by
-      apply Real.exp_le_exp.mpr
-      linarith only [mul_le_mul_of_nonneg_left hn' (sub_nonneg.mpr hq'.le)]
 
 /-- The factor `ℓ_n^p q^n` in the additive error of Supplement `eq:first-comparison` is
 bounded by a fixed multiple of the next weight from `eq:comparison-scales`. Multiplying by
