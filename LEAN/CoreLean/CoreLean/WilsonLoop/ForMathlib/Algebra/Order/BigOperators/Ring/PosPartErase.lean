@@ -27,7 +27,7 @@ namespace Finset
 in `prop:two-run-density-operation`. When the factor at `i` changes, every factor
 outside `i` is taken from `a`, even if some of those factors vanish. -/
 theorem posPart_prod_sub_prod_le_sum_erase {ι R : Type*} [DecidableEq ι]
-    [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
+    [CommRing R] [LinearOrder R] [IsOrderedRing R]
     (s : Finset ι) {a b : ι → R} (ha : ∀ i ∈ s, 0 ≤ a i) (hb : ∀ i ∈ s, 0 ≤ b i) :
     ((∏ i ∈ s, a i) - ∏ i ∈ s, b i)⁺ ≤
       ∑ i ∈ s, (a i - b i)⁺ * ∏ j ∈ s.erase i, a j := by
