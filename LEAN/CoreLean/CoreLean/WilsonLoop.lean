@@ -1314,6 +1314,7 @@ public import CoreLean.WilsonLoop.Core.DifferencesPlaneWave
 public import CoreLean.WilsonLoop.Core.DinfShellCount
 public import CoreLean.WilsonLoop.Core.DirichletOperatorInverse
 public import CoreLean.WilsonLoop.Core.DirichletTorus
+public import CoreLean.WilsonLoop.Core.DivergenceBounds
 public import CoreLean.WilsonLoop.Core.DivergenceDefect
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
@@ -2751,6 +2752,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyCoercive
 public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyInverse
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OneRunForm
+public import CoreLean.WilsonLoop.Core.OneRunProjection
 public import CoreLean.WilsonLoop.Core.OneRunScalar
 public import CoreLean.WilsonLoop.Core.OneRunShellNorm
 public import CoreLean.WilsonLoop.Core.OneRunTransfer
@@ -3348,6 +3350,7 @@ public import CoreLean.WilsonLoop.Core.RepQuadruple
 public import CoreLean.WilsonLoop.Core.ReplayedTerms
 public import CoreLean.WilsonLoop.Core.ReplayedTermsBirth
 public import CoreLean.WilsonLoop.Core.ReplayedTermsOperation
+public import CoreLean.WilsonLoop.Core.ResidualBounds
 public import CoreLean.WilsonLoop.Core.ResponseAtSite
 public import CoreLean.WilsonLoop.Core.ResponseBounds
 public import CoreLean.WilsonLoop.Core.ResponseDecay
