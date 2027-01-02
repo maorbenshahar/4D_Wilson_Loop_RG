@@ -87,21 +87,10 @@ theorem MarkedDensity.sameRecordedLaw_of_equiv {d d' : MarkedDensity C G n hn}
       ∀ y, (d'.density.term i).blockBackground y =
         (d.density.term (e i)).blockBackground (π y) ∧
         (d'.density.term i).fluct y = (d.density.term (e i)).fluct (π y)) :
-    d'.SameRecordedLaw (fun _ _ ↦ 1) d fun _ _ ↦ 1 := by
-  intro p g hg
-  unfold TermExpansion.keyIntegral
-  let e' := e.subtypeEquiv (p := fun i ↦ p (d'.key i)) (q := fun i ↦ p (d.key i))
-    fun i ↦ by rw [hk]
-  refine Eq.trans ?_ (finsum_comp_equiv e')
-  refine finsum_congr fun i ↦ ?_
-  obtain ⟨π, hπ, hπ'⟩ := h i.1
-  let t := d.density.term (e i.1)
-  have hm : Measurable fun x ↦ g (d.key (e i.1)) (t.blockBackground x, t.fluct x) * 1 :=
-    ((hg _).1.comp (t.measurable_blockBackground.prodMk t.measurable_fluct)).mul measurable_const
-  change _ = ∫ x, g (d.key (e i.1)) (t.blockBackground x, t.fluct x) * 1 ∂t.weighted
-  rw [← hπ.map_eq, integral_map hπ.measurable.aemeasurable hm.aestronglyMeasurable]
-  exact integral_congr_ae (Filter.Eventually.of_forall fun y ↦ by
-    exact congrArg₂ (fun k z ↦ g k z * 1) (hk i.1) (Prod.ext (hπ' y).1 (hπ' y).2))
+    d'.SameRecordedLaw (fun _ _ ↦ 1) d fun _ _ ↦ 1 :=
+  .of_equiv e hk (fun i ↦ (d.density.term i).measurable_blockBackground.prodMk
+    (d.density.term i).measurable_fluct) (fun _ ↦ measurable_const) fun i ↦
+    (h i).imp fun _ hπ ↦ ⟨hπ.1, fun y ↦ ⟨Prod.ext (hπ.2 y).1 (hπ.2 y).2, rfl⟩⟩
 
 /-- Cutting the record to the surviving outer bonds changes neither the key nor the joint
 law in [WL] `thm:densities`, for any loop on the fields. -/
@@ -202,6 +191,29 @@ theorem measurePreserving_basePoint_rIntegratedTerm (𝔫 : StageNumbers C G) (s
     mul_comm _ (f.weightAt _ : ℝ), Real.toNNReal_mul]
 
 /-- Core `thm:r-operation`(v) keeps the old component densities on an empty set of
+eligible components. Thus the density of the new term is the old density at the old field.
+The components of the two labels are matched by their sets; no sum over the empty first
+class is formed. -/
+theorem rWeightTotal_eq_weightAt_basePoint [NeZero N] {𝔫 : StageNumbers C G} {s : ℝ}
+    {w : f.RWeights P ρ} (hw : D.IsOperationWeights hL r 𝔫 s w) (h : ρ.treatable = ∅)
+    (y : f.RSpace P hL ρ) : D.rWeightTotal w y = f.weightAt (D.basePoint y) := by
+  have hf := Label.RChoice.first_eq_empty h
+  have hX (X : t.label.largeComponents) :
+      X.1 ∈ (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents :=
+    Label.mem_largeComponents_rLabel.2 ⟨X.2, by simp [hf]⟩
+  refine Fintype.prod_bijective (fun Y ↦ ⟨Y.1,
+      ((Label.mem_largeComponents_rLabel (hLR := C.lt_L_mul_R_of_le_L hL n)).1 Y.2).1⟩)
+    ⟨fun Y Y' hY ↦ Subtype.ext (Subtype.mk.inj hY), fun X ↦ ⟨⟨X.1, hX X⟩, Subtype.coe_eta X _⟩⟩
+    _ _ fun Y ↦ ?_
+  obtain ⟨hY, hYf⟩ := Label.mem_largeComponents_rLabel.1 Y.2
+  have hφ : (f.split (D.basePoint y)).2 ⟨Y.1, hY⟩ = (y.2 Y).1 := by
+    rw [basePoint, split_fibrePoint]
+    exact RFields.joinAt_of_notMem y.2
+      (fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩) hY hYf
+  rw [hw.kept y Y (by simp [h])]
+  exact congrArg _ hφ.symm
+
+/-- Core `thm:r-operation`(v) keeps the old component densities on an empty set of
 eligible components. Thus the new reference measure with the prescribed component
 densities projects to the old measure, before either integrand is inserted. -/
 theorem measurePreserving_basePoint_of_isOperationWeights [NeZero N]
@@ -210,25 +222,9 @@ theorem measurePreserving_basePoint_of_isOperationWeights [NeZero N]
     MeasurePreserving D.basePoint ((f.rRefMeasure P hL ρ r).withDensity
       fun y ↦ (D.rWeightTotal w y : ℝ≥0∞)) t.measure := by
   have hf := Label.RChoice.first_eq_empty h
-  have : IsEmpty ↥ρ.first := ⟨fun X ↦ by simpa [hf] using X.2⟩
   have hρ : ρ.TreatsSmallOld P.toOperationParams :=
     fun X hX ↦ by simp [Label.RChoice.treated_eq_empty h] at hX
-  have he (y : f.RSpace P hL ρ) : D.rWeightTotal w y = f.weightAt (D.basePoint y) := by
-    rw [rWeightTotal, weightAt, totalWeight, ← (Equiv.ofBijective _
-      (Label.RChoice.bijective_largeComponents (ρ := ρ) (hL := hL))).prod_comp,
-      Fintype.prod_sum_type]
-    simp only [Fintype.prod_empty, one_mul, Equiv.ofBijective_apply, Sum.elim_inr]
-    refine prod_congr rfl fun Y _ ↦ ?_
-    obtain ⟨hY, hYf⟩ := Label.mem_largeComponents_rLabel.1 Y.2
-    have hφ : (f.split (D.basePoint y)).2 ⟨Y.1, hY⟩ = (y.2 Y).1 := by
-      rw [basePoint, split_fibrePoint]
-      exact RFields.joinAt_of_notMem y.2
-        (fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩) hY hYf
-    rw [hφ]
-    exact hw.kept y Y (by simp [h])
-  have he' : (fun y : f.RSpace P hL ρ ↦ (D.rWeightTotal w y : ℝ≥0∞)) =
-      fun y ↦ (f.weightAt (D.basePoint y) : ℝ≥0∞) := funext fun y ↦ congrArg _ (he y)
-  rw [he']
+  simp_rw [D.rWeightTotal_eq_weightAt_basePoint hL r hw h]
   exact D.measurePreserving_basePoint_of_first_eq_empty hL r hρ hf
 
 /-- With no eligible components, the old component weights pulled back by the projection
