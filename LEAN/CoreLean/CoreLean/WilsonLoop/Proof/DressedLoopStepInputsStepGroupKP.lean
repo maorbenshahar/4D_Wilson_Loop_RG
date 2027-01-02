@@ -21,6 +21,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_group_kp : True := by
   have _ := @HardCoreGas.kp_of_roots.{0, 0}
   have _ := @StepGroup.kp_gas.{0}
   have _ := @StepGroup.tsum_norm_activity_mul_exp_le_of_sizeBound.{0}
+  have _ := @StepGroup.kp_gas_of_tsum_weightedSize_le.{0}
   have _ := @StepGroup.kp_gas_of_sizeBound.{0}
   trivial
 

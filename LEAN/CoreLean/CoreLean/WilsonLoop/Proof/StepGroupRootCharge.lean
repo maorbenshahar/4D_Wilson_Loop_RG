@@ -55,7 +55,6 @@ theorem exists_hasSum_of_tsum_cube_le [Finite κ] {m : ℕ} [NeZero m]
     (p : (κ × ℕ) ⊕ (C.pi (k + 1) hk).Idx) {U : Set (StepGroup hk F P)}
     (hU : ∀ A ∈ U, A.IsSingleMember ∨ A.IsMadeAt p) :
     ∃ z ≤ 2 * E, HasSum (fun A : U ↦ f A) z := by
-  obtain ⟨u, hu, hcov⟩ := exists_cubes_of_isMadeAt (F := F) (P := P) hγ p
   -- single old members do not contribute
   have hmade : U.indicator (fun A ↦ ENNReal.ofReal (f A)) ≤
       {A : StepGroup hk F P | A.IsMadeAt p}.indicator fun A ↦ ENNReal.ofReal (f A) := by
@@ -67,15 +66,9 @@ theorem exists_hasSum_of_tsum_cube_le [Finite κ] {m : ℕ} [NeZero m]
     _ = ∑' A, U.indicator (fun A ↦ ENNReal.ofReal (f A)) A := tsum_subtype U _
     _ ≤ ∑' A, {A | A.IsMadeAt p}.indicator (fun A ↦ ENNReal.ofReal (f A)) A :=
       tsum_le_tsum hmade
-    _ ≤ ∑ Δ ∈ u, ∑' A : StepGroup hk F P, {A | Δ ∈ A.toInsertionGroup.domain}.indicator
-        (fun A ↦ ENNReal.ofReal (f A)) A := by
-      refine ENNReal.tsum_indicator_le_sum_tsum_indicator fun A hA ↦ ?_
-      obtain ⟨Δ, hΔ, hmem⟩ := hcov A hA
-      exact ⟨Δ, hΔ, hmem.2, le_rfl⟩
-    _ ≤ ∑ _Δ ∈ u, ENNReal.ofReal E := sum_le_sum fun Δ _ ↦ hE Δ
     _ ≤ 2 * ENNReal.ofReal E := by
-      rw [sum_const, nsmul_eq_mul]
-      exact mul_le_mul' (by exact_mod_cast hu) le_rfl
+      refine tsum_indicator_isMadeAt_le_two_mul hγ (fun Δ ↦ le_trans (tsum_le_tsum ?_) (hE Δ)) p
+      exact Set.indicator_le_indicator_of_subset (fun A hA ↦ hA.2) fun _ ↦ zero_le
     _ = ENNReal.ofReal (2 * E) := by
       rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat]
   exact ⟨_, ENNReal.tsum_le_of_tsum_ofReal_le (fun A : U ↦ hf A) (by positivity) hsum,
@@ -110,18 +103,16 @@ theorem kp_and_hasSum_of_sizeBound [Fintype κ] (hF : F.IsDressed π c b a hG)
       ∃ z ≤ 2 * (Real.exp (2 * ν) / ν * R), HasSum (fun A : U ↦
         w A * Real.exp (ν / 32 * A.1.toInsertionGroup.size C.M +
           ν / 32 * A.1.toInsertionGroup.size C.M)) z := by
+  refine ⟨kp_gas_weight_of_sizeBound hF act hν hνe hB hw hsingle hact hsmall, fun p U hU ↦ ?_⟩
   have hE0 : 0 ≤ Real.exp (2 * ν) / ν * R := by positivity
-  -- the cube estimate with the doubled charge, for the weight as an activity
+  -- the cube estimate with the doubled charge
   have hcube (Δ : (C.pi (k + 1) hk).Idx) :=
-    tsum_norm_activity_mul_exp_le_of_sizeBound (fun A ↦ (w A : ℂ)) hνe (ρ := ν / 32)
-      (by linarith only [hν]) hB (fun A hA ↦ by simp [hsingle A hA])
-      (fun A Δ hA ↦ by simpa [abs_of_nonneg (hw A)] using hact A Δ hA) Δ
-  simp only [Complex.norm_real, Real.norm_of_nonneg (hw _), two_mul (ν / 32 * _)] at hcube
-  constructor
-  · refine kp_gas hF act (fun A ↦ mul_nonneg (hw A) (Real.exp_pos _).le) hE0 (fun Δ ↦ ?_) hsmall
-    simpa only [mul_assoc, ← Real.exp_add] using hcube Δ
-  · exact fun p U hU ↦ exists_hasSum_of_tsum_cube_le hγ
-      (fun A ↦ mul_nonneg (hw A) (Real.exp_pos _).le) (fun A hA ↦ by simp [hsingle A hA])
-      hE0 hcube p hU
+    (tsum_indicator_mul_exp_le_tsum_weightedSize_of_le (ρ := ν / 32 + ν / 32)
+      (by linarith only [hν]) hνe (.inr Δ) {A | Δ ∈ A.toInsertionGroup.domain}
+      (fun _ ↦ isSingleMember_or_isMadeAt) hsingle
+      fun A hA ↦ ENNReal.ofReal_le_ofReal (hact A Δ hA)).trans (hB Δ)
+  simp only [add_mul] at hcube
+  exact exists_hasSum_of_tsum_cube_le hγ (fun A ↦ mul_nonneg (hw A) (Real.exp_pos _).le)
+    (fun A hA ↦ by simp [hsingle A hA]) hE0 hcube p hU
 
 end CoreLean.WilsonLoop.StepGroup
