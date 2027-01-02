@@ -5943,6 +5943,7 @@ public import CoreLean.WilsonLoop.Proof.CollectionVolume
 public import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.CommonFlatParent
 public import CoreLean.WilsonLoop.Proof.CommonFlatTerm
+public import CoreLean.WilsonLoop.Proof.CommonPairMajorant
 public import CoreLean.WilsonLoop.Proof.CommonTopStep
 public import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 public import CoreLean.WilsonLoop.Proof.ComparisonDecay
