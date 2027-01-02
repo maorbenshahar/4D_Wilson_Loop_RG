@@ -21,6 +21,8 @@ positions is enough, with a summable discrepancy of the weights.
   least `R`.
 * `ClusterGas.RootMatch.symm`, `ClusterGas.RootMatch.ofWeightEq`, `ClusterGas.RootMatch.refl`: the
   inverse match, a match with equal weights, and the match of a gas with itself.
+* `ClusterGas.AgreeOn.nonempty_rootMatch`: gases which agree on a set of positions match at every
+  root, if the clusters with a position outside the set are costly.
 
 ## Main statements
 
@@ -208,6 +210,30 @@ theorem norm_density_sub_le [CompleteSpace E] (h : g.RootMatch g' b b' D D' R δ
     (hg'.tsum_compl_rootNorm_le h.cost_right)
 
 end RootMatch
+
+/-- **Gases which agree on a set of positions match at every root**: if the clusters of `g` and `g'`
+within `A` correspond with the same positions and weights, and the clusters at `b` with a position
+outside `A` cost at least `R`, then the two gases match at `b` with the error `0`. -/
+theorem AgreeOn.nonempty_rootMatch {g : ClusterGas K ι E} {g' : ClusterGas K' ι E} {A : Set ι}
+    (h : g.AgreeOn g' A) {D : K → ℝ} {D' : K' → ℝ} {R : ℝ} (b : ι)
+    (hD : ∀ Γ, b ∈ g.positions Γ → ¬ (↑(g.positions Γ) ⊆ A) → R ≤ D Γ)
+    (hD' : ∀ Γ, b ∈ g'.positions Γ → ¬ (↑(g'.positions Γ) ⊆ A) → R ≤ D' Γ) :
+    Nonempty (g.RootMatch g' b b D D' R 0) := by
+  obtain ⟨e, he⟩ := h
+  have he' (y) : g.positions (e.symm y) = g'.positions y := by simpa using (he (e.symm y)).1.symm
+  let e' : {Γ | b ∈ g.positions Γ ∧ ↑(g.positions Γ) ⊆ A} ≃
+      {Γ | b ∈ g'.positions Γ ∧ ↑(g'.positions Γ) ⊆ A} :=
+    { toFun Γ := ⟨e ⟨Γ, ⟨b, Γ.2.1⟩, Γ.2.2⟩, by rw [(he _).1]; exact Γ.2.1, (e _).2.2⟩
+      invFun Γ := ⟨e.symm ⟨Γ, ⟨b, Γ.2.1⟩, Γ.2.2⟩, by rw [he']; exact Γ.2.1, (e.symm _).2.2⟩
+      left_inv Γ := Subtype.ext <|
+        congrArg (Subtype.val : g.clustersWithin A → K) (e.symm_apply_apply _)
+      right_inv Γ := Subtype.ext <|
+        congrArg (Subtype.val : g'.clustersWithin A → K') (e.apply_symm_apply _) }
+  exact ⟨.ofWeightEq e' (fun _ hΓ => hΓ.1) (fun _ hΓ => hΓ.1)
+    (fun Γ => congrArg card (he ⟨Γ, ⟨b, Γ.2.1⟩, Γ.2.2⟩).1.symm)
+    (fun Γ => (he ⟨Γ, ⟨b, Γ.2.1⟩, Γ.2.2⟩).2.symm)
+    (fun Γ hΓ hb _ => hD Γ hb fun hA => hΓ ⟨hb, hA⟩)
+    (fun Γ hΓ hb _ => hD' Γ hb fun hA => hΓ ⟨hb, hA⟩)⟩
 
 end
 
