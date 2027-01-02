@@ -44,6 +44,7 @@ import CoreLean.WilsonLoop.Proof.LinearBianchi
 import CoreLean.WilsonLoop.Proof.MarkedPairRates
 import CoreLean.WilsonLoop.Proof.MatchedCollection
 import CoreLean.WilsonLoop.Proof.MatchedLayerSums
+import CoreLean.WilsonLoop.Proof.MixedShellProducts
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.SecondEntryCurvature
@@ -349,6 +350,10 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.PairPresentation.lf_comparison_of_exponents
   have _ := @StoppingTerms.PairPresentation.estimate_of_exponents
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_mixed_tests
+  -- Apply `eq:soft-shell-bound` on each tested support. Combine the two marked mass
+  -- bounds with the separate sharp charges of Supplement `eq:excess-tests` when available.
+  have _ := @mixed_shell_side_of_products.{0, 0}
+  have _ := @mixed_shell_cost_le
   -- On a presented young pair in `sec:cauchy-proof`, combine the assumed layer and word
   -- bounds of `prop:two-run-stopping` and `prop:dressed-loops-two-runs` with `eq:constant-swap`.
   have _ := @ComparisonScales.eventually_pair_estimate_of_layers_constSwap
