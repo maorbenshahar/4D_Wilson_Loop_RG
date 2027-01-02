@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Proof.RetainedMarksFlat
 import CoreLean.WilsonLoop.Proof.OuterReading
 import CoreLean.WilsonLoop.Proof.MatchedRun
 import CoreLean.WilsonLoop.Proof.OperationFactorBackground
+import CoreLean.WilsonLoop.Proof.RetainedOperationFactors
 
 /-!
 # Inputs of the summed loop — Supplement `prop:ensemble-operation`
@@ -27,7 +28,9 @@ the live data and the block field on the terms of a run, before and after the op
 densities of order `0` agree. The route uses the open transport statements for the step and the
 operation. Where the integrand of a term does not vanish, the products of the operation (Core
 `eq:operation-factors`) are functions of its background and its outer variables, and the outer
-variables of the terms of a run are `0`. -/
+variables of the terms of a run are `0`. At every field these products, and the factor of Core
+`lem:r-decomposition`, are functions of the label, the live data and the outer variables on the
+outer bonds, where the factors of the boxes are Borel. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @TermExpansion.sameKeyLaw_iff.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @TermExpansion.isSummedLoop_iff_sameKeyLaw.{0, 0, 0, 0, 0}
@@ -75,6 +78,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @RunData.operationFactor_fresh_eq_background
   have _ := @RunData.operationFactor_run_eq_background
   have _ := @Label.stageOuterTest_zero_eq_one_and_eq_zero
+  -- Core `lem:r-decomposition`. The products as functions of the label and the retained fields.
+  have _ := @Label.IsSmallOld.operationGaugeProduct_eq_of_retained
+  have _ := @Label.IsSmallOld.operationAverageProduct_eq_of_retained
+  have _ := @Label.measurable_rDecompositionWeight
+  have _ := @CoreTerm.operationFactor_eq_of_retained
+  have _ := @CoreTerm.rDecompositionWeight_eq_of_retained
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
