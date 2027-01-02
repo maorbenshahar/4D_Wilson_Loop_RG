@@ -298,10 +298,10 @@ end WLConstruction
 open ParameterConstants.TubeSetting
 
 /-- **[WL] `lem:term-bound` with the summed loop for every construction** with given constants of
-stage 0, a small bound `γ_♯`, a small `γ`, the densities of the step and the numbers `K_m`, `a_⋆` of
-the run data, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: if the summed loops are dressed along the runs
-(`SummedLoopFor`, assumed here, expected from `thm:inductive-step`), there is `C_w ≥ 1`, chosen
-before `γ_♯` and `γ`, such that these constructions have
+stage 0, a small bound `γ_♯`, a small `γ`, the densities of the step and the numbers `K_m`, `a_⋆`,
+`s`, `M₀` of the run data, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: if the summed loops are dressed along
+the runs (`SummedLoopFor`, assumed here, expected from `thm:inductive-step`), there is `C_w ≥ 1`,
+chosen before `γ_♯` and `γ`, such that these constructions have
 `ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with `C_w`. It is `C_w = C_fam + 1`
 (`eq:attached-weight`), with the constant `C_fam` of the class, which does not depend on `c_𝒞`. -/
 theorem exists_forallWLConstructionsBelow_hasSummedTermBounds_of_step

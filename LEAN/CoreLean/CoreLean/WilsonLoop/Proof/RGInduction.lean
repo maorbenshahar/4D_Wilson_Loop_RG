@@ -47,11 +47,11 @@ are proved from parts, which are not:
   (`ZeroCouplingSetting.WLConstruction.HasDensities`), for every small bound `γ_♯`, with constants
   which satisfy the conditions of [WL] `app:conditions` (`WLConstantConditions`) and are beyond
   any given threshold (`WLThresholds`), and with the numbers `K_m` (beyond any given bound, fixed
-  before the threshold) and `a_⋆` of the run data fixed before `γ`: the branch (β) below, with the
-  Core's §12–§17 and the recovery of the step factors of (F);
+  before the threshold), `a_⋆`, `s` and `M₀` of the run data fixed before `γ`: the branch (β) below,
+  with the Core's §12–§17 and the recovery of the step factors of (F);
 * `exists_eventually_hasStoppingTermEstimates_of_hasDensities`: there is a threshold such that
   every construction of [WL] with the densities of the Core, at constants with these conditions
-  beyond it and with the numbers `K_m`, large, and `a_⋆` of its run data fixed before `γ`
+  beyond it and with the numbers `K_m`, large, `a_⋆`, `s` and `M₀` of its run data fixed before `γ`
   (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, `ForallFixedNumbersBeyond`), has the
   estimates of [WL] §8 at the stopping step: the branches (D), (F) and (U).
   It is proved here from its three parts (`Proof/StoppingTermSteps.lean`), which are not:
@@ -222,9 +222,9 @@ and `B_h = 2 C_w + 4` of the large-field weights (`LargeFieldConstants.ofWeightC
 `eq:two-integrals`, `lem:term-bound` with the leading words, and `prop:large-field-weight`
 (`ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasStoppingTermEstimates`).
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`.
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`.
 
 The main theorem does not use this statement, but the form with a summed loop
 (`exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities`). -/
@@ -299,9 +299,9 @@ the estimates at the stopping step (`Proof/StoppingTermSteps.lean`: `eq:two-inte
 `prop:stopping-shells`), by
 `ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasTwoRunTermBounds`.
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`.
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`.
 
 The main theorem does not use this statement, but the form with a summed loop
 (`exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities`). -/

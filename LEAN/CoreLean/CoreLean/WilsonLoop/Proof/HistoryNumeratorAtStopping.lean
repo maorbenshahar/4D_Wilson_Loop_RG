@@ -109,9 +109,9 @@ The summed families along the runs come from `ParameterConstants.TubeSetting.exi
 which rests on the open `exists_summedDressFor`, `exists_transports_fresh` and
 `exists_transports_next` ([WL] `thm:inductive-step`,
 `cor:dressed-every-step` and Supplement `S-prop:ensemble-operation`(ii)).
-The densities and the same `K_m` and `a_⋆ > 0` throughout the construction are assumed here
+The densities and the same `K_m`, `a_⋆`, `s` and `M₀` throughout the construction are assumed here
 (expected from [WL] `thm:densities`, `lem:infinite-volume`(i) and Core `def:step-regions`(vi),
-`eq:a-star`). The estimate concerns integrated numerators only. -/
+`eq:a-star`, `sec:constants`). The estimate concerns integrated numerators only. -/
 theorem exists_eventually_hasHistoryNumeratorBounds_of_hasDensities {N : ℕ} (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :

@@ -207,9 +207,9 @@ open ParameterConstants.TubeSetting
 /-- **A property along the runs of the constructions** ([WL] `cor:dressed-every-step`, for the
 property `Φ`): there are constants of the class, nondecreasing in `c_𝒞`, and a bound on the coupling
 of the stopping scale, such that for all small `γ` every ensemble in the setting of the inductive
-step on a chain run with the densities `J` and the numbers `K_m`, `a_⋆` of `I`
-(`RunData.HasFixedNumbers`), with the step factors recovered from the run, has `Φ` at every step of
-the run. With `I = fun _ ↦ False` nothing is assumed of the two numbers. -/
+step on a chain run with the densities `J` and the numbers `K_m`, `a_⋆`, `s`, `M₀`
+of `I` (`RunData.HasFixedNumbers`), with the step factors recovered from the run, has `Φ` at every
+step of the run. With `I = fun _ ↦ False` nothing is assumed of these numbers. -/
 def HoldsAlongRuns (P : ZeroCouplingSetting G L) (C : PreCouplingConstants L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λ : ℝ}
     (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
@@ -226,15 +226,15 @@ def HoldsAlongRuns (P : ZeroCouplingSetting G L) (C : PreCouplingConstants L) (e
 
 /-- **A property along the runs holds at the stopping step of every construction, with a condition
 on the constants which holds below a bound `γ_♯`** ([WL] `cor:dressed-every-step`,
-`lem:cross-total`), for constructions with the required densities and numbers `K_m`, `a_⋆`, given
-constants of stage 0, a small bound `γ_♯` and a small `γ`, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: if the
-property `Φ` of an ensemble at a step holds along the runs (`HoldsAlongRuns`), there are constants
-`c(c_𝒞)` of the class, nondecreasing in `c_𝒞`, with which the construction has `Φ` and the
-conditions of `lem:cross-total` at the stopping step, whose constant `C_fam` of `eq:carry-product`
-is a number `C_fam ≥ 0` chosen before `γ_♯` and `γ` (the constants of `DressedLoopConstants` do not
-depend on `c_𝒞`), and which satisfy a condition `R` that holds for all nondecreasing constants of
-the class below a bound `γ_♯` depending on them (such as `eq:attached-condition`,
-`exists_attachedConditionAtStopping`).
+`lem:cross-total`), for constructions with the required densities and numbers `K_m`, `a_⋆`, `s`,
+`M₀`, given constants of stage 0, a small bound `γ_♯` and a small `γ`, for `Λ_* ≥ 2` and
+`L ≥ L₀(Λ_*)`: if the property `Φ` of an ensemble at a step holds along the runs (`HoldsAlongRuns`),
+there are constants `c(c_𝒞)` of the class, nondecreasing in `c_𝒞`, with which the construction has
+`Φ` and the conditions of `lem:cross-total` at the stopping step, whose constant `C_fam` of
+`eq:carry-product` is a number `C_fam ≥ 0` chosen before `γ_♯` and `γ` (the constants of
+`DressedLoopConstants` do not depend on `c_𝒞`), and which satisfy a condition `R` that holds for all
+nondecreasing constants of the class below a bound `γ_♯` depending on them (such as
+`eq:attached-condition`, `exists_attachedConditionAtStopping`).
 
 The predicate `R` is a device for the order of the choices: the constants `c` are chosen before
 `γ_♯`, and a condition which needs them (and holds below a bound `γ_♯` depending on them, hypothesis

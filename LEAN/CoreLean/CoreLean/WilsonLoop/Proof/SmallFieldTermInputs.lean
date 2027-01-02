@@ -207,11 +207,11 @@ of the run's history in each `H_k` using `isHistory_levelTubeSetting` and `Tube.
 then sum the bounds uniformly in `n`. For `κ₀ > 8`, `StepFrame.IsFor.cell_le`
 bounds the scale sum `∑_{j=1}^n ĝ_j⁻² (E^c_j + ϱ_j)` by `cellConst` uniformly in `n`.
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`.  The numbers of the spaces are not expected to depend on
-them, but the range of `γ` is: the frame has the bound `4 C_W / K_m ≤ 1` of `lem:mean-admissible`,
-and its couplings are small in terms of `K_m`. -/
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`.  The numbers of the spaces are not
+expected to depend on them, but the range of `γ` is: the frame has the bound `4 C_W / K_m ≤ 1` of
+`lem:mean-admissible`, and its couplings are small in terms of `K_m`. -/
 theorem exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities :
     haveI := hsimple.neZero
     ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
@@ -242,7 +242,7 @@ stopping run is a density with spaces `DensitySpaces.core` with these numbers an
 `WLConstruction.HasDensities` gives spaces of the Core on each tube setting
 but leaves their numbers existential. Here we project the uniform choice from
 `exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities`, with its assumption
-on the numbers `K_m` and `a_⋆` of the run data. -/
+on the numbers `K_m`, `a_⋆`, `s` and `M₀` of the run data. -/
 theorem exists_eventually_hasCoreNumbers_of_hasDensities :
     haveI := hsimple.neZero
     ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
@@ -314,7 +314,7 @@ integrand therefore determines the sum of the two regular families.
 The first-family bounds for the two choices of shared data then transfer the estimate
 from the witnesses of
 `exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities`, whose assumption on
-the numbers `K_m` and `a_⋆` of the run data it has. -/
+the numbers `K_m`, `a_⋆`, `s` and `M₀` of the run data it has. -/
 theorem exists_eventually_hasRemainingRegularBound_of_hasDensities :
     haveI := hsimple.neZero
     ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
@@ -371,7 +371,7 @@ The spaces and shared data are those of `exists_eventually_hasCoreNumbers_of_has
 term is that of `exists_eventually_isSmallFieldIndex_of_hasDensities`, and the bounds are
 `exists_eventually_hasRegularValues_stoppingRuns` and
 `exists_eventually_hasRemainingRegularBound_of_hasDensities` at the numbers of those spaces.
-The numbers `K_m` and `a_⋆` of the run data are assumed as there. -/
+The numbers `K_m`, `a_⋆`, `s` and `M₀` of the run data are assumed as there. -/
 theorem exists_eventually_hasTrivialTermValues_of_hasDensities (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero

@@ -134,8 +134,8 @@ theorem HasDensities.hasStepDensities
   obtain ⟨S, D, hd⟩ := h.exists_isHistoryDensities_levelTubeSetting hg hle hk hmq
   exact ⟨fun s ↦ h.isConstructionConstants s.1, S, D, w.βc k' gbar, rfl, hd⟩
 
-/-- The level run of a construction with the numbers `K_m`, `a_⋆` has these numbers
-([WL] `app:constants`). -/
+/-- The level run of a construction with the numbers `K_m`, `a_⋆`, `s`, `M₀` has these
+numbers ([WL] `app:constants`). -/
 theorem HasFixedNumbers.runData_levelChainRunSetting {T : TermConstants} {w : P.WLConstruction T}
     {p : FixedNumbers} (h : w.HasFixedNumbers p) {gbar : ℝ} (hg : 0 < gbar)
     (hle : gbar ≤ w.rg.constants.γ₀) {k' q mT k : ℕ} (hk : k + w.rg.stoppingIndex gbar q ≤ k')

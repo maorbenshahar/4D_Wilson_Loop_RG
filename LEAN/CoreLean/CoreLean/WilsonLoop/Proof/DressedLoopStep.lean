@@ -245,13 +245,13 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
 
 /-- The remaining claim of [WL] `thm:inductive-step`, `sec:assembly`. At the reserve of
 `app:constants`(b), choose one family with positive `C_ρ` at zero and one stopping bound
-for regrouping, at all steps with the prescribed densities and numbers `K_m`, `a_⋆` of the run
-(`RunData.HasFixedNumbers`), for `K_m` large. The threshold may depend on `K_m`, and the family on
-both (`ForallFixedNumbersBeyond`). The construction keeps the endpoint choice on the forms and their
-flat witnesses. Only on terms without large-field regions do we require the size comparison
-of `def:dressed-loop`(vii), both for the selected old forms and for the new endpoint form.
-Its persistence is expected from `lem:space-inclusion`(ii), as in `lem:cross-wrapping`(ii).
-On a flat term the new form can be its own flat witness.
+for regrouping, at all steps with the prescribed densities and numbers `K_m`, `a_⋆`, `s`, `M₀` of
+the run (`RunData.HasFixedNumbers`), for `K_m` large. The threshold may depend on `K_m`, and the
+family on all four (`ForallFixedNumbersBeyond`). The construction keeps the endpoint choice on the
+forms and their flat witnesses. Only on terms without large-field regions do we require the size
+comparison of `def:dressed-loop`(vii), both for the selected old forms and for the new endpoint
+form. Its persistence is expected from `lem:space-inclusion`(ii), as in `lem:cross-wrapping`(ii). On
+a flat term the new form can be its own flat witness.
 
 The two conclusions may use different forms. This asks for a form of the carried loop
 on each raw term of the density, that is for each history. After an operation the source has
@@ -336,9 +336,9 @@ theorem hasInductiveStepChoices [NeZero L] [ConnectedSpace G.carrier]
   rintro P T C e O H K - ⟨⟨hC, h₁, h₂, hc, LP, hLP, hb⟩, hcases⟩
   exact ⟨hC, h₁, h₂, hc, LP, hLP.holds, hb, hcases⟩
 
-/-- [WL] `thm:inductive-step` at the densities of the construction and the numbers `K_m`, `a_⋆` of
-its run data, for `K_m` large, with the block chosen after the word rate and a common family for the
-four cases. -/
+/-- [WL] `thm:inductive-step` at the densities of the construction and the numbers `K_m`, `a_⋆`,
+`s`, `M₀` of its run data, for `K_m` large, with the block chosen after the word rate and a common
+family for the four cases. -/
 theorem exists_isFullyDressedLoop_newLoop_beyond [NeZero L] [ConnectedSpace G.carrier]
     (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦

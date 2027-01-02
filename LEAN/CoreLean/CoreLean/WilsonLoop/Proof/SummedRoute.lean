@@ -307,9 +307,9 @@ theorem exists_summedDressFor [ConnectedSpace G.carrier]
 /-- **The summed loops of the construction are dressed at every step** ([WL] `thm:inductive-step`,
 `cor:dressed-every-step`, Supplement `S-prop:ensemble-operation`), for all constants of the
 construction beyond a threshold and the runs with its densities and with given numbers `K_m`, large,
-and `a_⋆ > 0` (Core `def:step-regions`(vi), `eq:a-star`). The threshold may depend on `K_m`, and the
-constants of the class on both (`ForallFixedNumbersBeyond`, which compares the order with that of
-the sources). At the step `0` it is
+and `a_⋆`, `s`, `M₀ > 0` (Core `def:step-regions`(vi), `eq:a-star`, `sec:constants`). The threshold
+may depend on `K_m`, and the constants of the class on all four (`ForallFixedNumbersBeyond`, which
+compares the order with that of the sources). At the step `0` it is
 `ChainRunSetting.isSummedEndpointFamily_zero`.
 
 The induction of [WL] `sec:assembly` for the loops `Ξ^𝒞 / Ξ` reduces here to the open statements
