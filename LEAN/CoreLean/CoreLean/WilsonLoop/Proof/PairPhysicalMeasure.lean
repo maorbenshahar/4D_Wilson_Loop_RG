@@ -10,13 +10,16 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 rest of its integrand against a common measure. The two maps into the physical variables
 of Supplement `def:matched-terms` (ii) can have different source spaces.
 
-## Main results
+## Main definitions and results
 
-* `StoppingTerms.integrable_and_integral_eq_of_map_weighted` transports the mass and
-  numerator of one term to the common measure.
-* `StoppingTerms.PairPresentation.ofMapWeighted` uses two such transports to present
-  the pair for [WL] `eq:three-piece` and `sec:cauchy-proof`. Its tests, rests and words
-  are the supplied functions by definition.
+* `StoppingTerms.WeightedPushforward` records one term's map, density factors and word
+  together with the hypotheses of `StoppingTerms.integrable_and_integral_eq_of_map_weighted`.
+* `StoppingTerms.WeightedPushforward.integrals` gives the mass and numerator as integrals
+  against the common measure.
+* `StoppingTerms.PairPresentation.ofWeightedPushforward` pairs two such records for [WL]
+  `eq:three-piece` and `sec:cauchy-proof`. The space, measure, tests, rests and words are
+  the supplied data by definition. `StoppingTerms.PairPresentation.ofMapWeighted` accepts
+  the same data as separate arguments.
 
 ## Implementation notes
 
@@ -25,13 +28,17 @@ by the mass of the term. Only the weighted measure of each source term needs to 
 The common measure need not be finite or σ-finite. The maps need only be almost everywhere
 measurable and may identify different fields.
 
+Each map identity uses the weighted measure of the input term. For [WL] `thm:lf-comparison`
+and `sec:cauchy-proof`, one passes `StoppingTerms.smulMeasure` for each run to divide by the
+constant of its own trivial term. There is no further hypothesis on normalisation.
+
 ## Physical inputs
 
 * The maps and their measurability are assumed here (expected from Supplement
   `def:matched-terms` and `lem:matched-terms`).
-* Nonnegative tests and rests with measurable product and the pushforward identities,
-  including the normalisation of each run, are assumed here (expected from [WL]
-  `sec:shells` and `thm:lf-comparison`).
+* The tests and rests are assumed nonnegative almost everywhere, their product almost
+  everywhere measurable. The pushforward identities for the input weighted measures
+  are also assumed here (expected from [WL] `sec:shells` and `thm:lf-comparison`).
 * The conditional words, their measurability for the image measures, integrability
   after composition and the numerator identities are assumed here (expected from [WL]
   `eq:term-expectation` and `sec:cauchy-proof`).
@@ -50,11 +57,11 @@ variable {W W' : ℂ} {L k r : ℕ} {A : StoppingTerms W L k} {B : StoppingTerms
 variable {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
 
 /-- The mass and numerator of one term in common variables, as in [WL] `eq:term-integral`,
-`eq:term-expectation` and `sec:shells`. The physical inputs are assumed here (expected from
-Supplement `lem:matched-terms` and [WL] `thm:lf-comparison`, `sec:cauchy-proof`).
-The word need only reproduce the numerator after integration. Its measurability is
-required for the image measure, so there is no condition on its values where the
-product of the test and the rest vanishes. -/
+`eq:term-expectation` and `sec:shells`. The map, density and word with the stated identities
+are assumed here (expected from Supplement `lem:matched-terms` and [WL] `thm:lf-comparison`,
+`sec:cauchy-proof`). The map identity uses the weighted measure of the input term. The word
+is almost everywhere strongly measurable for the image measure. Its composition with the
+map must be integrable and reproduce the numerator after integration. -/
 theorem integrable_and_integral_eq_of_map_weighted
     (φ : (A.expansion.term i).Field → Ω) (t u : Ω → ℝ) (v : Ω → ℂ)
     (ht : 0 ≤ᵐ[μ] t) (hu : 0 ≤ᵐ[μ] u)
@@ -93,12 +100,78 @@ theorem integrable_and_integral_eq_of_map_weighted
   obtain ⟨hword, hnum⟩ := transport v hv hi
   exact ⟨hmass.1, hword, hmass.2, hn.trans hnum⟩
 
-/-- Present two terms on the common measure of [WL] `sec:shells` using their separate
-weighted pushforwards. The physical maps, densities and conditional words with their
-integral identities are assumed here (expected from Supplement `def:matched-terms`,
-`lem:matched-terms` and [WL] `thm:lf-comparison`, `sec:cauchy-proof`). As in [WL]
-`eq:three-piece`, each run keeps its own test and rest, even on the common support.
-The comparison estimates on this presentation remain to be proved. -/
+/-- The data for one term in the common variables of [WL] `sec:shells`. The physical map
+and its measurability are assumed here (expected from Supplement `def:matched-terms` (ii)
+and `lem:matched-terms`). The density of the image of the input weighted measure, the
+integrability of the pullback of the word and the numerator identity are assumed here
+(expected from [WL] `thm:lf-comparison`, `eq:term-expectation` and `sec:cauchy-proof`). -/
+structure WeightedPushforward {W : ℂ} {L n : ℕ} (A : StoppingTerms W L n)
+    (i : A.expansion.Index) {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) where
+  /-- The map from the fields of this term to the common variables. -/
+  φ : (A.expansion.term i).Field → Ω
+  /-- The product of the tests and indicators. -/
+  t : Ω → ℝ
+  /-- The remaining factor of the density. -/
+  u : Ω → ℝ
+  /-- The conditional word. -/
+  v : Ω → ℂ
+  ht : 0 ≤ᵐ[μ] t
+  hu : 0 ≤ᵐ[μ] u
+  hm : AEMeasurable (fun x ↦ t x * u x) μ
+  hφ : AEMeasurable φ (A.expansion.term i).weighted
+  map_eq : (A.expansion.term i).weighted.map φ =
+    μ.withDensity (fun x ↦ ENNReal.ofReal (t x * u x))
+  hv : AEStronglyMeasurable v ((A.expansion.term i).weighted.map φ)
+  hi : Integrable (v ∘ φ) (A.expansion.term i).weighted
+  numerator_eq : A.termNumerator i = ∫ y, v (φ y) ∂(A.expansion.term i).weighted
+
+/-- The integrable density and weighted word give the mass and numerator of [WL]
+`eq:term-integral` and `eq:term-expectation`, even when the term has zero mass. -/
+theorem WeightedPushforward.integrals
+    {W : ℂ} {L n : ℕ} {A : StoppingTerms W L n} {i : A.expansion.Index}
+    {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} (p : A.WeightedPushforward i μ) :
+    Integrable (fun x ↦ p.t x * p.u x) μ ∧ Integrable (fun x ↦ (p.t x * p.u x) • p.v x) μ ∧
+      A.mass i = (∫ x, p.t x * p.u x ∂μ) ∧
+      A.termNumerator i = ∫ x, (p.t x * p.u x) • p.v x ∂μ :=
+  integrable_and_integral_eq_of_map_weighted μ p.φ p.t p.u p.v p.ht p.hu p.hm p.hφ
+    p.map_eq p.hv p.hi p.numerator_eq
+
+/-- Present two terms on the common measure of [WL] `sec:shells` from their supplied
+weighted pushforwards. Each term keeps its own test, rest and word for `eq:three-piece`
+and `sec:cauchy-proof`. This construction supplies no comparison estimates. -/
+noncomputable def PairPresentation.ofWeightedPushforward
+    {W W' : ℂ} {L n m : ℕ} {A : StoppingTerms W L n} {B : StoppingTerms W' L m}
+    {i : A.expansion.Index} {j : B.expansion.Index} {Ω : Type} [MeasurableSpace Ω]
+    {μ : Measure Ω} (a : A.WeightedPushforward i μ) (b : B.WeightedPushforward j μ) :
+    A.PairPresentation B i j :=
+  have hA := a.integrals
+  have hB := b.integrals
+  { Ω := Ω
+    μ := μ
+    testA := a.t
+    testB := b.t
+    restA := a.u
+    restB := b.u
+    wordA := a.v
+    wordB := b.v
+    testA_nonneg := a.ht
+    testB_nonneg := b.ht
+    restA_nonneg := a.hu
+    restB_nonneg := b.hu
+    integrable_massA := hA.1
+    integrable_massB := hB.1
+    integrable_numeratorA := hA.2.1
+    integrable_numeratorB := hB.2.1
+    mass_left := hA.2.2.1
+    mass_right := hB.2.2.1
+    termNumerator_left := hA.2.2.2
+    termNumerator_right := hB.2.2.2 }
+
+/-- `PairPresentation.ofWeightedPushforward` with separate arguments. The two maps,
+densities, word integrability and numerator identities are assumed here (expected from
+Supplement `def:matched-terms` (ii), `lem:matched-terms` and [WL] `eq:term-expectation`,
+`sec:shells`, `thm:lf-comparison`, `sec:cauchy-proof`). Each map identity uses its input
+term's weighted measure, with no further normalisation hypothesis. -/
 noncomputable def PairPresentation.ofMapWeighted
     (φA : (A.expansion.term i).Field → Ω) (tA uA : Ω → ℝ) (vA : Ω → ℂ)
     (htA : 0 ≤ᵐ[μ] tA) (huA : 0 ≤ᵐ[μ] uA)
@@ -119,29 +192,30 @@ noncomputable def PairPresentation.ofMapWeighted
     (hiB : Integrable (vB ∘ φB) (B.expansion.term j).weighted)
     (hnB : B.termNumerator j = ∫ y, vB (φB y) ∂(B.expansion.term j).weighted) :
     A.PairPresentation B i j :=
-  have hA := integrable_and_integral_eq_of_map_weighted μ φA tA uA vA
-    htA huA hmA hφA heA hvA hiA hnA
-  have hB := integrable_and_integral_eq_of_map_weighted μ φB tB uB vB
-    htB huB hmB hφB heB hvB hiB hnB
-  { Ω := Ω
-    μ := μ
-    testA := tA
-    testB := tB
-    restA := uA
-    restB := uB
-    wordA := vA
-    wordB := vB
-    testA_nonneg := htA
-    testB_nonneg := htB
-    restA_nonneg := huA
-    restB_nonneg := huB
-    integrable_massA := hA.1
-    integrable_massB := hB.1
-    integrable_numeratorA := hA.2.1
-    integrable_numeratorB := hB.2.1
-    mass_left := hA.2.2.1
-    mass_right := hB.2.2.1
-    termNumerator_left := hA.2.2.2
-    termNumerator_right := hB.2.2.2 }
+  PairPresentation.ofWeightedPushforward (μ := μ)
+    { φ := φA
+      t := tA
+      u := uA
+      v := vA
+      ht := htA
+      hu := huA
+      hm := hmA
+      hφ := hφA
+      map_eq := heA
+      hv := hvA
+      hi := hiA
+      numerator_eq := hnA }
+    { φ := φB
+      t := tB
+      u := uB
+      v := vB
+      ht := htB
+      hu := huB
+      hm := hmB
+      hφ := hφB
+      map_eq := heB
+      hv := hvB
+      hi := hiB
+      numerator_eq := hnB }
 
 end CoreLean.WilsonLoop.StoppingTerms
