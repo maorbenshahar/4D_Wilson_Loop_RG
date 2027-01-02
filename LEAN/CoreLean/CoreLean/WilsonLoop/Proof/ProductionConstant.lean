@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Proof.StepRemainder
 
 * `oldRootedTotal` is the contribution of the old members and occurrences.
 * `sizeBoundTotal` is the bracket in the ordinary size bound.
+* `sizeBoundTotal_le_four_mul` bounds the bracket when the total at a new region dominates.
 * `productionConstant` is the constant of the production clause.
 * `eventually_sizeBoundTotal_le` leaves half of this constant for the operation.
 * `ClassParameterConstants.eventually_forall_rho_le`,
@@ -26,7 +27,7 @@ The estimate uses the ratio of consecutive amplitudes and allows `ρ = 0`.
 ## References
 
 [WL] `eq:rooted-totals`, `eq:size-bound-new`, `eq:size-constant`,
-`eq:rho-ratio`, `cor:production-bound`.
+`eq:rho-ratio`, `cor:production-bound`, `prop:collar-count`.
 -/
 
 @[expose] public section
@@ -54,6 +55,19 @@ theorem le_sizeBoundTotal {ν A B O : ℝ} (hν : 0 ≤ ν) (hA : 0 ≤ A) (hBO 
     A + B + 2 * (A + B + O) / ν * O ≤ sizeBoundTotal ν A B O := by
   rw [sizeBoundTotal, div_mul_eq_mul_div (2 : ℝ) ν (A + B + O)]
   exact le_add_of_nonneg_right (by positivity)
+
+/-- The remark after [WL] `prop:collar-count`: if the total `A' = E'_α` of the polymers at a new
+region dominates `A + B + O` and the sum of all the totals is at most `ν / 2`, then the bracket
+of `eq:collar-count` is at most `4 E'_α`. -/
+theorem sizeBoundTotal_le_four_mul {ν A A' B O : ℝ} (hν : 0 < ν) (hA : 0 ≤ A) (hA' : 0 ≤ A')
+    (hB : 0 ≤ B) (hO : 0 ≤ O) (hsum : A + A' + B + O ≤ ν / 2) (hdom : A + B + O ≤ A') :
+    sizeBoundTotal ν (A + A') B O ≤ 4 * A' := by
+  have h1 : 2 / ν * (A + A' + B + O) ≤ 1 := by
+    rw [div_mul_eq_mul_div, div_le_one hν]; linarith
+  have h2 : 2 / ν * (B + O) ≤ 1 := by
+    rw [div_mul_eq_mul_div, div_le_one hν]; linarith
+  unfold sizeBoundTotal
+  nlinarith [mul_le_mul_of_nonneg_right h1 hO, mul_le_mul_of_nonneg_right h2 (add_nonneg hA hA')]
 
 /-- [WL] `eq:size-constant`. The factor six includes both the subtraction and the
 passage from cubes to traversals. -/

@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarTotalsStopping
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeights
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
@@ -875,6 +876,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vertex_totals
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_geometry
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_deviation_pair
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_totals_stopping
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
