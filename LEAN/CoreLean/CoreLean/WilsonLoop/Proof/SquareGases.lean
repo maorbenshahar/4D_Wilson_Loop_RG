@@ -105,15 +105,14 @@ and `Γ'` have the same weight on `T_m`. The properties of `f` are assumed here 
 `lem:locality`(ii) for a translation by the period, and from `lem:locality`(i) for two squares which
 contain the same arcs). -/
 theorem torusWeight_ofSquares_eq_of_equiv {m : ℕ} {Γ Γ' : K}
-    (f : Group m (square m Γ) → Group m (square m Γ')) (hf : Set.InjOn f {q | q ∈ lift m Γ})
-    (hi : ∀ q ∈ lift m Γ, ∀ r ∈ lift m Γ, (gas m (square m Γ')).Incompatible (f q) (f r) ↔
-      (gas m (square m Γ)).Incompatible q r)
+    (f : Group m (square m Γ) → Group m (square m Γ'))
+    (hf : (gas m (square m Γ)).IsPartnerOn (gas m (square m Γ')) f (lift m Γ))
     (ha : ∀ q ∈ lift m Γ, (gas m (square m Γ')).activity (f q) = (gas m (square m Γ)).activity q)
     (hl : lift m Γ' = (lift m Γ).map f) :
     (ofSquares Group gas positions square lift).torusWeight m Γ' =
       (ofSquares Group gas positions square lift).torusWeight m Γ := by
   rw [torusWeight_ofSquares, torusWeight_ofSquares, hl]
-  exact (gas m (square m Γ)).clusterWeight_map (gas m (square m Γ')) f hf hi ha
+  exact hf.clusterWeight_map ha
 
 end OfSquares
 

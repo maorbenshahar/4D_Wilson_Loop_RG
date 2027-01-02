@@ -13,10 +13,10 @@ need not agree.
 
 ## Main statements
 
-* `HardCoreGas.pairNorm_clusterWeight_map_le_mul_prod`: the pair of weights is at most
+* `HardCoreGas.IsPartnerOn.pairNorm_clusterWeight_map_le_mul_prod`: the pair is bounded by
   `|φ^U(Γ)| ∏_{q ∈ Γ} w q` for any bounds `w` on the pairs of activities.
-* `HardCoreGas.pairNorm_clusterWeight_map_le`: the right side is the norm of the cluster weight
-  with the activities `w`, to which the condition of Kotecký and Preiss can be applied.
+* `HardCoreGas.IsPartnerOn.pairNorm_clusterWeight_map_le`: the norm of the cluster weight with
+  activities `w` gives a bound to which the condition of Kotecký and Preiss can be applied.
 
 ## Implementation notes
 
@@ -25,7 +25,7 @@ must be injective and preserve the incompatibility relation in both directions. 
 tori this is expected from [WL] `lem:locality`(i); it is assumed here.
 
 The Ursell function is the same on both sides, including for multisets with repeated polymers
-(`HardCoreGas.ursell_map`), so only the product of the activities is compared
+(`HardCoreGas.IsPartnerOn.ursell_map`), so only the product of the activities is compared
 (`Multiset.pairNorm_prod_map_le`).
 
 ## References
@@ -58,6 +58,8 @@ theorem IsPartnerOn.pairNorm_clusterWeight_map_le_mul_prod
   exact mul_le_mul_of_nonneg_left (Γ.pairNorm_prod_map_le ℂ R hw) (norm_nonneg _)
 
 /-- The product bound of [WL] `prop:torus-consistency`(iii) with separate map hypotheses. -/
+@[deprecated IsPartnerOn.pairNorm_clusterWeight_map_le_mul_prod +typeChanged
+  (since := "2027-01-01")]
 theorem pairNorm_clusterWeight_map_le_mul_prod (G : HardCoreGas Q) (G' : HardCoreGas Q')
     (f : Q → Q') (Γ : Multiset Q) (hf : Set.InjOn f {q | q ∈ Γ})
     (hi : G.SameIncompatibilityOn G' f Γ)
@@ -81,6 +83,7 @@ theorem IsPartnerOn.pairNorm_clusterWeight_map_le
   exact hf.pairNorm_clusterWeight_map_le_mul_prod R hw
 
 /-- The positive gas bound for [WL] `eq:root-bound-pair` with separate map hypotheses. -/
+@[deprecated IsPartnerOn.pairNorm_clusterWeight_map_le +typeChanged (since := "2027-01-01")]
 theorem pairNorm_clusterWeight_map_le (G : HardCoreGas Q) (G' : HardCoreGas Q') (f : Q → Q')
     (Γ : Multiset Q) (hf : Set.InjOn f {q | q ∈ Γ})
     (hi : G.SameIncompatibilityOn G' f Γ)

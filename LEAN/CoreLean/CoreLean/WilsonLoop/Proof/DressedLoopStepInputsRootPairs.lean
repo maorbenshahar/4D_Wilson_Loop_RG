@@ -18,7 +18,7 @@ covers reduces to local readings in these gases, estimates on the activity pairs
 Kotecký–Preiss and rooted polymer bounds, the uniform root bound on each cover and the
 cost and scale estimates. These inputs remain hypotheses. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_root_pairs : True := by
-  have _ := @TorusGasSequence.controlled_of_root_pairs.{0, 0, 0, 0, 0}
+  have _ := @TorusGasSequence.controlled_of_root_pair_readings.{0, 0, 0, 0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

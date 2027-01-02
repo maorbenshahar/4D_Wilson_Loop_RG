@@ -137,6 +137,7 @@ theorem TorusGasSequence.controlled_of_root_pair_readings
 
 /-- The control of successive covers in [WL] `prop:torus-consistency`(i)–(ii) with the fields
 of each `RootPairReading` supplied separately. -/
+@[deprecated TorusGasSequence.controlled_of_root_pair_readings +typeChanged (since := "2027-01-01")]
 theorem TorusGasSequence.controlled_of_root_pairs (S : TorusGasSequence.{u} K ι)
     {Q Q' : ℕ → ι → Type*}
     (G : ∀ m b, HardCoreGas (Q m b)) (G' : ∀ m b, HardCoreGas (Q' m b))
