@@ -19,6 +19,8 @@ file turns such a correspondence, given with equal weights on large tori, into a
   correspondence of the clusters of size less than `r`, with equal weights on large tori.
 * `TorusGasSequence.nonempty_rootMatch_limitGas_of_limitWeight_eq`: the same from equal limit
   weights, whatever tori they are computed on.
+* `TorusGasSequence.nonempty_rootMatch_limitGas_of_limitWeight_eq_on` allows the correspondence
+  to omit short clusters of zero limit weight.
 
 ## References
 
@@ -35,6 +37,34 @@ universe u u' v w
 namespace CoreLean.WilsonLoop.TorusGasSequence
 
 variable {K : Type v} {ι : Type w}
+
+/-- **Matching on the support of the short clusters** ([WL] `lem:coefficients`(ii)).
+The sets `X` and `Y` at the roots need only contain every cluster of size less than `r` with
+nonzero limit weight. If partners have equal position counts and equal limit weights, the match
+has zero error and every unmatched cluster of nonzero limit weight costs at least `c * r`.
+
+The correspondence is assumed here (expected from `lem:locality`(i) and
+`prop:torus-consistency`(ii)), as are the cost bounds for clusters with nonzero weight on
+infinitely many tori (expected from `eq:network-diameter`). -/
+theorem nonempty_rootMatch_limitGas_of_limitWeight_eq_on {K' ι' : Type*}
+    (S : TorusGasSequence.{u} K ι) (T : TorusGasSequence.{u'} K' ι')
+    {b : ι} {b' : ι'} {D : K → ℝ} {D' : K' → ℝ} (size : K → ℝ) (size' : K' → ℝ)
+    {c r : ℝ} (hc : 0 ≤ c)
+    (hD : ∀ Γ, b ∈ S.positions Γ → (∃ᶠ m in atTop, S.torusWeight m Γ ≠ 0) → c * size Γ ≤ D Γ)
+    (hD' : ∀ Γ, b' ∈ T.positions Γ → (∃ᶠ m in atTop, T.torusWeight m Γ ≠ 0) →
+      c * size' Γ ≤ D' Γ)
+    {X : Set K} {Y : Set K'} (e : X ≃ Y)
+    (hx : ∀ Γ ∈ X, b ∈ S.positions Γ) (hy : ∀ Γ ∈ Y, b' ∈ T.positions Γ)
+    (hS : ∀ Γ, b ∈ S.positions Γ → S.limitWeight Γ ≠ 0 → size Γ < r → Γ ∈ X)
+    (hT : ∀ Γ, b' ∈ T.positions Γ → T.limitWeight Γ ≠ 0 → size' Γ < r → Γ ∈ Y)
+    (hcard : ∀ Γ : X, #(S.positions Γ) = #(T.positions (e Γ)))
+    (hw : ∀ Γ : X, S.limitWeight Γ = T.limitWeight (e Γ)) :
+    Nonempty (S.limitGas.RootMatch T.limitGas b b' D D' (c * r) 0) := by
+  refine ⟨.ofWeightEq e hx hy hcard hw (fun Γ h hb h0 ↦ ?_) (fun Γ h hb h0 ↦ ?_)⟩
+  · have hr : r ≤ size Γ := not_lt.1 fun hlt ↦ h (hS Γ hb h0 hlt)
+    exact (mul_le_mul_of_nonneg_left hr hc).trans (hD Γ hb (S.frequently_torusWeight_ne_zero h0))
+  · have hr : r ≤ size' Γ := not_lt.1 fun hlt ↦ h (hT Γ hb h0 hlt)
+    exact (mul_le_mul_of_nonneg_left hr hc).trans (hD' Γ hb (T.frequently_torusWeight_ne_zero h0))
 
 /-- **A match of two limit gases from their short clusters, with equal limit weights** ([WL]
 `lem:coefficients`(ii)): let the clusters of size less than `r` at the roots `b` and `b'`
@@ -55,13 +85,10 @@ theorem nonempty_rootMatch_limitGas_of_limitWeight_eq {K' ι' : Type*} (S : Toru
     (hcard : ∀ Γ : {Γ | b ∈ S.positions Γ ∧ size Γ < r},
       #(S.positions Γ) = #(T.positions (e Γ)))
     (hw : ∀ Γ : {Γ | b ∈ S.positions Γ ∧ size Γ < r}, S.limitWeight Γ = T.limitWeight (e Γ)) :
-    Nonempty (S.limitGas.RootMatch T.limitGas b b' D D' (c * r) 0) := by
-  refine ⟨.ofWeightEq e (fun _ h => h.1) (fun _ h => h.1) hcard hw
-    (fun Γ h hb h0 => ?_) (fun Γ h hb h0 => ?_)⟩
-  · have hr : r ≤ size Γ := not_lt.1 fun hlt => h ⟨hb, hlt⟩
-    exact (mul_le_mul_of_nonneg_left hr hc).trans (hD Γ hb (S.frequently_torusWeight_ne_zero h0))
-  · have hr : r ≤ size' Γ := not_lt.1 fun hlt => h ⟨hb, hlt⟩
-    exact (mul_le_mul_of_nonneg_left hr hc).trans (hD' Γ hb (T.frequently_torusWeight_ne_zero h0))
+    Nonempty (S.limitGas.RootMatch T.limitGas b b' D D' (c * r) 0) :=
+  S.nonempty_rootMatch_limitGas_of_limitWeight_eq_on T size size' hc hD hD' e
+    (fun _ h ↦ h.1) (fun _ h ↦ h.1)
+    (fun _ hb _ hlt ↦ ⟨hb, hlt⟩) (fun _ hb _ hlt ↦ ⟨hb, hlt⟩) hcard hw
 
 /-- **A match of two limit gases from their short clusters** ([WL] `lem:coefficients`(ii)): let the
 clusters of size less than `r` at the roots `b` and `b'` correspond, with the same number of
