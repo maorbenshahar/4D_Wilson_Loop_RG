@@ -6006,6 +6006,7 @@ public import CoreLean.WilsonLoop.Proof.CoreRunBridges
 public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamily
 public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 public import CoreLean.WilsonLoop.Proof.CoreRunMass
+public import CoreLean.WilsonLoop.Proof.CoreRunRegularValues
 public import CoreLean.WilsonLoop.Proof.CoreRunStepExports
 public import CoreLean.WilsonLoop.Proof.CornerComparison
 public import CoreLean.WilsonLoop.Proof.CornerCount
@@ -6122,6 +6123,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySymmetry
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsReferenceValueContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRegionLinkExpansion
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRegularValues
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootPairs
