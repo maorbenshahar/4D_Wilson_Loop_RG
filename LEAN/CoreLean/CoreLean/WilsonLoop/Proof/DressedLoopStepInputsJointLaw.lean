@@ -8,6 +8,8 @@ import CoreLean.WilsonLoop.Proof.RetainedMarksFlat
 import CoreLean.WilsonLoop.Proof.OuterReading
 import CoreLean.WilsonLoop.Proof.MatchedRun
 import CoreLean.WilsonLoop.Proof.OperationFactorBackground
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.SumMapKernel
+import CoreLean.WilsonLoop.Proof.RetainedState
 
 /-!
 # Inputs of the summed loop — Supplement `prop:ensemble-operation`
@@ -62,6 +64,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @key_markedHistory
   have _ := @density_markedHistory
   have _ := @HistoryRun.IsWL.markedHistory_zero
+  -- Core `thm:step-density`, `eq:r-exponentiation`. Compare the retained states at each key.
+  have _ := @MeasureTheory.Measure.sum_map_kernel_eq.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @CoreTerm.measurable_retainedState
+  have _ := @MarkedDensity.SameRetainedLaw.symm
+  have _ := @MarkedDensity.SameRetainedLaw.trans
+  have _ := @IsHistoryCoreRun.background_eq
+  have _ := @HistoryRun.IsWL.sameRetainedLaw_zero
+  have _ := @HistoryRun.hasJointLaws_of_sameRetainedLaw
   -- Supplement `prop:ensemble-operation`(ii), the conditional version on each summed term.
   have _ := @TermExpansion.exists_isSummedLoop_factorsThrough.{0, 0, 0, 0, 0}
   have _ := @TermExpansion.IsSummedLoop.ae_eq_of_factorsThrough.{0, 0, 0, 0, 0}
