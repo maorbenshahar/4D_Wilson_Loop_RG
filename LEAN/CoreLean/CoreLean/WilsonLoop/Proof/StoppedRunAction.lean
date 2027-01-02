@@ -15,6 +15,8 @@ import CoreLean.WilsonLoop.Proof.StoppedLayers
 
 ## Main statements
 
+* `DensityCouplings.neg_action_sub_sum_eq_lateAction_sub_sum` separates the early
+  counterterms from the late action.
 * `ZeroCouplingSetting.WLConstruction.IsRunDensities.lateAction_eq` reduces this expression
   for a term with empty large-field region at `l` to the negative action times the running
   inverse square at `l`.
@@ -67,6 +69,18 @@ theorem lateAction_def :
           weightedAction (φ (j + 1)) U :=
   rfl
 
+/-- Split the action in `TermAction.eval` and the counterterm sum in `TermAction.regularPart`
+([WL] `eq:regular-part`) at order `l`. Taking `φ` to be the term's cutoff leaves precisely
+the orders through `l` outside the late action of Supplement `prop:two-run-stopping`. -/
+theorem neg_action_sub_sum_eq_lateAction_sub_sum {l n : ℕ} (hl : l ≤ n) (U : Config N C.size) :
+    -weightedAction (invCouplingSq D.coupling φ n) U -
+        ∑ j : Fin n, ((D.β (j + 1) + D.βc (j + 1) : ℝ) : ℂ) * weightedAction (φ (j + 1)) U =
+      D.lateAction φ l n U -
+        ∑ j ∈ range l, ((D.β (j + 1) + D.βc (j + 1) : ℝ) : ℂ) * weightedAction (φ (j + 1)) U := by
+  rw [D.lateAction_def, Fin.sum_univ_eq_sum_range
+    (fun j ↦ ((D.β (j + 1) + D.βc (j + 1) : ℝ) : ℂ) * weightedAction (φ (j + 1)) U) n,
+    ← sum_range_add_sum_Ico _ hl, sub_add_eq_sub_sub, sub_right_comm]
+
 end DensityCouplings
 
 namespace ZeroCouplingSetting.WLConstruction
@@ -100,8 +114,21 @@ theorem IsRunDensities.lateAction_eq
 
 end ZeroCouplingSetting.WLConstruction
 
+/-- Recasting the stopping order preserves every property of the label at corresponding
+indices. In Supplement `prop:two-run-stopping` this transports emptiness of the large-field
+region from the matched index of run B back to its original index (`def:matched-terms`). -/
+theorem StoppingTerms.label_castStep {W : ℂ} {L n n' : ℕ} (T : StoppingTerms W L n)
+    (h : n = n') {i : (T.castStep h).expansion.Index} {j : T.expansion.Index} (hij : HEq i j)
+    (p : ∀ {C : CubeSystem} {k : ℕ}, Label C k → Prop) :
+    p ((T.castStep h).label i) ↔ p (T.label j) := by
+  subst h
+  cases hij
+  rfl
+
 /-- In Supplement `prop:two-run-stopping`, a pair young in the sense of [WL] `eq:young-old`
 has empty large-field regions at the common cut, at orders `l` and `l + 1` respectively.
+Here `n = K - j` and `l = K - H(K)`. We assume `4 (j + 1) ≤ H(K)`, which holds for fixed
+`j` and large `K` by `ComparisonScales.eventually_four_mul_le_intervalLength`.
 A history-preserving matching on shifted grids is assumed here (expected from Supplement
 `def:matched-terms`(iii) and `lem:matched-terms`). -/
 theorem StoppingTerms.Matching.PreservesHistory.empty_before_youngDepth
