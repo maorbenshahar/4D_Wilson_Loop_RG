@@ -6612,6 +6612,7 @@ public import CoreLean.WilsonLoop.Proof.StepNumberPair
 public import CoreLean.WilsonLoop.Proof.StepNumbers
 public import CoreLean.WilsonLoop.Proof.StepParent
 public import CoreLean.WilsonLoop.Proof.StepPreimageWeight
+public import CoreLean.WilsonLoop.Proof.StepRegionLaw
 public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.StepRootedTotals
 public import CoreLean.WilsonLoop.Proof.StepTransportMove
