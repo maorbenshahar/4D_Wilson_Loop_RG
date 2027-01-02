@@ -88,6 +88,7 @@ import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDataOperators
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
@@ -306,6 +307,7 @@ theorem twoRunInputs_cell_cancellation : True := by
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_data_operators : True := by
+  have _ := @twoRunInputs_data_kernels
   have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinEstimates.exists_estimates
   have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinBound.pointwise
   have _ := @Lattices.SeqDom.IsLocalShift.scalarGalerkin_of_scalarDefect
