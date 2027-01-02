@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCutCurvature
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
 import CoreLean.WilsonLoop.Proof.PairMixedShells
@@ -320,6 +321,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Density.norm_historyNumerator_le_of_summed
   have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed
   have _ := @ParameterConstants.TubeSetting.termNumerator_historyStoppingTerms_eq_integral_of_summed
+  -- [WL] `cor:dressed-every-step`. Obtain the summed loop with outer fields in each run
+  -- before bounding its contribution to a history in `lem:old-component`.
+  have _ := @ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_summed_route
   -- The sums of a summed endpoint family over the terms with one history.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
