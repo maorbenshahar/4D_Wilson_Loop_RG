@@ -6470,6 +6470,7 @@ public import CoreLean.WilsonLoop.Proof.StoppedDensityRate
 public import CoreLean.WilsonLoop.Proof.StoppedFirstSum
 public import CoreLean.WilsonLoop.Proof.StoppedLayerAction
 public import CoreLean.WilsonLoop.Proof.StoppedLayers
+public import CoreLean.WilsonLoop.Proof.StoppedPairEstimate
 public import CoreLean.WilsonLoop.Proof.StoppedScale
 public import CoreLean.WilsonLoop.Proof.StoppedWordSwap
 public import CoreLean.WilsonLoop.Proof.StoppingAttachments
