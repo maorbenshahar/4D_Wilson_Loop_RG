@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.BirthMaximum
 public import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.BirthDecay
+import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -11,8 +12,6 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 ## Main statements
 
 * `birth_operation_le` removes the fresh discrepancy from the operation bound at one birth.
-* `ComparisonScales.tendsto_intervalLength`: the length `H` of a retained interval tends to
-  infinity.
 * `ComparisonScales.eventually_birthMaximum_le` bounds the fresh and post-operation birth maxima
   by `M T w` from `l` on, starting from a polynomial bound at an order `b ≤ l - H`.
 * `ComparisonScales.eventually_birth_bounds` adds the increment of `z_i` at an operation, with its
@@ -60,11 +59,6 @@ theorem birth_operation_le {x f d s A G W : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1) 
 namespace ComparisonScales
 
 variable (S : ComparisonScales)
-
-/-- The length `H = ⌊K^α / 8⌋` of Supplement `def:close-densities` tends to infinity. -/
-theorem tendsto_intervalLength : Tendsto S.intervalLength atTop atTop :=
-  tendsto_nat_floor_atTop.comp <|
-    ((tendsto_rpow_atTop S.α_pos).comp tendsto_natCast_atTop_atTop).atTop_div_const (by norm_num)
 
 /-- The birth maxima `Y_i⁻` and `Y_i` of Supplement `lem:young-constants` are at most `M T w` from
 `l` on, if `b₀ + H ≤ b` and `b + H ≤ l`. The polynomial bound of `Y_b`, the smallness
